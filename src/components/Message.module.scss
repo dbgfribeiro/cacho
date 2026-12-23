@@ -1,0 +1,19 @@
+.message {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--corner-full);
+  background: var(--primary);
+  color: var(--text-on-primary);
+  font: var(--type-body);
+
+  svg {
+    flex: none;
+  }
+}
+
+.failed {
+  background: var(--danger-soft);
+  color: var(--text-danger);
+}

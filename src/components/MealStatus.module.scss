@@ -1,0 +1,11 @@
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-muted);
+  font: var(--type-caption);
+}
+
+.eaten {
+  color: var(--success);
+}

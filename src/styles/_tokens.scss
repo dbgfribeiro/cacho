@@ -1,0 +1,89 @@
+// Semantic tokens. Components and screens use these and nothing else.
+// The approved values are in design-system/tokens.css.
+@use 'foundations' as *;
+
+:root {
+  color-scheme: light;
+
+  --bg-default: #{$gray-0};
+  --bg-subtle: #{$gray-50};
+  --surface: #{$gray-0};
+
+  --text-default: #{$brown-900};
+  --text-muted: #{$gray-700};
+  --text-on-primary: #{$gray-0};
+  --text-danger: #{$red-700};
+
+  --border-default: #{$gray-500};
+  --border-subtle: #{$gray-100};
+  --border-focus: #{$brown-600};
+
+  // Yellow marks what to eat next and nothing else.
+  --accent: #{$yellow-300};
+  --accent-light: #{$yellow-200};
+  --accent-lighter: #{$yellow-100};
+  --accent-deep: #{$yellow-400};
+  --accent-deeper: #{$yellow-500};
+  --text-on-accent: #{$brown-900};
+  --text-on-accent-muted: #{$yellow-900};
+
+  --primary: #{$brown-800};
+  --primary-pressed: #{$brown-600};
+  --primary-soft: #{$gray-100};
+  --primary-soft-pressed: #{$gray-200};
+  --primary-soft-text: #{$brown-800};
+
+  --success: #{$green-700};
+  --danger: #{$red-700};
+  --danger-soft: #{$red-100};
+  --disabled-bg: #{$gray-100};
+  --disabled-text: #{$gray-400};
+
+  // Glass floats above content. It turns solid when transparency is reduced or unsupported.
+  --glass-alpha: 0.5;
+  --glass-pressed-alpha: 0.72;
+  --glass-ink-alpha: 0.86;
+  --glass-selected-alpha: 0.1;
+  --glass: rgb(255 255 255 / var(--glass-alpha));
+  --glass-pressed: rgb(255 255 255 / var(--glass-pressed-alpha));
+  --glass-ink: rgb(34 21 18 / var(--glass-ink-alpha));
+  --glass-selected: rgb(34 21 18 / var(--glass-selected-alpha));
+  --glass-filter: blur(14px) saturate(1.8);
+  --glass-edge: inset 1px 1px 1px rgb(255 255 255 / 0.95), inset -1px -1px 1px rgb(255 255 255 / 0.55),
+    inset 0 -6px 10px rgb(255 255 255 / 0.3), inset 0 0 0 0.5px rgb(0 0 0 / 0.08);
+  --glass-ink-edge: inset 1px 1px 1px rgb(255 255 255 / 0.45), inset -1px -1px 1px rgb(255 255 255 / 0.2);
+  --glass-shadow: 0 6px 20px rgb(0 0 0 / 0.14), 0 1px 3px rgb(0 0 0 / 0.1);
+
+  --margin-screen: 16px;
+  --gap-tiles: 16px;
+  --tap-min: 44px;
+  --control: 56px;
+  --corner-field: 16px;
+  --corner-full: 9999px;
+
+  --font-title: 'Familjen Grotesk', system-ui, sans-serif;
+  --font-text: -apple-system, system-ui, sans-serif;
+  --type-food-lg: 700 64px/60px var(--font-title);
+  --type-food-md: 700 44px/44px var(--font-title);
+  --type-title: 700 32px/36px var(--font-title);
+  --type-body: 400 17px/24px var(--font-text);
+  --type-strong: 600 17px/24px var(--font-text);
+  --type-tab: 400 12px/16px var(--font-text);
+  --type-caption: 400 14px/20px var(--font-text);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-alpha: 1;
+    --glass-pressed-alpha: 1;
+    --glass-ink-alpha: 1;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-alpha: 0.92;
+    --glass-pressed-alpha: 1;
+    --glass-ink-alpha: 1;
+  }
+}

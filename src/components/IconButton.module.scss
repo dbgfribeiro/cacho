@@ -1,0 +1,32 @@
+@use '../styles/mixins' as *;
+
+.button {
+  @include pressable;
+
+  flex: none;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border-radius: var(--corner-full);
+
+  &:not(:disabled) {
+    background: var(--primary-soft);
+    color: var(--primary-soft-text);
+
+    &:active {
+      background: var(--primary-soft-pressed);
+    }
+  }
+}
+
+.button.floating:not(:disabled) {
+  @include glass;
+
+  &:active {
+    background: var(--glass-pressed);
+  }
+}
+
+.button.failed:not(:disabled) {
+  background: var(--danger-soft);
+  color: var(--text-danger);
+}

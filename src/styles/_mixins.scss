@@ -1,0 +1,50 @@
+@mixin glass {
+  background: var(--glass);
+  color: var(--text-default);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-edge), var(--glass-shadow);
+}
+
+// Dark glass, for the main button and the selected space when they float.
+@mixin glass-ink {
+  background: var(--glass-ink);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-ink-edge), var(--glass-shadow);
+}
+
+@mixin focus-ring {
+  outline: 3px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+// Shared by everything that can be pressed.
+@mixin pressable {
+  cursor: pointer;
+  filter: none;
+  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1), background-color 0.15s;
+
+  &:active:not(:disabled) {
+    transform: scale(1.03);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &:disabled {
+    background: var(--disabled-bg);
+    color: var(--disabled-text);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:active:not(:disabled) {
+      transform: none;
+    }
+  }
+}

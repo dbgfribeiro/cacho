@@ -1,0 +1,96 @@
+@use '../styles/mixins' as *;
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  align-items: center;
+  column-gap: var(--space-3);
+  min-height: var(--control);
+  font: var(--type-body);
+}
+
+.name {
+  grid-column: 1;
+}
+
+.note {
+  grid-column: 1;
+  color: var(--text-muted);
+  font: var(--type-caption);
+}
+
+.failed .note {
+  color: var(--text-danger);
+}
+
+.switch {
+  position: relative;
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  width: 64px;
+  height: 32px;
+  border-radius: var(--corner-full);
+  cursor: pointer;
+
+  // The track. Radix draws it with ::before.
+  &::before {
+    width: 64px;
+    height: 32px;
+    border-radius: var(--corner-full);
+    background: var(--border-default);
+    box-shadow: none;
+    filter: none;
+    transition: background-color 0.2s;
+  }
+
+  // Makes the tap area 44px tall.
+  &::after {
+    position: absolute;
+    inset: -6px 0;
+    content: '';
+  }
+
+  &[data-state='checked']::before {
+    background: var(--primary);
+  }
+
+  &:active:not(:disabled)::before {
+    background: var(--primary-pressed);
+  }
+
+  .failed &::before {
+    background: var(--danger);
+  }
+
+  &:disabled::before {
+    background: var(--disabled-bg);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &:focus-visible::before {
+    outline: none;
+  }
+
+  :global(.rt-SwitchThumb) {
+    top: var(--space-1);
+    left: var(--space-1);
+    width: 36px;
+    height: 24px;
+    border-radius: var(--corner-full);
+    background: var(--surface);
+    box-shadow: var(--glass-shadow);
+    transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+
+    &[data-state='checked'] {
+      transform: translateX(20px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+}

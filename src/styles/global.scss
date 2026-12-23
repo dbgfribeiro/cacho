@@ -1,0 +1,34 @@
+@use 'tokens';
+@use 'radix-theme';
+
+@font-face {
+  font-family: 'Familjen Grotesk';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/familjen-grotesk.woff2') format('woff2');
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-default);
+  -webkit-text-size-adjust: 100%;
+}
+
+.radix-themes {
+  min-height: 100dvh;
+  color: var(--text-default);
+  font: var(--type-body);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}

@@ -1,0 +1,52 @@
+@use '../styles/mixins' as *;
+
+.button {
+  @include pressable;
+
+  // Shares the line when two buttons sit side by side.
+  flex-shrink: 1;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: var(--control);
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--corner-full);
+  font: var(--type-strong);
+  letter-spacing: normal;
+}
+
+.primary:not(:disabled) {
+  background: var(--primary);
+  color: var(--text-on-primary);
+
+  &.floating {
+    @include glass-ink;
+  }
+
+  &:active {
+    background: var(--primary-pressed);
+  }
+}
+
+.soft:not(:disabled) {
+  background: var(--primary-soft);
+  color: var(--primary-soft-text);
+
+  &:active {
+    background: var(--primary-soft-pressed);
+  }
+}
+
+.glass:not(:disabled) {
+  @include glass;
+
+  &:active {
+    background: var(--glass-pressed);
+  }
+}
+
+.button.failed:not(:disabled) {
+  background: var(--danger-soft);
+  color: var(--text-danger);
+}

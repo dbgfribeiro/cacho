@@ -1,0 +1,31 @@
+@use '../styles/mixins' as *;
+
+.tabs {
+  @include glass;
+
+  display: flex;
+  padding: var(--space-1);
+  border-radius: var(--corner-full);
+}
+
+.tab {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control);
+  border-radius: var(--corner-full);
+  color: var(--text-default);
+  font: var(--type-tab);
+  text-decoration: none;
+
+  &[aria-current='page'] {
+    background: var(--glass-selected);
+    font-weight: 700;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}

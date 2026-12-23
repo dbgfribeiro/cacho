@@ -1,0 +1,5 @@
+/* Radix goes in its own layer, so Cacho styles always win over it, whatever the import order. */
+@import '@radix-ui/themes/tokens/base.css' layer(radix);
+@import '@radix-ui/themes/tokens/colors/brown.css' layer(radix);
+@import '@radix-ui/themes/tokens/colors/sand.css' layer(radix);
+@import '@radix-ui/themes/components.css' layer(radix);

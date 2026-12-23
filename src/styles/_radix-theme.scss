@@ -1,0 +1,36 @@
+// Points the Radix theme at the Cacho tokens. Radix calls its main colour "accent": here that is the brown
+// used for buttons and selected items, never the yellow in --accent.
+.radix-themes {
+  --default-font-family: var(--font-text);
+  --heading-font-family: var(--font-title);
+
+  --accent-3: var(--primary-soft);
+  --accent-4: var(--primary-soft);
+  --accent-5: var(--primary-soft-pressed);
+  --accent-8: var(--border-focus);
+  --accent-9: var(--primary);
+  --accent-10: var(--primary-pressed);
+  --accent-11: var(--primary-soft-text);
+  --accent-12: var(--text-default);
+  --accent-contrast: var(--text-on-primary);
+  --accent-indicator: var(--primary);
+  --accent-track: var(--primary);
+  --focus-8: var(--border-focus);
+
+  --gray-11: var(--text-muted);
+  --gray-12: var(--text-default);
+  --color-background: var(--bg-default);
+  --color-panel-solid: var(--surface);
+  --color-surface: var(--surface);
+
+  // The only spacing steps in the design system. Radix has nine, so the last three repeat.
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 32px;
+  --space-6: 64px;
+  --space-7: 64px;
+  --space-8: 64px;
+  --space-9: 64px;
+}

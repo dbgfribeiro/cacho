@@ -17,13 +17,14 @@ interface DayLineProps {
   food?: Pick<Food, 'name' | 'icon'>;
 }
 
-/** The day from left to right. A snack whose time has come can be tapped, to log it late. */
+/** The day from left to right. A snack whose time has come can be tapped, to log it late. An eaten one can be taken back. */
 export function DayLine({ now, food }: DayLineProps) {
   const { t } = useTranslation();
   const { data, dispatch, notify } = useAppState();
   const { snacks, mainMeals, settings } = data;
-  const [asking, setAsking] = useState<Snack['id']>();
-  const asked = snacks.find(({ id }) => id === asking);
+  // The snack as it was when tapped, so the sheet does not change while it closes.
+  const [asked, setAsked] = useState<Snack>();
+  const [asking, setAsking] = useState(false);
   const meal = mealNow(mainMeals, now);
   const next = meal ? undefined : nextSnack(data, now);
   const stops = [
@@ -64,13 +65,14 @@ export function DayLine({ now, food }: DayLineProps) {
         </small>
       </>
     );
-    if (snack.eaten || now < time) return content;
+    if (!snack.eaten && now < time) return content;
     return (
       <button
         type="button"
         className={styles.late}
         onClick={() => {
-          setAsking(snack.id);
+          setAsked(snack);
+          setAsking(true);
         }}
       >
         {content}
@@ -96,21 +98,21 @@ export function DayLine({ now, food }: DayLineProps) {
         ))}
       </ol>
       <Sheet
-        title={asked ? t('today.askLate', { snack: asked.name.toLowerCase() }) : ''}
-        open={asked !== undefined}
-        onOpenChange={() => {
-          setAsking(undefined);
-        }}
+        title={asked ? (asked.eaten ? asked.name : t('today.askLate', { snack: asked.name.toLowerCase() })) : ''}
+        open={asking}
+        onOpenChange={setAsking}
       >
+        {asked?.eaten && <p>{t('today.isEaten')}</p>}
         <Button
+          kind={asked?.eaten ? 'soft' : undefined}
           onClick={() => {
             if (!asked) return;
-            dispatch({ type: 'eat', snackId: asked.id });
-            notify(t('suggestion.logged', { snack: asked.name }));
-            setAsking(undefined);
+            dispatch({ type: asked.eaten ? 'undoEat' : 'eat', snackId: asked.id });
+            notify(t(asked.eaten ? 'today.eatenUndone' : 'suggestion.logged', { snack: asked.name }));
+            setAsking(false);
           }}
         >
-          {t('suggestion.ate')}
+          {t(asked?.eaten ? 'today.undoEaten' : 'suggestion.ate')}
         </Button>
       </Sheet>
     </>

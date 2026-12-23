@@ -53,6 +53,10 @@ button.day {
   color: var(--text-on-accent);
 }
 
+.past {
+  color: var(--text-muted);
+}
+
 .day.trained {
   border: 0;
   background: var(--done);

@@ -9,50 +9,51 @@ import { LogWorkoutSheet } from './LogWorkout';
 import { Widget } from './Widget';
 import styles from './WorkoutWidget.module.scss';
 
-/** Monday to Sunday. Today is the only day that can be tapped. */
+/** Monday to Sunday. Today and the days before it can be tapped, to log a workout. */
 export function WorkoutWidget() {
   const { t } = useTranslation();
   const { data } = useAppState();
   const [logging, setLogging] = useState(false);
+  const [date, setDate] = useState<string>();
   const today = toDay(new Date());
   const workouts = workoutsInWeek(data.workouts, today);
 
   return (
     <Widget title={t('workouts.title')} status={t('workouts.status', { done: workouts.length, goal: data.settings.workoutGoal })}>
       <ol className={styles.week}>
-        {weekOf(today).map((date) => {
-          const trained = workouts.some((workout) => workout.date === date);
-          const day = weekdayName(date);
+        {weekOf(today).map((one) => {
+          const trained = workouts.some((workout) => workout.date === one);
+          const day = weekdayName(one);
+          const isToday = one === today;
           return (
-            <li key={date}>
-              {date === today ? (
+            <li key={one}>
+              {one <= today ? (
                 <button
                   type="button"
-                  className={[styles.day, trained ? styles.trained : styles.today].join(' ')}
-                  aria-label={trained ? t('workouts.logAnother') : t('workouts.logToday')}
+                  className={[styles.day, trained ? styles.trained : isToday ? styles.today : styles.past].join(' ')}
+                  aria-label={
+                    isToday
+                      ? t(trained ? 'workouts.logAnother' : 'workouts.logToday')
+                      : t(trained ? 'workouts.logAnotherOn' : 'workouts.logOn', { day })
+                  }
                   onClick={() => {
+                    setDate(isToday ? undefined : one);
                     setLogging(true);
                   }}
                 >
-                  {trained ? <Dumbbell size={20} aria-hidden /> : <Plus size={20} aria-hidden />}
+                  {trained ? <Dumbbell size={20} aria-hidden /> : <Plus size={isToday ? 20 : 16} aria-hidden />}
                 </button>
               ) : (
-                <span
-                  className={[styles.day, trained && styles.trained].filter(Boolean).join(' ')}
-                  role="img"
-                  aria-label={trained ? t('workouts.trainedOn', { day }) : t('workouts.noneOn', { day })}
-                >
-                  {trained && <Dumbbell size={20} aria-hidden />}
-                </span>
+                <span className={styles.day} role="img" aria-label={t('workouts.noneOn', { day })} />
               )}
-              <small aria-hidden className={date === today ? styles.now : undefined}>
-                {weekdayShort(date)}
+              <small aria-hidden className={isToday ? styles.now : undefined}>
+                {weekdayShort(one)}
               </small>
             </li>
           );
         })}
       </ol>
-      <LogWorkoutSheet open={logging} onOpenChange={setLogging} />
+      <LogWorkoutSheet open={logging} onOpenChange={setLogging} date={date} />
     </Widget>
   );
 }

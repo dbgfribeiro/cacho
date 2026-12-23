@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { offered } from '../data/areas';
 import { timeNow, toDay } from '../data/dates';
 import { areaIcon } from '../data/icons';
+import { weekdayName } from '../i18n/text';
 import { newId, useAppState } from '../state/appState';
 import { Button } from './Button';
 import { ChipGroupMany } from './ChipGroup';
@@ -14,18 +15,21 @@ interface LogWorkoutSheetProps {
   onOpenChange: (open: boolean) => void;
   /** When it was planned for. Without it, the time is now. */
   plannedAt?: string;
+  /** A day before today. Without it, the workout was today. */
+  date?: string;
 }
 
-/** Logs a workout for today. */
-export function LogWorkoutSheet({ open, onOpenChange, plannedAt }: LogWorkoutSheetProps) {
+/** Logs a workout. */
+export function LogWorkoutSheet({ open, onOpenChange, plannedAt, date }: LogWorkoutSheetProps) {
   const { t } = useTranslation();
-  const { dispatch, notify } = useAppState();
+  const { data, dispatch, notify } = useAppState();
   return (
-    <Sheet title={t('workouts.question')} open={open} onOpenChange={onOpenChange}>
+    <Sheet title={date ? t('workouts.questionOn', { day: weekdayName(date) }) : t('workouts.question')} open={open} onOpenChange={onOpenChange}>
       <LogWorkout
-        plannedAt={plannedAt}
+        // On an earlier day the time now says nothing. The usual time is a better guess.
+        plannedAt={plannedAt ?? (date && data.workouts.at(-1)?.time)}
         onLog={(time, areas) => {
-          dispatch({ type: 'logWorkout', workout: { id: newId(), date: toDay(new Date()), time, areas } });
+          dispatch({ type: 'logWorkout', workout: { id: newId(), date: date ?? toDay(new Date()), time, areas } });
           onOpenChange(false);
           notify(t('workouts.logged'));
         }}

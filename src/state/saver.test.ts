@@ -177,6 +177,18 @@ describe('repeating changes', () => {
     expect([early.day, total(early)]).toEqual(['2026-12-24', [250]]);
   });
 
+  it('takes back a snack that was not eaten after all', () => {
+    const eat = change({ type: 'eat', snackId: 'morning' });
+    const undo = change({ type: 'undoEat', snackId: 'morning' });
+    expect(rebase(start, [eat, undo]).snacks.some(({ eaten }) => eaten)).toBe(false);
+    const eaten = rebase(start, [eat]);
+    expect(rebase(eaten, [undo]).snacks.some((snack) => snack.eaten)).toBe(false);
+    // Sent only after that day was over.
+    const over = reducer(eaten, { type: 'startDay', day: '2026-12-24' });
+    expect(rebase(over, [undo]).pastDays.at(-1)?.eaten).toBe(0);
+    expect(rebase(over, [eat, undo]).pastDays.at(-1)?.eaten).toBe(1);
+  });
+
   it('leaves out what another phone made impossible', () => {
     const elsewhere = [
       change({ type: 'chooseSpace', id: 'gone' }),

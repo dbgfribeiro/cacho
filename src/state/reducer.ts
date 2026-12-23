@@ -26,6 +26,8 @@ export type Action =
   | { type: 'removeMissing'; names: readonly string[] }
   | { type: 'putAway'; items: readonly { name: string; spaceIds: readonly string[] }[] }
   | { type: 'eat'; snackId: Snack['id'] }
+  /** Takes back "eaten". */
+  | { type: 'undoEat'; snackId: Snack['id'] }
   | { type: 'moveSnack'; snackId: Snack['id']; to: string }
   /** Without a time, the snack goes back to the suggested one. */
   | { type: 'setSnackTime'; snackId: Snack['id']; time?: string }
@@ -147,6 +149,8 @@ export function reducer(data: AppData, action: Action): AppData {
       };
     case 'eat':
       return { ...data, snacks: edit<Snack>(data.snacks, action.snackId, { eaten: true }) };
+    case 'undoEat':
+      return { ...data, snacks: edit<Snack>(data.snacks, action.snackId, { eaten: false }) };
     case 'moveSnack':
       return { ...data, snacks: edit<Snack>(data.snacks, action.snackId, { movedTo: action.to }) };
     case 'setSnackTime':

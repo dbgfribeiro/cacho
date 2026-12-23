@@ -65,4 +65,4 @@ The texts are in `src/i18n/en.ts` and `src/i18n/pt.ts`, with i18next. TypeScript
 
 ## Documents
 
-[Decisions](DECISIONS.md), [tasks](TASKS.md), [golden path](GOLDEN_PATH.md) and [user flows](USER_FLOWS.md).
+The decisions, tasks, golden path and user flows are in `DECISIONS.md`, `TASKS.md`, `GOLDEN_PATH.md` and `USER_FLOWS.md`. They are only on the computer where they were written, not in Git.

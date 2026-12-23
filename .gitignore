@@ -7,3 +7,7 @@ dist/
 .DS_Store
 .claude/settings.local.json
 design-system/
+/DECISIONS.md
+/GOLDEN_PATH.md
+/TASKS.md
+/USER_FLOWS.md

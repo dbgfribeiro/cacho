@@ -27,6 +27,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         setAvailable: (foodId, available) => {
           setFoods((all) => all.map((food) => (food.id === foodId ? { ...food, available } : food)));
         },
+        markMissing: (names) => {
+          setFoods((all) =>
+            all.map((food) => (food.spaceId === spaceId && names.includes(food.name) ? { ...food, available: false } : food)),
+          );
+        },
         eat: (mealId) => {
           setMeals((all) => all.map((meal) => (meal.id === mealId ? { ...meal, eaten: true } : meal)));
         },

@@ -9,6 +9,8 @@ export interface AppState {
   glasses: number;
   chooseSpace: (id: string) => void;
   setAvailable: (foodId: string, available: boolean) => void;
+  /** Takes foods out of the current space, by name. */
+  markMissing: (names: readonly string[]) => void;
   eat: (mealId: string) => void;
   /** Moves the reminder and returns the new time. */
   remindAgain: (meal: Meal) => string;

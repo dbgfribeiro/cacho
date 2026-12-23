@@ -33,6 +33,9 @@
   --primary-soft-pressed: #{$gray-200};
   --primary-soft-text: #{$brown-800};
 
+  // Darkens the screen behind a sheet.
+  --overlay: rgb(34 21 18 / 0.4);
+
   --success: #{$green-700};
   --danger: #{$red-700};
   --danger-soft: #{$red-100};
@@ -64,6 +67,7 @@
   --tap-min: 44px;
   --control: 56px;
   --corner-field: 16px;
+  --corner-sheet: 32px;
   --corner-full: 9999px;
 
   --font-title: 'Familjen Grotesk', system-ui, sans-serif;

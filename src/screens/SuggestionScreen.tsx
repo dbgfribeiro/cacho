@@ -3,13 +3,17 @@ import { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { Button } from '../components/Button';
 import { IconButton } from '../components/IconButton';
+import { MissingFoods } from '../components/MissingFoods';
 import { Peel } from '../components/Peel';
+import { Sheet } from '../components/Sheet';
 import { SpaceMenu } from '../components/SpaceMenu';
-import { ideasFor, REMIND_AGAIN_MINUTES } from '../data/rules';
+import { closestFirst, ideasFor, REMIND_AGAIN_MINUTES } from '../data/rules';
 import { ideas } from '../data/sample';
-import type { Meal } from '../data/types';
+import type { Meal, MealIdea } from '../data/types';
 import { useAppState } from '../state/appState';
 import styles from './SuggestionScreen.module.scss';
+
+const list = new Intl.ListFormat('en-GB');
 
 export function SuggestionScreen() {
   const { mealId } = useParams();
@@ -19,15 +23,26 @@ export function SuggestionScreen() {
 }
 
 function Suggestion({ meal }: { meal: Meal }) {
-  const { space, foods, eat, remindAgain, notify } = useAppState();
+  const { space, foods, markMissing, eat, remindAgain, notify } = useAppState();
   const navigate = useNavigate();
   // "Show another" hides an idea for this suggestion only. Stock does not change.
   const [skipped, setSkipped] = useState<readonly string[]>([]);
 
-  const possible = ideasFor(meal.kind, space.id, foods, ideas);
+  // What is left of the last suggestion after "I don't have it".
+  const [kept, setKept] = useState<readonly string[]>([]);
+  const [picking, setPicking] = useState(false);
+
+  const possible = closestFirst(ideasFor(meal.kind, space.id, foods, ideas), kept);
   const idea = possible.find(({ title }) => !skipped.includes(title));
   const plural = meal.kind === 'snack' ? 'snacks' : 'meals';
   const fromShop = meal.kind === 'snack' ? 'A banana or a yoghurt from a shop will do.' : 'A sandwich from a shop will do.';
+
+  const replaceMissing = ({ foods: wanted }: MealIdea, missing: readonly string[]) => {
+    markMissing(missing);
+    setKept(wanted.filter((name) => !missing.includes(name)));
+    setPicking(false);
+    notify(`Added to your shopping list: ${list.format(missing).toLowerCase()}.`);
+  };
 
   return (
     <main className={styles.screen}>
@@ -79,7 +94,9 @@ function Suggestion({ meal }: { meal: Meal }) {
             <Button
               kind="glass"
               onClick={() => {
-                notify("Picking what's missing isn't built yet.");
+                // With one food there is nothing to pick.
+                if (idea.foods.length === 1) replaceMissing(idea, idea.foods);
+                else setPicking(true);
               }}
             >
               I don't have it
@@ -105,6 +122,16 @@ function Suggestion({ meal }: { meal: Meal }) {
           </Button>
         )}
       </div>
+      {idea && (
+        <Sheet title="What don't you have?" open={picking} onOpenChange={setPicking}>
+          <MissingFoods
+            foods={idea.foods}
+            onConfirm={(missing) => {
+              replaceMissing(idea, missing);
+            }}
+          />
+        </Sheet>
+      )}
     </main>
   );
 }

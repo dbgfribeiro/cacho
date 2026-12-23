@@ -1,0 +1,41 @@
+@use '../styles/mixins' as *;
+
+.food {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--control);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-default);
+  font: var(--type-body);
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--border-default);
+  border-radius: var(--space-2);
+  color: var(--text-on-primary);
+
+  .food:active & {
+    border-color: var(--border-focus);
+  }
+
+  .food[data-state='checked'] & {
+    border-color: var(--primary);
+    background: var(--primary);
+  }
+}

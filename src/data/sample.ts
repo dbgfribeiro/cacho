@@ -34,10 +34,14 @@ export const meals: readonly Meal[] = [
 
 export const ideas: readonly MealIdea[] = [
   { title: 'Banana and some peanuts', kind: 'snack', foods: ['Bananas', 'Peanuts'] },
+  { title: 'Banana and a granola bar', kind: 'snack', foods: ['Bananas', 'Granola bars'] },
+  { title: 'Apple and some peanuts', kind: 'snack', foods: ['Apples', 'Peanuts'] },
   { title: 'Granola bar and milk', kind: 'snack', foods: ['Granola bars', 'Milk'] },
   { title: 'Yoghurt and a granola bar', kind: 'snack', foods: ['Yoghurt', 'Granola bars'] },
   { title: 'Apple and some cashews', kind: 'snack', foods: ['Apples', 'Cashews'] },
   { title: 'Crackers and some peanuts', kind: 'snack', foods: ['Crackers', 'Peanuts'] },
+  { title: 'Crackers and milk', kind: 'snack', foods: ['Crackers', 'Milk'] },
+  { title: 'Apple', kind: 'snack', foods: ['Apples'] },
   { title: 'Cheese sandwich', kind: 'snack', foods: ['Bread', 'Cheese'] },
   { title: 'Chicken and rice', kind: 'main', foods: ['Chicken and rice'] },
   { title: 'Tuna pasta', kind: 'main', foods: ['Tuna pasta'] },

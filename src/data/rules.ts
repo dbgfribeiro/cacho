@@ -9,6 +9,12 @@ export function ideasFor(kind: MealKind, spaceId: string, foods: readonly Food[]
   return ideas.filter((idea) => idea.kind === kind && idea.foods.every((name) => here.has(name)));
 }
 
+/** Puts ideas that use the kept foods first, so only the missing part of a suggestion changes. */
+export function closestFirst(ideas: readonly MealIdea[], kept: readonly string[]) {
+  const shared = (idea: MealIdea) => idea.foods.filter((name) => kept.includes(name)).length;
+  return [...ideas].sort((a, b) => shared(b) - shared(a));
+}
+
 export function addMinutes(time: string, minutes: number) {
   const [hours = 0, mins = 0] = time.split(':').map(Number);
   const total = (hours * 60 + mins + minutes) % (24 * 60);

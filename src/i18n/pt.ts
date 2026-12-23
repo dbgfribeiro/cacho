@@ -164,6 +164,9 @@ export const pt: Translation = {
   reminders: {
     morning: 'Hora do lanche da manhã',
     afternoon: 'Hora do lanche da tarde',
+    water: 'Hora de beber água',
+    waterSoFar: 'Registaste {{done}} de {{goal}} L hoje.',
+    waterFirst: 'Começa com um copo.',
     test: 'Os lembretes funcionam',
     testBody: 'É assim que o Cacho te avisa à hora do lanche.',
   },
@@ -341,6 +344,10 @@ export const pt: Translation = {
       about: 'Adiciona-a com um toque em Hoje',
       change: 'Mudar',
       set: 'Definir',
+      remind: 'Lembrar-me de beber água',
+      remindAbout: 'Quando chegares ao objetivo, param até ao dia seguinte.',
+      remindOff: 'Os lembretes estão desligados neste telemóvel. Liga-os em Definições > Lembretes.',
+      time: 'Lembrete {{number}}',
       noBottle: 'Não uso garrafa',
     },
     workouts: {

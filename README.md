@@ -39,7 +39,7 @@ Never put any of them in a file that goes to GitHub.
 
 ## Reminders
 
-Every minute the server looks for snacks that are due, with the same rules as the app (`src/data/reminders.ts`), in the time zone and language of each phone. It sends a Web Push notification, encrypted for that phone, and tries again for up to five minutes if the push service has a problem. The same reminder is never sent twice to the same phone.
+Every minute the server looks for snacks and water reminders that are due, with the same rules as the app (`src/data/reminders.ts`), in the time zone and language of each phone. It sends a Web Push notification, encrypted for that phone, and tries again for up to five minutes if the push service has a problem. The same reminder is never sent twice to the same phone.
 
 On the iPhone this needs iOS 16.4 and Cacho opened from the Home Screen. Tapping a reminder opens its suggestion. The `reminders` table records when each one was due, sent and received, for 30 days.
 

@@ -66,21 +66,33 @@ async function send(env: Env, phone: Phone, message: object) {
   return status;
 }
 
-async function remind(env: Env, phone: Phone, { snackId, dueAt, idea, extra }: DueReminder) {
+/** What the notification says, in the language of the phone. */
+function write(due: DueReminder, language: Language) {
+  const { ideas, reminders, suggestion } = texts[language];
+  if (due.about === 'water') {
+    const litres = (ml: number) => new Intl.NumberFormat(language === 'pt' ? 'pt-PT' : 'en-GB', { maximumFractionDigits: 2 }).format(ml / 1000);
+    const body = reminders.waterSoFar.replace('{{done}}', litres(due.drunkMl)).replace('{{goal}}', litres(due.goalMl));
+    return { title: reminders.water, body: due.drunkMl > 0 ? body : reminders.waterFirst, url: '/' };
+  }
+  const { about, idea, extra } = due;
+  const food = idea ? (idea.pairing ? ideas[idea.pairing] : (idea.foods[0] ?? '')) : suggestion.shop;
+  // A function, because a food name with "$" would mean something else as text.
+  const body = extra ? `${food}. ${suggestion.extra.replace('{{food}}', () => extra)}` : food;
+  return { title: reminders[about], body, url: `/snacks/${about}` };
+}
+
+async function remind(env: Env, phone: Phone, due: DueReminder) {
   // Two checks at the same time cannot both get past this. Only a failed try can be repeated.
   const reminder = await env.DB.prepare(
     `INSERT INTO reminders (id, phone_id, snack, due_at) VALUES (?, ?, ?, ?)
      ON CONFLICT (phone_id, snack, due_at) DO UPDATE SET status = NULL WHERE status = 0 OR status = 429 OR status >= 500
      RETURNING id`,
   )
-    .bind(crypto.randomUUID(), phone.id, snackId, dueAt)
+    .bind(crypto.randomUUID(), phone.id, due.about, due.dueAt)
     .first<{ id: string }>();
   if (!reminder) return;
 
-  const { ideas, reminders, suggestion } = texts[phone.language];
-  const food = idea ? (idea.pairing ? ideas[idea.pairing] : idea.foods[0]) : suggestion.shop;
-  const body = extra ? `${food ?? ''}. ${suggestion.extra.replace('{{food}}', () => extra)}` : food;
-  const message = { id: reminder.id, title: reminders[snackId], body, url: `/snacks/${snackId}` };
+  const message = { id: reminder.id, ...write(due, phone.language) };
   const status = await send(env, phone, message);
   if (!isGone(status)) await env.DB.prepare('UPDATE reminders SET status = ? WHERE id = ?').bind(status, reminder.id).run();
 }

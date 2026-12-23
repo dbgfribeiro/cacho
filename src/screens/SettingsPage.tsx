@@ -18,7 +18,7 @@ import { OTHER } from '../data/categories';
 import { areaIcon } from '../data/icons';
 import { MEALS, fitsAround, mealsAround, sameName, snackTime, suggestedTime } from '../data/rules';
 import type { MainMeals, Settings, Snack } from '../data/types';
-import { GLASS } from '../data/water';
+import { GLASS, WATER_TIMES } from '../data/water';
 import { litres } from '../i18n/text';
 import { newId, useAppState } from '../state/appState';
 import { sendTestReminder, turnOffReminders, turnOnReminders, useReminders } from '../state/reminders';
@@ -248,6 +248,7 @@ function Water() {
           {t(bottleMl ? 'settings.water.change' : 'settings.water.set')}
         </Button>
       </div>
+      <WaterReminders />
       <Sheet title={t('water.myBottle')} open={editing} onOpenChange={setEditing}>
         <BottleForm
           initial={bottleMl}
@@ -269,6 +270,48 @@ function Water() {
         )}
       </Sheet>
     </Page>
+  );
+}
+
+function WaterReminders() {
+  const { t } = useTranslation();
+  const { settings, change } = useSettings();
+  const phone = useReminders();
+  const { remindWater = false, waterTimes = WATER_TIMES } = settings;
+  // Holds an empty field, which cannot be saved.
+  const [times, setTimes] = useState(waterTimes);
+  return (
+    <div className={styles.choice}>
+      <SwitchRow
+        label={t('settings.water.remind')}
+        checked={remindWater}
+        onChange={(on) => {
+          change({ remindWater: on });
+        }}
+      />
+      <p className={styles.explain}>
+        {t(remindWater && phone !== 'on' && phone !== 'checking' ? 'settings.water.remindOff' : 'settings.water.remindAbout')}
+      </p>
+      {remindWater && (
+        <div className={styles.times}>
+          {times.map((time, i) => (
+            <Field
+              // The times have no names, and never change places.
+              key={i}
+              type="time"
+              label={t('settings.water.time', { number: i + 1 })}
+              value={time}
+              error={time ? undefined : t('common.chooseTime')}
+              onChange={(value) => {
+                const changed = times.with(i, value);
+                setTimes(changed);
+                if (changed.every(Boolean)) change({ waterTimes: changed });
+              }}
+            />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

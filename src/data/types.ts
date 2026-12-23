@@ -107,6 +107,10 @@ export interface Settings {
   workoutGoal: number;
   /** Millilitres a day. */
   waterGoal: number;
+  /** Off until the person turns it on. */
+  remindWater?: boolean;
+  /** Without these, the usual times. */
+  waterTimes?: readonly string[];
   /** What the person's own bottle holds. */
   bottleMl?: number;
 }

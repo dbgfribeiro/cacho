@@ -144,6 +144,24 @@ describe('reminders', () => {
     expect(sent()[0]?.body).toBe('Something from a shop');
   });
 
+  it('cover water at the chosen times, until the goal is reached', async () => {
+    const cookie = await start([{ type: 'changeSettings', settings: { remindWater: true } }], { language: 'pt' });
+    await sendDue(env, at('09:30:00'));
+    expect(sent()[0]).toMatchObject({ title: 'Hora de beber água', body: 'Registaste 0,75 de 1,5 L hoje.', url: '/' });
+    await sendDue(env, at('09:30:00', '2026-12-24'));
+    expect(sent()[1]?.body).toBe('Começa com um copo.');
+    const own = reducer(sampleData(today), { type: 'changeSettings', settings: { remindWater: true, waterTimes: ['12:10'] } });
+    await call('PUT', '/api/data', cookie, { data: own, version: 1 });
+    await sendDue(env, at('15:00:00'));
+    expect(push).toHaveBeenCalledTimes(2);
+    const enough = reducer(own, { type: 'drink', drink: { kind: 'bottle', ml: 750 } });
+    await call('PUT', '/api/data', cookie, { data: enough, version: 2 });
+    await sendDue(env, at('12:10:00'));
+    expect(push).toHaveBeenCalledTimes(2);
+    await sendDue(env, at('12:10:00', '2026-12-24'));
+    expect(push).toHaveBeenCalledTimes(3);
+  });
+
   it('try again for a few minutes when they fail', async () => {
     await start();
     answers = [500, 201];

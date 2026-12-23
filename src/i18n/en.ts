@@ -164,6 +164,9 @@ export const en = {
   reminders: {
     morning: 'Time for your morning snack',
     afternoon: 'Time for your afternoon snack',
+    water: 'Time for some water',
+    waterSoFar: 'You logged {{done}} of {{goal}} L today.',
+    waterFirst: 'Start with a glass.',
     test: 'Reminders are working',
     testBody: 'This is how Cacho will tell you it is snack time.',
   },
@@ -342,6 +345,10 @@ export const en = {
       about: 'Add it with one tap on Today',
       change: 'Change',
       set: 'Set size',
+      remind: 'Remind me to drink water',
+      remindAbout: 'They stop for the day when you reach your goal.',
+      remindOff: 'Reminders are off on this phone. Turn them on in Settings > Reminders.',
+      time: 'Reminder {{number}}',
       noBottle: "I don't use a bottle",
     },
     workouts: {

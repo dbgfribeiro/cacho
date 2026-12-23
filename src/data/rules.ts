@@ -184,6 +184,16 @@ export function weekLog({ pastDays, snacks, drinks }: Pick<AppData, 'pastDays' |
 export const recentWeights = (weights: readonly Weight[], today: string, days?: number) =>
   days === undefined ? weights : weights.filter(({ date }) => daysBetween(date, today) <= days);
 
+/** The scale of the weight chart. Whole kilos, at least 2 apart, so small changes do not look dramatic. The goal always fits. */
+export function weightScale(weights: readonly number[], goal?: number) {
+  // A goal under every weight has its name below its line, so it needs one more kilo.
+  const values = goal === undefined ? weights : [...weights, goal < Math.min(...weights) ? goal - 1 : goal];
+  const low = Math.floor(Math.min(...values));
+  const high = Math.max(Math.ceil(Math.max(...values)), low + 2);
+  const middle = (low + high) / 2;
+  return Number.isInteger(middle) ? [low, middle, high] : [low, high];
+}
+
 /** Reads "60.4" or "60,4". Returns undefined when it cannot be a body weight. */
 export function parseWeight(text: string) {
   if (!/^\d{2,3}([.,]\d)?$/.test(text.trim())) return undefined;

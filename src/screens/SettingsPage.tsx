@@ -13,6 +13,7 @@ import { Page, PageSection } from '../components/Page';
 import { Sheet } from '../components/Sheet';
 import { Stepper } from '../components/Stepper';
 import { SwitchRow } from '../components/SwitchRow';
+import { WeightForm } from '../components/WeightForm';
 import { offered } from '../data/areas';
 import { OTHER } from '../data/categories';
 import { areaIcon } from '../data/icons';
@@ -20,7 +21,7 @@ import { MEALS, fitsAround, mealsAround, sameName, snackTime, suggestedTime } fr
 import { eveningTime } from '../data/training';
 import type { Settings, Snack } from '../data/types';
 import { GLASS, WATER_TIMES } from '../data/water';
-import { litres } from '../i18n/text';
+import { kilos, litres } from '../i18n/text';
 import { exportAccount } from '../state/api';
 import { newId, useAppState } from '../state/appState';
 import { downloadData } from '../state/download';
@@ -28,7 +29,7 @@ import { sendTestReminder, turnOffReminders, turnOnReminders, useReminders } fro
 import { useMealTimes } from '../state/useMealTimes';
 import styles from './SettingsScreen.module.scss';
 
-const pages = { times: Times, reminders: Reminders, suggestions: Suggestions, categories: Categories, water: Water, workouts: Workouts, data: YourData };
+const pages = { times: Times, reminders: Reminders, suggestions: Suggestions, categories: Categories, water: Water, workouts: Workouts, weight: WeightGoal, data: YourData };
 
 /** One group of settings, opened from the list. Every change applies straight away, so there is no save button. */
 export function SettingsPage() {
@@ -388,6 +389,40 @@ function Workouts() {
         <p className={styles.explain}>{t('settings.workouts.eveningAbout', { time: eveningTime(data.mainMeals) })}</p>
       </div>
       <Areas />
+    </Page>
+  );
+}
+
+function WeightGoal() {
+  const { t } = useTranslation();
+  const { notify } = useAppState();
+  const { settings, change } = useSettings();
+  const { weightGoal } = settings;
+  return (
+    <Page title={t('settings.weight.title')} back="/settings">
+      <p>{t('settings.weight.about')}</p>
+      <WeightForm
+        // Starts again when the goal is removed.
+        key={weightGoal}
+        label={t('settings.weight.goal')}
+        submit={t('settings.weight.save')}
+        initial={weightGoal ? kilos(weightGoal) : ''}
+        onSave={(kg) => {
+          change({ weightGoal: kg });
+          notify(t('settings.weight.saved'));
+        }}
+      />
+      {weightGoal && (
+        <Button
+          kind="soft"
+          onClick={() => {
+            change({ weightGoal: undefined });
+            notify(t('settings.weight.removed'));
+          }}
+        >
+          {t('settings.weight.remove')}
+        </Button>
+      )}
     </Page>
   );
 }

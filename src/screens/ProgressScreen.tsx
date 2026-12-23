@@ -7,13 +7,13 @@ import { Button } from '../components/Button';
 import { ByWeek } from '../components/ByWeek';
 import { IconButton } from '../components/IconButton';
 import { Liquid } from '../components/Liquid';
-import { LogWeight } from '../components/LogWeight';
 import { Page } from '../components/Page';
 import { Segments } from '../components/Segments';
 import { Sheet } from '../components/Sheet';
 import { Tile } from '../components/Tile';
 import { WeekChart } from '../components/WeekChart';
 import { WeightChart } from '../components/WeightChart';
+import { WeightForm } from '../components/WeightForm';
 import { offered } from '../data/areas';
 import { areaIcon } from '../data/icons';
 import { toDay, weekOf } from '../data/dates';
@@ -65,7 +65,7 @@ export function ProgressScreen() {
 
 function WeightNow({ weights, shown, today }: { weights: readonly Weight[]; shown: readonly Weight[]; today: string }) {
   const { t } = useTranslation();
-  const { dispatch, notify } = useAppState();
+  const { data, dispatch, notify } = useAppState();
   const [sheet, setSheet] = useState<'log' | 'all'>();
   const close = () => {
     setSheet(undefined);
@@ -102,7 +102,7 @@ function WeightNow({ weights, shown, today }: { weights: readonly Weight[]; show
       ) : (
         <p>{t('progress.noWeights')}</p>
       )}
-      <WeightChart weights={shown} />
+      <WeightChart weights={shown} goal={data.settings.weightGoal} />
       <Button
         floating
         onClick={() => {
@@ -113,8 +113,10 @@ function WeightNow({ weights, shown, today }: { weights: readonly Weight[]; show
         {t('progress.logWeight')}
       </Button>
       <Sheet title={t('progress.todayWeight')} open={sheet === 'log'} onOpenChange={close}>
-        <LogWeight
-          onLog={(kg) => {
+        <WeightForm
+          label={t('progress.weightLabel')}
+          submit={t('progress.logWeight')}
+          onSave={(kg) => {
             dispatch({ type: 'logWeight', weight: { date: today, kg } });
             close();
             notify(t('progress.weightLogged'));

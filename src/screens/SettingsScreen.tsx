@@ -1,4 +1,4 @@
-import { Bell, Clock, Database, Dumbbell, GlassWater, Lightbulb, ListRestart, LogOut, Moon, Sun, SunMoon, Tags } from 'lucide-react';
+import { Bell, Clock, Database, Dumbbell, GlassWater, Lightbulb, ListRestart, LogOut, Moon, Sun, SunMoon, Tags, Weight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../components/Button';
 import { ChipGroup } from '../components/ChipGroup';
@@ -6,7 +6,7 @@ import { LinkRow } from '../components/LinkRow';
 import { Page, PageSection } from '../components/Page';
 import { offered } from '../data/areas';
 import { chooseLanguage, currentLanguage, languages, type Language } from '../i18n';
-import { litres } from '../i18n/text';
+import { kilos, litres } from '../i18n/text';
 import { useAppState } from '../state/appState';
 import { useReminders } from '../state/reminders';
 import { chooseTheme, themes, useTheme } from '../state/theme';
@@ -60,6 +60,12 @@ export function SettingsScreen() {
             icon={Dumbbell}
             label={t('workouts.title')}
             note={t('settings.workouts.summary', { count: settings.workoutGoal })}
+          />
+          <LinkRow
+            to="weight"
+            icon={Weight}
+            label={t('settings.weight.title')}
+            note={settings.weightGoal ? t('settings.weight.summary', { kg: kilos(settings.weightGoal) }) : t('settings.weight.none')}
           />
         </div>
       </PageSection>

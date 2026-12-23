@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { reducer } from '../state/reducer';
 import { daysBetween, weekOf } from './dates';
-import { addMinutes, closestFirst, dayProgress, favouriteFirst, ideasFor, daysSinceTrained, extraFor, isSkipped, isUnanswered, laterTime, mealNow, nextSnack, parseWeight, recentWeights, shoppingList, weekLog, snackTime, workoutsInWeek } from './rules';
+import { addMinutes, closestFirst, dayProgress, favouriteFirst, ideasFor, daysSinceTrained, extraFor, isSkipped, isUnanswered, laterTime, mealNow, nextSnack, parseWeight, recentWeights, shoppingList, weekLog, weightScale, snackTime, workoutsInWeek } from './rules';
 import type { AppData } from './types';
 import { upgrade } from './upgrade';
 import { offered } from './areas';
@@ -308,5 +308,18 @@ describe('the line of the day', () => {
     const at = (now: string) => dayProgress(times, now);
     expect(['07:00', '08:00', '09:15', '13:00', '20:00', '23:00'].map(at)).toEqual([0, 0, 0.125, 0.5, 1, 1]);
     expect(dayProgress(['08:00', '08:00', '20:00'], '08:00')).toBe(0.5);
+  });
+});
+
+describe('the scale of the weight chart', () => {
+  it('covers at least 2 kilos', () => {
+    expect(weightScale([70, 70.8])).toEqual([70, 71, 72]);
+    expect(weightScale([70.2, 72.5])).toEqual([70, 73]);
+  });
+
+  it('makes room for the goal, above or below', () => {
+    expect(weightScale([70, 70.8], 74)).toEqual([70, 72, 74]);
+    expect(weightScale([70, 70.8], 67)).toEqual([66, 71]);
+    expect(weightScale([70, 70.8], 70.5)).toEqual([70, 71, 72]);
   });
 });

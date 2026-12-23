@@ -5,9 +5,17 @@ import { Button } from './Button';
 import { Field } from './Field';
 import styles from './NameForm.module.scss';
 
-export function LogWeight({ onLog }: { onLog: (kg: number) => void }) {
+interface WeightFormProps {
+  label: string;
+  submit: string;
+  initial?: string;
+  onSave: (kg: number) => void;
+}
+
+/** One weight in kilos: today's, or the goal. */
+export function WeightForm({ label, submit, initial = '', onSave }: WeightFormProps) {
   const { t } = useTranslation();
-  const [text, setText] = useState('');
+  const [text, setText] = useState(initial);
   const [error, setError] = useState<string>();
   return (
     <form
@@ -17,11 +25,11 @@ export function LogWeight({ onLog }: { onLog: (kg: number) => void }) {
         event.preventDefault();
         const kg = parseWeight(text);
         if (kg === undefined) setError(t('progress.weightError'));
-        else onLog(kg);
+        else onSave(kg);
       }}
     >
       <Field
-        label={t('progress.weightLabel')}
+        label={label}
         type="decimal"
         value={text}
         error={error}
@@ -30,7 +38,7 @@ export function LogWeight({ onLog }: { onLog: (kg: number) => void }) {
           setError(undefined);
         }}
       />
-      <Button type="submit">{t('progress.logWeight')}</Button>
+      <Button type="submit">{submit}</Button>
     </form>
   );
 }

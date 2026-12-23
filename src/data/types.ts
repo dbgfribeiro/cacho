@@ -118,6 +118,8 @@ export interface Settings {
   workoutGoal: number;
   /** Millilitres a day. */
   waterGoal: number;
+  /** In kilos. Only when the person wants one. */
+  weightGoal?: number;
   /** Off until the person turns it on. */
   remindWater?: boolean;
   /** Without these, the usual times. */

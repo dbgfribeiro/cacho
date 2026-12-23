@@ -26,7 +26,13 @@ export const en = {
   errors: {
     cannotLoad: "Cacho can't load your data",
     checkConnection: 'Check your connection and try again.',
-    keepsTrying: "That didn't save. Cacho keeps trying while it is open.",
+    notSaved: "That didn't save. Cacho keeps trying.",
+    saving: "That didn't save. Cacho keeps trying while it is open.",
+    savedAgain: 'Everything is saved again.',
+    offline: 'No internet. Leave Cacho open, and your changes save when it is back.',
+    crashed: 'This screen did not open',
+    crashedAbout: 'Check your connection and open Cacho again.',
+    openAgain: 'Open again',
     notFound: 'Page not found',
     useTabs: 'Use the tabs below to go back.',
   },
@@ -117,6 +123,8 @@ export const en = {
     tipOpen: 'Set up reminders',
     tipClose: 'Not now',
     askLate: 'Did you eat your {{snack}}?',
+    noFoods: 'No foods {{place}} yet. Add what you have, and Cacho suggests snacks from it.',
+    addFoods: 'Add foods',
   },
   water: {
     title: 'Water',

@@ -13,6 +13,7 @@ import styles from './AppStateProvider.module.scss';
 import { reducer } from './reducer';
 import { checkReminders } from './reminders';
 import { createSaver } from './saver';
+import { useOnline } from './useOnline';
 
 const newDay = () => ({ type: 'startDay', day: toDay(new Date()) }) as const;
 
@@ -34,6 +35,9 @@ export function AppStateProvider({ saved, onSignedOut, children }: AppStateProvi
     setNotice(({ id }) => ({ id: id + 1, text }));
   };
 
+  const [failing, setFailing] = useState(false);
+  const isOnline = useOnline();
+
   const [saver] = useState(() =>
     createSaver({
       load,
@@ -44,8 +48,9 @@ export function AppStateProvider({ saved, onSignedOut, children }: AppStateProvi
         dispatch({ type: 'replace', data: newer });
         dispatch(newDay());
       },
-      onFailed: () => {
-        notify(i18n.t('errors.keepsTrying'));
+      onFailing: (now) => {
+        setFailing(now);
+        notify(i18n.t(now ? 'errors.notSaved' : 'errors.savedAgain'));
       },
       onSignedOut,
     }),
@@ -100,6 +105,7 @@ export function AppStateProvider({ saved, onSignedOut, children }: AppStateProvi
     categories: data.categories.map((category) => ({ ...category, name: categoryName(category) })),
     snacks: data.snacks.map((snack) => ({ ...snack, name: t(`snacks.${snack.id}`) })),
   };
+  const problem = !isOnline ? 'offline' : failing ? 'saving' : undefined;
   const space = shown.spaces.find(({ id }) => id === data.spaceId);
   if (!space) throw new Error(`Unknown space: ${data.spaceId}`);
 
@@ -111,7 +117,7 @@ export function AppStateProvider({ saved, onSignedOut, children }: AppStateProvi
   };
 
   return (
-    <AppStateContext value={{ data: shown, space, email: saved.email, dispatch, notify, signOut: leave }}>
+    <AppStateContext value={{ data: shown, space, email: saved.email, dispatch, notify, problem, signOut: leave }}>
       <Toast.Provider duration={4000} swipeDirection="up">
         {children}
         {notice.text && (

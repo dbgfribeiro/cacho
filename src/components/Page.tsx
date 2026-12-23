@@ -5,7 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { Badge } from './Badge';
 import { CoverColour } from './CoverColour';
 import { IconButton } from './IconButton';
+import { useAppState } from '../state/appState';
 import styles from './Page.module.scss';
+import { Message } from './Message';
 import { Peel } from './Peel';
 
 interface PageProps {
@@ -25,6 +27,7 @@ interface PageProps {
 export function Page({ title, back, action, wideAction = false, hero, children }: PageProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { problem } = useAppState();
   return (
     <>
       <title>{`${title} · Cacho`}</title>
@@ -38,7 +41,14 @@ export function Page({ title, back, action, wideAction = false, hero, children }
         </div>
         {hero}
       </header>
-      <div className={styles.panel}>{children}</div>
+      <div className={styles.panel}>
+        {problem && (
+          <Message failed announce={false}>
+            {t(`errors.${problem}`)}
+          </Message>
+        )}
+        {children}
+      </div>
     </>
   );
 }

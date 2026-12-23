@@ -9,6 +9,12 @@
   font: var(--type-strong);
 
   > :last-child {
+    grid-column: 1 / -1;
     justify-self: start;
+  }
+
+  // Without a close button, the text takes the whole width.
+  > :nth-last-child(2):first-child {
+    grid-column: 1 / -1;
   }
 }

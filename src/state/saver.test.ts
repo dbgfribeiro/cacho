@@ -21,7 +21,7 @@ function setUp() {
     }
     return Promise.resolve(server.version);
   });
-  const events = { onReplace: vi.fn(), onFailed: vi.fn(), onSignedOut: vi.fn() };
+  const events = { onReplace: vi.fn(), onFailing: vi.fn(), onSignedOut: vi.fn() };
   const saver = createSaver({ load: () => Promise.resolve({ ...server }), save, version: 1, saved: start, ...events });
   return { server, save, saver, ...events };
 }
@@ -43,17 +43,18 @@ describe('saving', () => {
   });
 
   it('keeps trying without a connection, says so once, and saves the latest', async () => {
-    const { server, saver, onFailed } = setUp();
+    const { server, saver, onFailing } = setUp();
     server.offline = true;
     saver.change(water(1));
     await vi.advanceTimersByTimeAsync(25_000);
     saver.change(water(2));
-    expect(onFailed).toHaveBeenCalledTimes(1);
+    expect(onFailing.mock.calls).toEqual([[true]]);
     expect(saver.isSaved()).toBe(false);
     server.offline = false;
     await vi.advanceTimersByTimeAsync(10_000);
     expect(server.data?.drinks[0]?.ml).toBe(2);
     expect(saver.isSaved()).toBe(true);
+    expect(onFailing.mock.calls).toEqual([[true], [false]]);
   });
 
   it('carries on when only the answer got lost', async () => {

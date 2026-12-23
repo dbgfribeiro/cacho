@@ -3,20 +3,21 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '../components/Button';
 import { DayLine } from '../components/DayLine';
 import { Page } from '../components/Page';
+import { Tip } from '../components/Tip';
 import { ReminderTip } from '../components/ReminderTip';
 import { SpaceMenu } from '../components/SpaceMenu';
 import { WaterWidget } from '../components/WaterWidget';
 import { WorkoutWidget } from '../components/WorkoutWidget';
 import { firstIdea } from '../data/reminders';
 import { dueTime, extraFor, isUnanswered, mealNow, nextSnack } from '../data/rules';
-import { ideaTitle } from '../i18n/text';
+import { ideaTitle, placeText } from '../i18n/text';
 import { useAppState } from '../state/appState';
 import { useNow } from '../state/useNow';
 import styles from './TodayScreen.module.scss';
 
 export function TodayScreen() {
   const { t } = useTranslation();
-  const { data } = useAppState();
+  const { data, space } = useAppState();
   const { mainMeals, settings } = data;
   const now = useNow();
   const meal = mealNow(mainMeals, now);
@@ -54,6 +55,9 @@ export function TodayScreen() {
     >
       <DayLine now={now} food={data.foods.find(({ name }) => name === idea?.foods[0])} />
       <div className={styles.widgets}>
+        {!data.foods.some(({ spaceId }) => spaceId === space.id) && (
+          <Tip text={t('today.noFoods', { place: placeText(space) })} action={t('today.addFoods')} to="/spaces" />
+        )}
         <ReminderTip />
         <WaterWidget />
         <WorkoutWidget />

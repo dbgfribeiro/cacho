@@ -11,6 +11,8 @@ export interface AppState {
   dispatch: Dispatch<Action>;
   /** Shows a short message at the top of the screen. */
   notify: (text: string) => void;
+  /** Why changes are not being saved right now, if so. */
+  problem?: 'offline' | 'saving';
   /** Saves what is left, then signs out. Fails when there is no connection. */
   signOut: () => Promise<void>;
 }

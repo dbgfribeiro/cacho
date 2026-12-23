@@ -12,13 +12,13 @@ interface SaverOptions {
   saved?: AppData;
   /** Another phone saved something newer. */
   onReplace: (data: AppData) => void;
-  /** Called once when saving starts to fail. It keeps trying. */
-  onFailed: () => void;
+  /** Called when saving starts to fail, and again when it works. It keeps trying in between. */
+  onFailing: (failing: boolean) => void;
   onSignedOut: () => void;
 }
 
 /** Saves changes in the background, one request at a time. */
-export function createSaver({ load, save, version, saved, onReplace, onFailed, onSignedOut }: SaverOptions) {
+export function createSaver({ load, save, version, saved, onReplace, onFailing, onSignedOut }: SaverOptions) {
   const state: { version: number; known?: AppData; pending?: AppData; running?: Promise<void>; failing: boolean } = {
     version,
     known: saved,
@@ -26,6 +26,12 @@ export function createSaver({ load, save, version, saved, onReplace, onFailed, o
   };
   let timer: ReturnType<typeof setTimeout> | undefined;
   const isSaved = () => !state.pending && !state.running;
+
+  const setFailing = (failing: boolean) => {
+    if (failing === state.failing) return;
+    state.failing = failing;
+    onFailing(failing);
+  };
 
   const later = (ms: number) => {
     clearTimeout(timer);
@@ -42,11 +48,11 @@ export function createSaver({ load, save, version, saved, onReplace, onFailed, o
   async function send(data: AppData, leaving: boolean) {
     try {
       state.version = await save(data, state.version, leaving);
-      state.failing = false;
+      setFailing(false);
     } catch (error) {
       const current = error instanceof ApiError ? error.current : undefined;
       if (current?.data) {
-        state.failing = false;
+        setFailing(false);
         // The same data means it was saved before, but the answer never arrived.
         if (JSON.stringify(current.data) === JSON.stringify(data)) state.version = current.version;
         else replace(current, current.data);
@@ -55,8 +61,7 @@ export function createSaver({ load, save, version, saved, onReplace, onFailed, o
         onSignedOut();
       } else {
         state.pending ??= data;
-        if (!state.failing) onFailed();
-        state.failing = true;
+        setFailing(true);
       }
     }
   }

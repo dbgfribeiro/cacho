@@ -14,7 +14,8 @@ import { TodayScreen } from './screens/TodayScreen';
 import { onReminderOpened } from './state/reminders';
 
 // Loaded when it is opened, because the chart library is large.
-const ProgressScreen = lazy(() => import('./screens/ProgressScreen').then((module) => ({ default: module.ProgressScreen })));
+const loadProgress = () => import('./screens/ProgressScreen');
+const ProgressScreen = lazy(() => loadProgress().then((module) => ({ default: module.ProgressScreen })));
 
 export function App() {
   const { t } = useTranslation();
@@ -22,6 +23,16 @@ export function App() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
+
+  // Fetched ahead, so it also opens without a connection, or after a new version is published.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadProgress().catch(() => undefined);
+    }, 2000);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, []);
 
   const navigate = useNavigate();
   useEffect(() => onReminderOpened((url) => void navigate(url)), [navigate]);

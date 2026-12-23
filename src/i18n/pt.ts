@@ -28,7 +28,13 @@ export const pt: Translation = {
   errors: {
     cannotLoad: 'O Cacho não consegue abrir os teus dados',
     checkConnection: 'Vê se tens ligação à internet e tenta de novo.',
-    keepsTrying: 'Não ficou guardado. O Cacho continua a tentar enquanto estiver aberto.',
+    notSaved: 'Não ficou guardado. O Cacho continua a tentar.',
+    saving: 'Não ficou guardado. O Cacho continua a tentar enquanto estiver aberto.',
+    savedAgain: 'Já está tudo guardado.',
+    offline: 'Sem internet. Deixa o Cacho aberto e as alterações ficam guardadas quando a ligação voltar.',
+    crashed: 'Este ecrã não abriu',
+    crashedAbout: 'Vê se tens ligação à internet e abre o Cacho de novo.',
+    openAgain: 'Abrir de novo',
     notFound: 'Esta página não existe',
     useTabs: 'Usa os separadores em baixo para voltar.',
   },
@@ -118,6 +124,8 @@ export const pt: Translation = {
     tipOpen: 'Ativar lembretes',
     tipClose: 'Agora não',
     askLate: 'Comeste o {{snack}}?',
+    noFoods: 'Ainda não há alimentos {{place}}. Adiciona o que tens e o Cacho sugere lanches com isso.',
+    addFoods: 'Adicionar alimentos',
   },
   water: {
     title: 'Água',

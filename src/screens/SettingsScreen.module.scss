@@ -50,7 +50,8 @@
     font: var(--type-body);
   }
 
-  span {
+  span:not([aria-hidden]) {
+    flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
   }

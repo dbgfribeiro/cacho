@@ -1,7 +1,8 @@
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useParams } from 'react-router';
+import { Badge } from '../components/Badge';
 import { BottleForm } from '../components/BottleForm';
 import { Button } from '../components/Button';
 import { ChipGroup } from '../components/ChipGroup';
@@ -13,6 +14,8 @@ import { Sheet } from '../components/Sheet';
 import { Stepper } from '../components/Stepper';
 import { SwitchRow } from '../components/SwitchRow';
 import { offered } from '../data/areas';
+import { OTHER } from '../data/categories';
+import { areaIcon, categoryIcon } from '../data/icons';
 import { fitsAround, sameName, snackTime, suggestedTime } from '../data/rules';
 import type { MainMeals, Settings, Snack } from '../data/types';
 import { GLASS } from '../data/water';
@@ -20,7 +23,7 @@ import { litres } from '../i18n/text';
 import { newId, useAppState } from '../state/appState';
 import styles from './SettingsScreen.module.scss';
 
-const pages = { times: Times, reminders: Reminders, suggestions: Suggestions, water: Water, workouts: Workouts };
+const pages = { times: Times, reminders: Reminders, suggestions: Suggestions, categories: Categories, water: Water, workouts: Workouts };
 
 /** One group of settings, opened from the list. Every change applies straight away, so there is no save button. */
 export function SettingsPage() {
@@ -272,29 +275,102 @@ function Workouts() {
 /** What can be trained. Removing one keeps its past workouts. */
 function Areas() {
   const { t } = useTranslation();
-  const { data, dispatch, notify } = useAppState();
-  const [adding, setAdding] = useState(false);
-  const areas = offered(data.areas);
-  const onlyOne = areas.length === 1;
+  const { data, dispatch } = useAppState();
+  const onlyOne = offered(data.areas).length === 1;
   return (
     <PageSection title={t('settings.workouts.areas')}>
+      <NamedList
+        all={data.areas}
+        iconFor={areaIcon}
+        locked={onlyOne}
+        note={onlyOne ? t('settings.workouts.lastOne') : undefined}
+        addLabel={t('settings.workouts.add')}
+        removedText={(name) => t('settings.workouts.removed', { name })}
+        onAdd={(id, name) => {
+          dispatch({ type: 'addArea', id, name });
+        }}
+        onRemove={(id) => {
+          dispatch({ type: 'removeArea', id });
+        }}
+      />
+    </PageSection>
+  );
+}
+
+function Categories() {
+  const { t } = useTranslation();
+  const { data, dispatch } = useAppState();
+  return (
+    <Page title={t('settings.categories.title')} back="/settings">
+      <NamedList
+        all={data.categories.filter(({ id }) => id !== OTHER)}
+        iconFor={categoryIcon}
+        note={t('settings.categories.about')}
+        addLabel={t('settings.categories.add')}
+        removedText={(name) => t('settings.categories.removed', { name })}
+        onAdd={(id, name) => {
+          dispatch({ type: 'addCategory', id, name });
+        }}
+        onRemove={(id) => {
+          dispatch({ type: 'removeCategory', id });
+        }}
+      />
+    </Page>
+  );
+}
+
+interface Named {
+  id: string;
+  name: string;
+  preset?: string;
+  removed?: boolean;
+}
+
+interface NamedListProps<T extends Named> {
+  /** Also the removed ones, so they can be suggested and brought back. */
+  all: readonly T[];
+  iconFor: (one: T) => LucideIcon;
+  /** Nothing more can be removed. */
+  locked?: boolean;
+  note?: string;
+  addLabel: string;
+  removedText: (name: string) => string;
+  onAdd: (id: string, name: string) => void;
+  onRemove: (id: string) => void;
+}
+
+/** A list of names to add to and delete from. */
+function NamedList<T extends Named>({ all, iconFor, locked, note, addLabel, removedText, onAdd, onRemove }: NamedListProps<T>) {
+  const { t } = useTranslation();
+  const { notify } = useAppState();
+  const [adding, setAdding] = useState(false);
+  const shown = offered(all);
+  const suggested = all.filter(({ preset, removed }) => preset && removed);
+  const add = (id: string, name: string) => {
+    onAdd(id, name);
+    setAdding(false);
+    notify(t('common.added', { name }));
+  };
+  return (
+    <>
       <ul className={styles.areas}>
-        {areas.map(({ id, name }) => (
-          <li key={id}>
-            <span>{name}</span>
+        {shown.map((one) => (
+          <li key={one.id}>
+            <Badge icon={iconFor(one)} />
+            <span>{one.name}</span>
             <IconButton
               icon={Trash2}
-              label={t('settings.workouts.remove', { name })}
-              disabled={onlyOne}
+              label={t('settings.delete', { name: one.name })}
+              disabled={locked}
               onClick={() => {
-                dispatch({ type: 'removeArea', id });
-                notify(t('settings.workouts.removed', { name }));
+                onRemove(one.id);
+                notify(removedText(one.name));
               }}
             />
           </li>
         ))}
       </ul>
-      {onlyOne && <p className={styles.explain}>{t('settings.workouts.lastOne')}</p>}
+      {note && <p className={styles.explain}>{note}</p>}
       <Button
         kind="soft"
         onClick={() => {
@@ -302,23 +378,32 @@ function Areas() {
         }}
       >
         <Plus aria-hidden />
-        {t('settings.workouts.add')}
+        {addLabel}
       </Button>
-      <Sheet title={t('settings.workouts.add')} open={adding} onOpenChange={setAdding}>
+      <Sheet title={addLabel} open={adding} onOpenChange={setAdding}>
         <NameForm
           label={t('common.name')}
-          submitLabel={t('settings.workouts.addSubmit')}
-          taken={areas.map(({ name }) => name)}
+          submitLabel={t('settings.addSubmit')}
+          taken={shown.map(({ name }) => name)}
           onSubmit={(name) => {
-            // The same name as a removed one brings it back, with its past workouts.
-            const before = data.areas.find((area) => area.removed && sameName(area.name, name));
-            dispatch({ type: 'addArea', id: before?.id ?? newId(), name });
-            setAdding(false);
-            notify(t('common.added', { name }));
+            // The same name as a removed one brings it back, with everything that used it.
+            const before = all.find((one) => one.removed && sameName(one.name, name));
+            add(before?.id ?? newId(), before?.name ?? name);
           }}
         />
+        {suggested.length > 0 && (
+          <ChipGroup
+            showLabel
+            label={t('settings.suggested')}
+            options={suggested.map((one) => ({ ...one, icon: iconFor(one) }))}
+            value=""
+            onChange={(id) => {
+              add(id, suggested.find((one) => one.id === id)?.name ?? '');
+            }}
+          />
+        )}
       </Sheet>
-    </PageSection>
+    </>
   );
 }
 

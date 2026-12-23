@@ -1,4 +1,4 @@
-import { Star } from 'lucide-react';
+import { Star, type LucideIcon } from 'lucide-react';
 import { ToggleGroup } from 'radix-ui';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +7,7 @@ import styles from './ChipGroup.module.scss';
 interface Option<T extends string> {
   id: T;
   name: string;
+  icon?: LucideIcon;
   /** Shows a star before the name. */
   favourite?: boolean;
 }
@@ -83,8 +84,9 @@ export function ChipGroupMany<T extends string>({ label, showLabel, options, dis
 
 function Chips({ options }: { options: readonly Option<string>[] }) {
   const { t } = useTranslation();
-  return options.map(({ id, name, favourite }) => (
+  return options.map(({ id, name, icon: Icon, favourite }) => (
     <ToggleGroup.Item key={id} value={id} className={styles.chip}>
+      {Icon && <Icon size={16} aria-hidden />}
       {favourite && <Star size={16} fill="currentColor" role="img" aria-label={t('common.favourite')} />}
       {name}
     </ToggleGroup.Item>

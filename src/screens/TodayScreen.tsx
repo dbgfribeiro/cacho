@@ -40,7 +40,7 @@ export function TodayScreen() {
         )
       }
     >
-      <DayLine snacks={snacks} mainMeals={mainMeals} food={idea?.foods[0]} />
+      <DayLine snacks={snacks} mainMeals={mainMeals} food={data.foods.find(({ name }) => name === idea?.foods[0])} />
       <div className={styles.widgets}>
         <WaterWidget />
         <WorkoutWidget />

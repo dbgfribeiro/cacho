@@ -1,0 +1,55 @@
+@use '../styles/mixins' as *;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.part {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap-min);
+
+  > span:not([aria-hidden]) {
+    flex: 1;
+    min-width: 0;
+    font: var(--type-strong);
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    display: block;
+    color: var(--text-muted);
+    font: var(--type-caption);
+  }
+}
+
+.icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--tap-min), 1fr));
+  gap: var(--space-2);
+}
+
+.icon {
+  @include pressable;
+
+  display: grid;
+  place-items: center;
+  height: var(--tap-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--corner-full);
+  background: var(--primary-soft);
+  color: var(--primary-soft-text);
+
+  &:active {
+    background: var(--primary-soft-pressed);
+  }
+
+  &[data-state='on'] {
+    background: var(--primary);
+    color: var(--text-on-primary);
+  }
+}

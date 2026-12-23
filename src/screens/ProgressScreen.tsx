@@ -2,6 +2,7 @@ import { Dumbbell, List, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AreaBars } from '../components/AreaBars';
+import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { ByWeek } from '../components/ByWeek';
 import { IconButton } from '../components/IconButton';
@@ -14,6 +15,7 @@ import { Tile } from '../components/Tile';
 import { WeekChart } from '../components/WeekChart';
 import { WeightChart } from '../components/WeightChart';
 import { offered } from '../data/areas';
+import { areaIcon } from '../data/icons';
 import { toDay, weekOf } from '../data/dates';
 import { daysSinceTrained, recentWeights, weekLog, workoutsInWeek } from '../data/rules';
 import type { Weight } from '../data/types';
@@ -248,11 +250,13 @@ function WorkoutsTile({ today }: { today: string }) {
               {weekOf(shownDay).flatMap((date) =>
                 workouts
                   .filter((workout) => workout.date === date)
-                  .map(({ id, time, areas: trained }) => (
+                  .map(({ areas, ...workout }) => ({ ...workout, trained: data.areas.filter(({ id }) => areas.includes(id)) }))
+                  .map(({ id, time, trained }) => (
                     <li key={id}>
+                      <Badge icon={trained[0] ? areaIcon(trained[0]) : Dumbbell} />
                       <span>
                         {weekdayName(date)}
-                        <small>{listText(data.areas.filter(({ id: area }) => trained.includes(area)).map(({ name }) => name))}</small>
+                        <small>{listText(trained.map(({ name }) => name))}</small>
                       </span>
                       <time dateTime={`${date}T${time}`}>{time}</time>
                     </li>
@@ -280,6 +284,7 @@ function AreasTile({ today }: { today: string }) {
       figure={longest ? String(longest.days) : '–'}
       unit={longest && t('progress.dayUnit', { count: longest.days })}
       note={t(longest ? 'progress.longest' : 'progress.noAreas')}
+      picture={longest && <Badge icon={areaIcon(longest.area)} />}
     >
       {since.length > 0 ? <AreaBars areas={since} /> : <p>{t('progress.noAreas')}</p>}
       {since.length > 0 && never.length > 0 && (

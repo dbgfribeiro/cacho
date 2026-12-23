@@ -6,6 +6,8 @@ import { Button } from '../components/Button';
 import { ChipGroup } from '../components/ChipGroup';
 import { FloatingAction } from '../components/FloatingAction';
 import { IconButton } from '../components/IconButton';
+import { FoodForm } from '../components/FoodForm';
+import { FoodGroups } from '../components/FoodGroups';
 import { NameForm } from '../components/NameForm';
 import { Page } from '../components/Page';
 import { Sheet } from '../components/Sheet';
@@ -77,18 +79,20 @@ export function SpacesScreen() {
       </div>
       <section aria-label={t('spaces.foodsLabel', { place })}>
         {foods.length === 0 && <p>{t('spaces.empty', { place })}</p>}
-        {foods.map((food) => (
-          <SwitchRow
-            key={food.id}
-            label={food.name}
-            icon={foodIcon(food.name)}
-            checked={food.available}
-            note={food.available ? undefined : t('spaces.onList')}
-            onChange={(available) => {
-              dispatch({ type: 'setAvailable', id: food.id, available });
-            }}
-          />
-        ))}
+        <FoodGroups foods={foods}>
+          {(food) => (
+            <SwitchRow
+              key={food.id}
+              label={food.name}
+              icon={foodIcon(food)}
+              checked={food.available}
+              note={food.available ? undefined : t('spaces.onList')}
+              onChange={(available) => {
+                dispatch({ type: 'setAvailable', id: food.id, available });
+              }}
+            />
+          )}
+        </FoodGroups>
       </section>
       <FloatingAction>
         <Button floating onClick={() => void navigate('/spaces/shopping')}>
@@ -110,14 +114,13 @@ export function SpacesScreen() {
         />
       </Sheet>
       <Sheet title={t('spaces.addFood')} open={adding === 'food'} onOpenChange={close}>
-        <NameForm
-          label={t('spaces.food')}
+        <FoodForm
           submitLabel={t('spaces.addFoodSubmit')}
           taken={foods.map(({ name }) => name)}
-          onSubmit={(name) => {
-            dispatch({ type: 'addFood', id: newId(), spaceId: space.id, name });
+          onSubmit={(food) => {
+            dispatch({ type: 'addFood', id: newId(), spaceId: space.id, ...food });
             close();
-            notify(t('common.added', { name }));
+            notify(t('common.added', { name: food.name }));
           }}
         />
       </Sheet>

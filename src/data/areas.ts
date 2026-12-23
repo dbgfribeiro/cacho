@@ -7,4 +7,5 @@ export const startAreas: readonly Area[] = (['Chest', 'Back', 'Shoulders', 'Arms
   preset,
 }));
 
-export const offered = (areas: readonly Area[]) => areas.filter(({ removed }) => !removed);
+/** Leaves out removed ones. Also for food categories. */
+export const offered = <T extends { removed?: boolean }>(all: readonly T[]) => all.filter(({ removed }) => !removed);

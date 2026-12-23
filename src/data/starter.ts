@@ -1,3 +1,4 @@
+import { startCategories } from './categories';
 import { toDay } from './dates';
 import { startAreas } from './areas';
 import type { AppData } from './types';
@@ -9,6 +10,7 @@ export const starterData = (today = toDay(new Date())): AppData => ({
   favouriteId: 'home',
   spaceId: 'home',
   foods: [],
+  categories: startCategories,
   mainMeals: { lunch: '13:00', dinner: '20:00' },
   snacks: [
     { id: 'morning', name: 'Morning snack', eaten: false },

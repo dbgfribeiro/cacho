@@ -2,7 +2,7 @@ import { Toast } from 'radix-ui';
 import { useEffect, useReducer, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { i18n } from '../i18n';
-import { areaName, spaceName } from '../i18n/text';
+import { areaName, categoryName, spaceName } from '../i18n/text';
 import { toDay } from '../data/dates';
 import { sampleData } from '../data/sample';
 import { starterData } from '../data/starter';
@@ -84,6 +84,7 @@ export function AppStateProvider({ saved, onSignedOut, children }: AppStateProvi
     ...data,
     spaces: data.spaces.map((one) => ({ ...one, name: spaceName(one) })),
     areas: data.areas.map((area) => ({ ...area, name: areaName(area) })),
+    categories: data.categories.map((category) => ({ ...category, name: categoryName(category) })),
     snacks: data.snacks.map((snack) => ({ ...snack, name: t(`snacks.${snack.id}`) })),
   };
   const space = shown.spaces.find(({ id }) => id === data.spaceId);

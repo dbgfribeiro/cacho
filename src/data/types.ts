@@ -12,7 +12,20 @@ export interface Food {
   name: string;
   spaceId: string;
   available: boolean;
+  /** Set when the person picked them. Without them, the app suggests both from the name. */
+  icon?: string;
+  category?: string;
 }
+
+/** Such as fruit or drinks. Works like an area to train. */
+export interface Category {
+  id: string;
+  name: string;
+  preset?: CategoryPreset;
+  removed?: boolean;
+}
+
+export type CategoryPreset = keyof typeof en.categories;
 
 /** Lunch and dinner only mark the day, so snacks fit around them. The app never suggests what to eat for them. */
 export interface MainMeals {
@@ -106,6 +119,7 @@ export interface AppData {
   /** Where the person is now. */
   spaceId: string;
   foods: readonly Food[];
+  categories: readonly Category[];
   mainMeals: MainMeals;
   snacks: readonly Snack[];
   /** Ids of ideas hidden for the rest of the day. */

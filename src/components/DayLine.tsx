@@ -3,14 +3,14 @@ import { VisuallyHidden } from 'radix-ui';
 import { useTranslation } from 'react-i18next';
 import { foodIcon } from '../data/foodIcons';
 import { dueTime, nextSnack } from '../data/rules';
-import type { AppData } from '../data/types';
+import type { AppData, Food } from '../data/types';
 import { Badge } from './Badge';
 import styles from './DayLine.module.scss';
 
 /** The day from left to right. Lunch and dinner are only there to show where the snacks fit. */
 export function DayLine({ snacks, mainMeals, food }: Pick<AppData, 'snacks' | 'mainMeals'> & {
   /** The first food of the next snack, for its picture. */
-  food?: string;
+  food?: Pick<Food, 'name' | 'icon'>;
 }) {
   const { t } = useTranslation();
   const next = nextSnack({ snacks, mainMeals });

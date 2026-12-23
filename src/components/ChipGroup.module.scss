@@ -42,6 +42,10 @@
   font: var(--type-body);
   white-space: nowrap;
 
+  svg {
+    flex: none;
+  }
+
   &:not(:disabled) {
     background: var(--primary-soft);
     color: var(--primary-soft-text);

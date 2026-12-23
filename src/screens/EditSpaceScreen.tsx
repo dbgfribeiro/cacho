@@ -4,6 +4,7 @@ import { Navigate, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../components/Button';
 import { Badge } from '../components/Badge';
+import { FoodForm } from '../components/FoodForm';
 import { NameForm } from '../components/NameForm';
 import { Page, PageSection } from '../components/Page';
 import { Sheet } from '../components/Sheet';
@@ -71,7 +72,7 @@ function EditSpace({ space }: { space: Space }) {
       <PageSection title={t('editSpace.foods')} icon={ShoppingBasket}>
         {foods.length === 0 && <p>{t('editSpace.noFoods')}</p>}
         <ul className={styles.foods}>
-          {foods.map(({ id, name }) => (
+          {foods.map(({ id, name, icon }) => (
             <li key={id}>
               <button
                 type="button"
@@ -79,7 +80,7 @@ function EditSpace({ space }: { space: Space }) {
                   setFoodId(id);
                 }}
               >
-                <Badge icon={foodIcon(name)} />
+                <Badge icon={foodIcon({ name, icon })} />
                 <span>{name}</span>
                 <Pencil size={20} aria-label={t('common.edit')} />
               </button>
@@ -107,15 +108,14 @@ function EditSpace({ space }: { space: Space }) {
       >
         {food && (
           <>
-            <NameForm
-              label={t('spaces.food')}
+            <FoodForm
               submitLabel={t('common.save')}
-              initial={food.name}
+              initial={food}
               taken={foods.filter(({ id }) => id !== food.id).map(({ name }) => name)}
-              onSubmit={(name) => {
-                dispatch({ type: 'editFood', id: food.id, name });
+              onSubmit={(details) => {
+                dispatch({ type: 'editFood', id: food.id, ...details });
                 closeFood();
-                notify(t('common.saved', { name }));
+                notify(t('common.saved', { name: details.name }));
               }}
             />
             <Button

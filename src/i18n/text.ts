@@ -1,7 +1,7 @@
 // Dates, numbers and sentences in the current language. Components that use these also call useTranslation,
 // so they show the new language as soon as it changes.
 import { parseDay } from '../data/dates';
-import type { Area, Drink, SnackIdea, Space } from '../data/types';
+import type { Area, Category, Drink, SnackIdea, Space } from '../data/types';
 import { currentLanguage, i18n } from './index';
 
 const locale = () => (currentLanguage() === 'pt' ? 'pt-PT' : 'en-GB');
@@ -49,6 +49,9 @@ export const spaceName = ({ name, preset }: Space) => (preset ? i18n.t(`places.$
 
 /** The same for areas to train. */
 export const areaName = ({ name, preset }: Area) => (preset ? i18n.t(`areas.${preset}`) : name);
+
+/** The same for food categories. */
+export const categoryName = ({ name, preset }: Category) => (preset ? i18n.t(`categories.${preset}`) : name);
 
 /** Completes a sentence, such as "at the office". */
 export const placeText = (space: Space) =>

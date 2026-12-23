@@ -1,5 +1,6 @@
 // Made-up data for the tests, and for new accounts while developing.
 import { startAreas } from './areas';
+import { startCategories } from './categories';
 import { addDays, toDay } from './dates';
 import type { AppData, Food } from './types';
 
@@ -32,6 +33,7 @@ export function sampleData(today = toDay(new Date())): AppData {
       ...stock('home', ['Eggs', 'Bread', 'Milk', 'Yoghurt', 'Granola bars'], ['Bananas', 'Cashews']),
       ...stock('parents', ['Apples', 'Bread', 'Cheese'], ['Milk']),
     ],
+    categories: startCategories,
     mainMeals: { lunch: '13:00', dinner: '20:00' },
     snacks: [
       { id: 'morning', name: 'Morning snack', eaten: true },

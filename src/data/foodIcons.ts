@@ -1,38 +1,79 @@
 import {
-  Apple, Banana, Bean, Beef, Candy, Carrot, Cherry, Citrus, Coffee, Cookie, Croissant, CupSoda, Drumstick, Egg, Fish,
-  Grape, IceCreamBowl, Milk, Nut, Package, Popcorn, Salad, Sandwich, Soup, Wheat, type LucideIcon,
+  Apple, Avocado, Banana, Bean, Beef, Broccoli, CakeSlice, Candy, Carrot, Cheese, Cherry, Citrus, Coffee, Cookie, CookingPot, Croissant, CupSoda,
+  Donut, Drumstick, Egg, EggFried, Fish, GlassWater, Grape, Ham, Hamburger, IceCreamBowl, IceCreamCone, LeafyGreen, Lollipop, Milk, Nut, Package, Pizza, Popcorn, Salad, Sandwich, Shrimp, Soup,
+  Wheat, type LucideIcon,
 } from 'lucide-react';
+import type { CategoryPreset, Food } from './types';
 import { plain } from './words';
 
+/** Every picture a food can have. The keys are saved, so they cannot change. */
+export const foodIcons = {
+  banana: Banana, apple: Apple, citrus: Citrus, grape: Grape, cherry: Cherry, avocado: Avocado,
+  nut: Nut, bean: Bean, wheat: Wheat, sandwich: Sandwich, croissant: Croissant, pizza: Pizza, hamburger: Hamburger,
+  milk: Milk, yoghurt: IceCreamBowl, cheese: Cheese, egg: Egg, friedEgg: EggFried, ham: Ham, drumstick: Drumstick, beef: Beef, fish: Fish, shrimp: Shrimp,
+  carrot: Carrot, broccoli: Broccoli, leaf: LeafyGreen, salad: Salad, soup: Soup, pot: CookingPot,
+  water: GlassWater, juice: CupSoda, coffee: Coffee,
+  cookie: Cookie, cake: CakeSlice, donut: Donut, iceCream: IceCreamCone, lollipop: Lollipop, candy: Candy, popcorn: Popcorn, box: Package,
+} satisfies Record<string, LucideIcon>;
+
+export type FoodIconId = keyof typeof foodIcons;
+export const foodIconIds = Object.keys(foodIcons) as FoodIconId[];
+
 // The first match wins, so "peanut butter" is a nut and "rice cakes" are not cake. Words are in English and Portuguese.
-const icons: readonly [RegExp, LucideIcon][] = [
-  [/banana/, Banana],
-  [/hummus|chickpea|bean|cashew|edamame|feij|grao|caju/, Bean],
-  [/nut|almond|pistachio|amendo|amendoa|noz|nozes|avela/, Nut],
-  [/granola|oat|cereal|muesli|rice|bar\b|bars\b|aveia|arroz|barra/, Wheat],
-  [/yogh?urt|skyr|pudding|ice cream|iogurte|gelado|pudim/, IceCreamBowl],
-  [/milk|kefir|leite/, Milk],
-  [/juice|smoothie|shake|sumo|batido/, CupSoda],
-  [/coffee|tea\b|cafe|cha\b/, Coffee],
-  [/orange|clementine|tangerine|mandarin|lemon|laranja|tangerina|limao/, Citrus],
-  [/grape|raisin|\buvas?\b|passas/, Grape],
-  [/berr|cherr|plum|dates?\b|figs?\b|morango|mirtilo|cereja|ameixa|tamara|figo/, Cherry],
-  [/apple|pear|peach|mango|kiwi|fruit|maca|\bpera|pessego|manga|fruta/, Apple],
-  [/egg|\bovos?\b/, Egg],
-  [/tuna|fish|salmon|sardine|atum|peixe|salmao|sardinha/, Fish],
-  [/chicken|turkey|frango|peru/, Drumstick],
-  [/ham\b|beef|jerky|meat|fiambre|presunto|carne/, Beef],
-  [/croissant|pastry|muffin/, Croissant],
-  [/bread|toast|sandwich|bagel|wrap|\bpao|tosta|sandes/, Sandwich],
-  [/cracker|cookie|biscuit|bolacha|biscoito/, Cookie],
-  [/chocolate|sweet|cand|doce/, Candy],
-  [/popcorn|pipoca/, Popcorn],
-  [/soup|sopa/, Soup],
-  [/carrot|cenoura/, Carrot],
-  [/salad|vegetable|cucumber|tomato|salada|legume|pepino|tomate/, Salad],
+const known: readonly [RegExp, FoodIconId, CategoryPreset][] = [
+  [/dou?gh?nut|donut/, 'donut', 'sweets'],
+  [/\bbolos?\b/, 'cake', 'sweets'],
+  [/banana/, 'banana', 'fruit'],
+  [/cashew|caju/, 'bean', 'nuts'],
+  [/humm?us|chickpea|bean|edamame|lentil|feij|grao|lentilha/, 'bean', 'vegetables'],
+  [/nut|almond|pistachio|macadamia|amendo|amendoa|noz|nozes|avela/, 'nut', 'nuts'],
+  [/granola|oat|cereal|muesli|rice|bar\b|bars\b|aveia|arroz|barra/, 'wheat', 'grains'],
+  [/yogh?urt|skyr|iogurte/, 'yoghurt', 'dairy'],
+  [/ice cream|gelado/, 'iceCream', 'sweets'],
+  [/pudding|pudim/, 'yoghurt', 'sweets'],
+  [/milk|kefir|leite/, 'milk', 'dairy'],
+  [/cheese|queijo|requeijao/, 'cheese', 'dairy'],
+  [/juice|smoothie|shake|sumo|batido/, 'juice', 'drinks'],
+  [/coffee|tea\b|cafe|cha\b/, 'coffee', 'drinks'],
+  [/avocado|guacamole|abacate/, 'avocado', 'fruit'],
+  [/orange|clementine|tangerine|mandarin|lemon|laranja|tangerina|limao/, 'citrus', 'fruit'],
+  [/grape|raisin|\buvas?\b|passas/, 'grape', 'fruit'],
+  [/berr|cherr|plum|dates?\b|figs?\b|morango|mirtilo|cereja|ameixa|tamara|figo/, 'cherry', 'fruit'],
+  [/apple|pear|peach|mango|kiwi|melon|fruit|maca|\bpera|pessego|manga|melao|melancia|\bananas\b|fruta/, 'apple', 'fruit'],
+  [/egg|\bovos?\b/, 'egg', 'protein'],
+  [/shrimp|prawn|camarao|gambas?\b/, 'shrimp', 'protein'],
+  [/tuna|fish|salmon|sardine|atum|peixe|salmao|sardinha/, 'fish', 'protein'],
+  [/chicken|turkey|frango|peru/, 'drumstick', 'protein'],
+  [/ham\b|fiambre|presunto/, 'ham', 'protein'],
+  [/beef|jerky|meat|carne/, 'beef', 'protein'],
+  [/burger/, 'hamburger', 'protein'],
+  [/lollipop|chupa/, 'lollipop', 'sweets'],
+  [/lettuce|spinach|alface|espinafre/, 'leaf', 'vegetables'],
+  [/pasta|noodle|\bmassa/, 'pot', 'grains'],
+  [/pizza/, 'pizza', 'grains'],
+  [/croissant|pastry|muffin/, 'croissant', 'sweets'],
+  [/bread|toast|sandwich|bagel|wrap|\bpao|tosta|sandes/, 'sandwich', 'grains'],
+  [/cracker|bolacha/, 'cookie', 'grains'],
+  [/cookie|biscuit|biscoito/, 'cookie', 'sweets'],
+  [/chocolate|sweet|cand|doce/, 'candy', 'sweets'],
+  [/popcorn|pipoca/, 'popcorn', 'sweets'],
+  [/soup|sopa/, 'soup', 'vegetables'],
+  [/carrot|cenoura/, 'carrot', 'vegetables'],
+  [/broccoli|brocolos/, 'broccoli', 'vegetables'],
+  [/salad|vegetable|cucumber|tomato|salada|legume|pepino|tomate/, 'salad', 'vegetables'],
+  [/\bcake|tart\b|tarte/, 'cake', 'sweets'],
+  [/water|\bagua/, 'water', 'drinks'],
 ];
 
-/** A picture for a food, from the words in its name. Foods it does not know get a box. */
-export function foodIcon(name: string): LucideIcon {
-  return icons.find(([words]) => words.test(plain(name)))?.[1] ?? Package;
+/** What the app suggests from the words in a name. Foods it does not know get a box, under "Other". */
+export function suggestLook(name: string): { icon: FoodIconId; category: CategoryPreset } {
+  const match = known.find(([words]) => words.test(plain(name)));
+  return match ? { icon: match[1], category: match[2] } : { icon: 'box', category: 'other' };
 }
+
+const isIcon = (id: string | undefined): id is FoodIconId => id !== undefined && Object.hasOwn(foodIcons, id);
+
+export const foodIconId = ({ name, icon }: Pick<Food, 'name' | 'icon'>) => (isIcon(icon) ? icon : suggestLook(name).icon);
+
+/** The picture the person chose, or the suggested one. */
+export const foodIcon = (food: Pick<Food, 'name' | 'icon'>): LucideIcon => foodIcons[foodIconId(food)];

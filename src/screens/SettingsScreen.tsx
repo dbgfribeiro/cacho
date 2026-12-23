@@ -1,14 +1,17 @@
-import { Bell, Clock, Dumbbell, GlassWater, Lightbulb } from 'lucide-react';
+import { Bell, Clock, Dumbbell, GlassWater, Lightbulb, LogOut, Moon, Sun, SunMoon, Tags } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../components/Button';
 import { ChipGroup } from '../components/ChipGroup';
 import { LinkRow } from '../components/LinkRow';
 import { Page, PageSection } from '../components/Page';
+import { offered } from '../data/areas';
 import { chooseLanguage, currentLanguage, languages, type Language } from '../i18n';
 import { litres } from '../i18n/text';
 import { useAppState } from '../state/appState';
 import { chooseTheme, themes, useTheme } from '../state/theme';
 import styles from './SettingsScreen.module.scss';
+
+const themeIcons = { auto: SunMoon, light: Sun, dark: Moon };
 
 /** Four groups. Longer ones open their own page, and theme and language can be changed right here. */
 export function SettingsScreen() {
@@ -34,6 +37,12 @@ export function SettingsScreen() {
             label={t('settings.suggestions.title')}
             note={t(settings.extraAfterMissed ? 'settings.suggestions.withExtra' : 'settings.suggestions.noExtra')}
           />
+          <LinkRow
+            to="categories"
+            icon={Tags}
+            label={t('settings.categories.title')}
+            note={t('settings.categories.summary', { count: offered(data.categories).length })}
+          />
         </div>
       </PageSection>
       <PageSection title={t('settings.groups.goals')}>
@@ -57,7 +66,7 @@ export function SettingsScreen() {
           <ChipGroup
             showLabel
             label={t('settings.theme.title')}
-            options={themes.map((id) => ({ id, name: t(`settings.theme.${id}`) }))}
+            options={themes.map((id) => ({ id, icon: themeIcons[id], name: t(`settings.theme.${id}`) }))}
             value={theme.choice}
             onChange={chooseTheme}
           />
@@ -84,6 +93,7 @@ export function SettingsScreen() {
             });
           }}
         >
+          <LogOut aria-hidden />
           {t('settings.signOut')}
         </Button>
       </PageSection>

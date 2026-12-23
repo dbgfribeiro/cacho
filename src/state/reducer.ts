@@ -1,8 +1,11 @@
 import { offered } from '../data/areas';
+import { OTHER } from '../data/categories';
 import { addDays, daysBetween } from '../data/dates';
 import { fitsAround, sameName } from '../data/rules';
 import { totalMl } from '../data/water';
-import type { AppData, Area, Drink, Food, MainMeals, Settings, Snack, Space, Workout, Weight } from '../data/types';
+import type { AppData, Area, Category, Drink, Food, MainMeals, Settings, Snack, Space, Workout, Weight } from '../data/types';
+
+type Look = Pick<Food, 'icon' | 'category'>;
 
 export type Action =
   /** Does nothing when the day has not changed. */
@@ -14,8 +17,9 @@ export type Action =
   | { type: 'renameSpace'; id: string; name: string }
   | { type: 'removeSpace'; id: string }
   | { type: 'setFavourite'; id: string }
-  | { type: 'addFood'; id: string; spaceId: string; name: string }
-  | { type: 'editFood'; id: string; name: string }
+  /** The icon and category go to every food with that name, whatever the space. */
+  | ({ type: 'addFood'; id: string; spaceId: string; name: string } & Look)
+  | ({ type: 'editFood'; id: string; name: string } & Look)
   | { type: 'removeFood'; id: string }
   | { type: 'setAvailable'; id: string; available: boolean }
   /** Takes foods out of the current space. */
@@ -35,17 +39,28 @@ export type Action =
   /** With the id of a removed area, brings that one back. */
   | { type: 'addArea'; id: string; name: string }
   | { type: 'removeArea'; id: string }
+  /** The same for food categories. */
+  | { type: 'addCategory'; id: string; name: string }
+  | { type: 'removeCategory'; id: string }
   | { type: 'logWorkout'; workout: Workout }
   | { type: 'logWeight'; weight: Weight }
   | { type: 'changeSettings'; settings: Partial<Settings> };
 
+const withLook = (foods: readonly Food[], name: string, { icon, category }: Look) =>
+  foods.map((food) => (sameName(food.name, name) ? { ...food, icon, category } : food));
+
 const edit = <T extends { id: string }>(all: readonly T[], id: string, change: Partial<T>) =>
   all.map((one) => (one.id === id ? { ...one, ...change } : one));
+
+/** With the id of a removed one, brings it back. */
+const addOrRestore = <T extends { id: string; removed?: boolean }>(all: readonly T[], { id, name }: { id: string; name: string }) =>
+  all.some((one) => one.id === id) ? all.map((one) => (one.id === id ? { ...one, removed: undefined } : one)) : [...all, { id, name }];
 
 function putAway(foods: readonly Food[], name: string, spaceId: string): readonly Food[] {
   const existing = foods.find((food) => food.spaceId === spaceId && sameName(food.name, name));
   if (existing) return edit(foods, existing.id, { available: true });
-  return [...foods, { id: `${spaceId}-${name}`, name, spaceId, available: true }];
+  const { icon, category } = foods.find((food) => sameName(food.name, name)) ?? {};
+  return [...foods, { id: `${spaceId}-${name}`, name, spaceId, available: true, icon, category }];
 }
 
 export function reducer(data: AppData, action: Action): AppData {
@@ -97,10 +112,10 @@ export function reducer(data: AppData, action: Action): AppData {
       return { ...data, favouriteId: action.id };
     case 'addFood': {
       const { id, spaceId, name } = action;
-      return { ...data, foods: [...data.foods, { id, spaceId, name, available: true }] };
+      return { ...data, foods: withLook([...data.foods, { id, spaceId, name, available: true }], name, action) };
     }
     case 'editFood':
-      return { ...data, foods: edit<Food>(data.foods, action.id, { name: action.name }) };
+      return { ...data, foods: withLook(edit<Food>(data.foods, action.id, { name: action.name }), action.name, action) };
     case 'removeFood':
       return { ...data, foods: data.foods.filter(({ id }) => id !== action.id) };
     case 'setAvailable':
@@ -151,13 +166,14 @@ export function reducer(data: AppData, action: Action): AppData {
       return { ...data, drinks: [...data.drinks, action.drink] };
     case 'undoDrink':
       return { ...data, drinks: data.drinks.slice(0, -1) };
-    case 'addArea': {
-      const { id, name } = action;
-      if (data.areas.some((area) => area.id === id)) return { ...data, areas: edit<Area>(data.areas, id, { removed: undefined }) };
-      return { ...data, areas: [...data.areas, { id, name }] };
-    }
+    case 'addArea':
+      return { ...data, areas: addOrRestore(data.areas, action) };
     case 'removeArea':
       return offered(data.areas).length > 1 ? { ...data, areas: edit<Area>(data.areas, action.id, { removed: true }) } : data;
+    case 'addCategory':
+      return { ...data, categories: addOrRestore(data.categories, action) };
+    case 'removeCategory':
+      return action.id === OTHER ? data : { ...data, categories: edit<Category>(data.categories, action.id, { removed: true }) };
     case 'logWorkout':
       return { ...data, workouts: [...data.workouts, action.workout] };
     case 'logWeight':

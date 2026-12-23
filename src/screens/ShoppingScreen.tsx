@@ -4,6 +4,7 @@ import { Button } from '../components/Button';
 import { CheckRow } from '../components/CheckRow';
 import { ChipGroup } from '../components/ChipGroup';
 import { FloatingAction } from '../components/FloatingAction';
+import { FoodGroups } from '../components/FoodGroups';
 import { Page } from '../components/Page';
 import { PutAway } from '../components/PutAway';
 import { Sheet } from '../components/Sheet';
@@ -54,20 +55,20 @@ export function ShoppingScreen() {
       {items.length === 0 && <p>{t('shopping.about')}</p>}
       {items.length > 0 && shown.length === 0 && <p>{t('shopping.nothingFor', { name: names([tab]) })}</p>}
       {shown.length > 0 && (
-        <div>
-          {shown.map(({ name, spaceIds }) => (
+        <FoodGroups foods={shown}>
+          {({ name, icon, spaceIds }) => (
             <CheckRow
               key={name}
               label={name}
-              icon={foodIcon(name)}
+              icon={foodIcon({ name, icon })}
               note={note(spaceIds)}
               checked={ticked.includes(name)}
               onChange={(checked) => {
                 setTicked((all) => (checked ? [...all, name] : all.filter((other) => other !== name)));
               }}
             />
-          ))}
-        </div>
+          )}
+        </FoodGroups>
       )}
       {bought.length > 0 && (
         <FloatingAction row>

@@ -66,8 +66,7 @@ export function nextSnack({ snacks, mainMeals }: Pick<AppData, 'snacks' | 'mainM
     .sort((a, b) => dueTime(a, mainMeals).localeCompare(dueTime(b, mainMeals)))[0];
 }
 
-export interface ShoppingItem {
-  name: string;
+export interface ShoppingItem extends Pick<Food, 'name' | 'icon' | 'category'> {
   /** Every space where it has run out. */
   spaceIds: string[];
 }
@@ -86,7 +85,7 @@ export function shoppingList(foods: readonly Food[]) {
     if (food.available) continue;
     const item = items.find(({ name }) => sameName(name, food.name));
     if (item) item.spaceIds.push(food.spaceId);
-    else items.push({ name: food.name, spaceIds: [food.spaceId] });
+    else items.push({ name: food.name, icon: food.icon, category: food.category, spaceIds: [food.spaceId] });
   }
   return items;
 }

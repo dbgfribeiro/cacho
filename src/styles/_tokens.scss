@@ -91,13 +91,17 @@
 
   --font-title: 'Familjen Grotesk', system-ui, sans-serif;
   --font-text: -apple-system, system-ui, sans-serif;
-  --type-food-lg: 700 64px/60px var(--font-title);
-  --type-food-md: 700 44px/44px var(--font-title);
-  --type-title: 700 32px/36px var(--font-title);
-  --type-body: 400 17px/24px var(--font-text);
-  --type-strong: 600 17px/24px var(--font-text);
-  --type-tab: 400 12px/16px var(--font-text);
-  --type-caption: 400 14px/20px var(--font-text);
+  // One pixel at the usual text size. Grows with the text size of the iPhone, see global.scss.
+  // Large titles and the tabs grow less, so words still fit.
+  --text-px: clamp(1px, 1rem / 17, 1.6px);
+  --title-px: clamp(1px, 1rem / 17, 1.15px);
+  --type-food-lg: 700 calc(64 * var(--title-px)) / calc(60 * var(--title-px)) var(--font-title);
+  --type-food-md: 700 calc(44 * var(--title-px)) / calc(44 * var(--title-px)) var(--font-title);
+  --type-title: 700 calc(32 * var(--title-px)) / calc(36 * var(--title-px)) var(--font-title);
+  --type-body: 400 calc(17 * var(--text-px)) / calc(24 * var(--text-px)) var(--font-text);
+  --type-strong: 600 calc(17 * var(--text-px)) / calc(24 * var(--text-px)) var(--font-text);
+  --type-tab: 400 calc(12 * var(--title-px)) / calc(16 * var(--title-px)) var(--font-text);
+  --type-caption: 400 calc(14 * var(--text-px)) / calc(20 * var(--text-px)) var(--font-text);
 }
 
 // Bright yellow only marks what is next, on or selected, so the screen does not glare at night.

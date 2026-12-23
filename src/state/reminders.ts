@@ -23,7 +23,7 @@ const subscribe = (listener: () => void) => {
 export const useReminders = () => useSyncExternalStore(subscribe, () => status);
 
 const isSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-const isPhoneFromApple = () => /iPhone|iPad/.test(navigator.userAgent) || (navigator.userAgent.includes('Mac') && navigator.maxTouchPoints > 1);
+export const isPhoneFromApple = () => /iPhone|iPad/.test(navigator.userAgent) || (navigator.userAgent.includes('Mac') && navigator.maxTouchPoints > 1);
 const isInstalled = () => matchMedia('(display-mode: standalone)').matches;
 
 async function register() {
@@ -85,6 +85,17 @@ export async function turnOffReminders() {
     await phone.unsubscribe();
   }
   setStatus('off');
+}
+
+/** After the account is gone. The server already forgot this phone. */
+export async function forgetPhone() {
+  try {
+    await (await current())?.unsubscribe();
+  } catch {
+    // Without support there is nothing to forget.
+  }
+  setStatus('checking');
+  void checkReminders();
 }
 
 export async function sendTestReminder() {

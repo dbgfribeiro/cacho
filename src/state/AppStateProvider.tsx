@@ -7,29 +7,31 @@ import { toDay } from '../data/dates';
 import { sampleData } from '../data/sample';
 import { starterData } from '../data/starter';
 import type { AppData } from '../data/types';
-import { load, save, signOut, type Saved } from './api';
+import { deleteAccount, load, save, signOut } from './api';
 import { AppStateContext } from './appState';
 import styles from './AppStateProvider.module.scss';
-import { reducer } from './reducer';
-import { checkReminders } from './reminders';
+import { track } from './changes';
+import { clearLocal, lockLocal, writeLocal, type Start } from './local';
+import { checkReminders, forgetPhone } from './reminders';
 import { createSaver } from './saver';
 import { useOnline } from './useOnline';
 
 const newDay = () => ({ type: 'startDay', day: toDay(new Date()) }) as const;
 
 interface AppStateProviderProps {
-  /** What the server had when the app opened. */
-  saved: Saved;
+  start: Start;
   onSignedOut: () => void;
   children: ReactNode;
 }
 
-export function AppStateProvider({ saved, onSignedOut, children }: AppStateProviderProps) {
+export function AppStateProvider({ start, onSignedOut, children }: AppStateProviderProps) {
   const { t, i18n: { language } } = useTranslation();
-  const [data, dispatch] = useReducer(reducer, undefined, () =>
+  const [tracked, dispatch] = useReducer(track, undefined, () => {
     // While developing, new accounts get made-up data, so there is something to see.
-    reducer(saved.data ?? (import.meta.env.DEV ? sampleData() : starterData()), newDay()),
-  );
+    const data = start.data ?? (import.meta.env.DEV ? sampleData() : starterData());
+    return track({ data, changes: start.changes }, newDay());
+  });
+  const { data } = tracked;
   const [notice, setNotice] = useState({ id: 0, text: '' });
   const notify = (text: string) => {
     setNotice(({ id }) => ({ id: id + 1, text }));
@@ -42,23 +44,29 @@ export function AppStateProvider({ saved, onSignedOut, children }: AppStateProvi
     createSaver({
       load,
       save,
-      version: saved.version,
-      saved: saved.data ?? undefined,
-      onReplace: (newer) => {
-        dispatch({ type: 'replace', data: newer });
+      start: { ...start, data: start.data ?? undefined },
+      keep: (kept) => {
+        writeLocal({ ...kept, email: start.email });
+      },
+      onBehind: (base, after) => {
+        dispatch({ type: 'rebase', base, after });
         dispatch(newDay());
       },
       onFailing: (now) => {
         setFailing(now);
-        notify(i18n.t(now ? 'errors.notSaved' : 'errors.savedAgain'));
+        // Without internet, the message on every tab already says so.
+        if (navigator.onLine) notify(i18n.t(now ? 'errors.notSaved' : 'errors.savedAgain'));
       },
-      onSignedOut,
+      onSignedOut: () => {
+        lockLocal();
+        onSignedOut();
+      },
     }),
   );
 
   useEffect(() => {
-    saver.change(data);
-  }, [saver, data]);
+    saver.change(tracked);
+  }, [saver, tracked]);
 
   // Tells the server about a new language or time zone. Coming back from the phone's settings can also change what is allowed.
   useEffect(() => {
@@ -86,7 +94,9 @@ export function AppStateProvider({ saved, onSignedOut, children }: AppStateProvi
       }
     };
     const online = () => void saver.flush();
-    online(); // Saves a new account straight away.
+    // Saves a new account straight away. When the app opened with what this phone kept, looks for something newer.
+    if (start.fresh) online();
+    else void saver.refresh();
     document.addEventListener('visibilitychange', showOrHide);
     window.addEventListener('online', online);
     return () => {
@@ -95,7 +105,7 @@ export function AppStateProvider({ saved, onSignedOut, children }: AppStateProvi
       document.removeEventListener('visibilitychange', showOrHide);
       window.removeEventListener('online', online);
     };
-  }, [saver]);
+  }, [saver, start]);
 
   // What is saved does not change with the language, only what the screens get.
   const shown: AppData = {
@@ -109,15 +119,26 @@ export function AppStateProvider({ saved, onSignedOut, children }: AppStateProvi
   const space = shown.spaces.find(({ id }) => id === data.spaceId);
   if (!space) throw new Error(`Unknown space: ${data.spaceId}`);
 
-  const leave = async () => {
+  const saveAll = async () => {
     await saver.flush();
     if (!saver.isSaved()) throw new Error('Not everything is saved');
+  };
+  const leave = async () => {
+    await saveAll();
     await signOut();
+    clearLocal();
+    onSignedOut();
+  };
+  const remove = async () => {
+    await saver.flush();
+    await deleteAccount();
+    await forgetPhone();
+    clearLocal();
     onSignedOut();
   };
 
   return (
-    <AppStateContext value={{ data: shown, space, email: saved.email, dispatch, notify, problem, signOut: leave }}>
+    <AppStateContext value={{ data: shown, space, email: start.email, dispatch, notify, problem, saveAll, signOut: leave, deleteAccount: remove }}>
       <Toast.Provider duration={4000} swipeDirection="up">
         {children}
         {notice.text && (

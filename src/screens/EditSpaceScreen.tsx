@@ -82,7 +82,7 @@ function EditSpace({ space }: { space: Space }) {
               >
                 <Badge icon={foodIcon({ name, icon })} />
                 <span>{name}</span>
-                <Pencil size={20} aria-label={t('common.edit')} />
+                <Pencil size={20} role="img" aria-label={t('common.edit')} />
               </button>
             </li>
           ))}

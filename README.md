@@ -18,7 +18,7 @@ The app opens at http://localhost:5173. In development, http://localhost:5173/co
 | `npm run dev` | Runs the app and updates it as you edit |
 | `npm run build` | Checks types and builds the app into `dist/` |
 | `npm run lint` | Checks the code with ESLint, including accessibility and React rules |
-| `npm test` | Tests the rules: suggestions, stock, snack times, shopping, progress, saving, signing in and reminders |
+| `npm test` | Tests the rules: suggestions, stock, snack times, shopping, progress, saving, working without internet, workouts, signing in, privacy and reminders |
 | `npm run db` | Updates the local database. `npm run dev` does this by itself |
 | `npm run key` | Creates the key for reminders in the published app, once. Add `-- --local` for the local one |
 | `npm run typecheck` | Checks types only |
@@ -45,6 +45,16 @@ On the iPhone this needs iOS 16.4 and Cacho opened from the Home Screen. Tapping
 
 `npm run dev` does not run the check every minute. To run it once, open http://localhost:5173/cdn-cgi/handler/scheduled.
 
+## Without internet
+
+In the published app, `public/sw.js` keeps the page and all its files on the phone, and replaces them when a new version has arrived whole. `src/state/local.ts` keeps the data and the changes that still have to be sent. If another device saved something in the meantime, `src/state/changes.ts` repeats the changes on top of it.
+
+`npm run dev` does not keep the page.
+
+## Security headers
+
+`public/_headers` only allows the app's own scripts, and the one inside `index.html` by its hash. After changing that script, `npm test` fails until the hash is updated.
+
 ## Built with
 
 React, TypeScript, SCSS modules, Radix (Themes and Primitives), Lucide icons, React Router, i18next, Recharts, Vite and ESLint. The server uses Cloudflare Workers and D1.
@@ -70,5 +80,5 @@ The texts are in `src/i18n/en.ts` and `src/i18n/pt.ts`, with i18next. TypeScript
 
 - `src/`: the app
 - `worker/`: the server, and the changes to its database in `worker/migrations`
-- `public/sw.js`: shows reminders while the app is closed
+- `public/sw.js`: opens the app without internet, and shows reminders while it is closed
 - `scripts/`: creates the key for reminders

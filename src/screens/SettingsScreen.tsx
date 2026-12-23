@@ -1,4 +1,4 @@
-import { Bell, Clock, Dumbbell, GlassWater, Lightbulb, ListRestart, LogOut, Moon, Sun, SunMoon, Tags } from 'lucide-react';
+import { Bell, Clock, Database, Dumbbell, GlassWater, Lightbulb, ListRestart, LogOut, Moon, Sun, SunMoon, Tags } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../components/Button';
 import { ChipGroup } from '../components/ChipGroup';
@@ -88,6 +88,7 @@ export function SettingsScreen() {
       </PageSection>
       <PageSection title={t('settings.groups.account')}>
         <p>{t('settings.signedInAs', { email })}</p>
+        <LinkRow to="data" icon={Database} label={t('settings.data.title')} note={t('settings.data.about')} />
         <Button
           kind="soft"
           onClick={() => {

@@ -74,8 +74,10 @@ function write(due: DueReminder, language: Language) {
     const body = reminders.waterSoFar.replace('{{done}}', litres(due.drunkMl)).replace('{{goal}}', litres(due.goalMl));
     return { title: reminders.water, body: due.drunkMl > 0 ? body : reminders.waterFirst, url: '/' };
   }
-  const { about, idea, extra } = due;
-  const food = idea ? (idea.pairing ? ideas[idea.pairing] : (idea.foods[0] ?? '')) : suggestion.shop;
+  if (due.about === 'evening') return { title: reminders.evening, body: reminders.eveningBody, url: '/' };
+  const food = due.idea ? (due.idea.pairing ? ideas[due.idea.pairing] : (due.idea.foods[0] ?? '')) : suggestion.shop;
+  if (due.about === 'before') return { title: reminders.before.replace('{{time}}', due.workoutAt), body: food, url: '/snacks/before' };
+  const { about, extra } = due;
   // A function, because a food name with "$" would mean something else as text.
   const body = extra ? `${food}. ${suggestion.extra.replace('{{food}}', () => extra)}` : food;
   return { title: reminders[about], body, url: `/snacks/${about}` };

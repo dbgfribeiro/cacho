@@ -1,17 +1,43 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { offered } from '../data/areas';
-import { timeNow } from '../data/dates';
+import { timeNow, toDay } from '../data/dates';
 import { areaIcon } from '../data/icons';
-import { useAppState } from '../state/appState';
+import { newId, useAppState } from '../state/appState';
 import { Button } from './Button';
 import { ChipGroupMany } from './ChipGroup';
 import { Field } from './Field';
+import { Sheet } from './Sheet';
 
-export function LogWorkout({ onLog }: { onLog: (time: string, trained: readonly string[]) => void }) {
+interface LogWorkoutSheetProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** When it was planned for. Without it, the time is now. */
+  plannedAt?: string;
+}
+
+/** Logs a workout for today. */
+export function LogWorkoutSheet({ open, onOpenChange, plannedAt }: LogWorkoutSheetProps) {
+  const { t } = useTranslation();
+  const { dispatch, notify } = useAppState();
+  return (
+    <Sheet title={t('workouts.question')} open={open} onOpenChange={onOpenChange}>
+      <LogWorkout
+        plannedAt={plannedAt}
+        onLog={(time, areas) => {
+          dispatch({ type: 'logWorkout', workout: { id: newId(), date: toDay(new Date()), time, areas } });
+          onOpenChange(false);
+          notify(t('workouts.logged'));
+        }}
+      />
+    </Sheet>
+  );
+}
+
+function LogWorkout({ plannedAt, onLog }: { plannedAt?: string; onLog: (time: string, trained: readonly string[]) => void }) {
   const { t } = useTranslation();
   const { data } = useAppState();
-  const [time, setTime] = useState(timeNow);
+  const [time, setTime] = useState(() => plannedAt ?? timeNow());
   const [trained, setTrained] = useState<readonly string[]>([]);
   return (
     <>

@@ -45,6 +45,9 @@ export async function requestCode(email: string, language: Language) {
 }
 export const signIn = (email: string, code: string) => call('POST', 'session', { email, code });
 export const signOut = () => call('DELETE', 'session');
+/** Everything the server keeps about the person. */
+export const exportAccount = async () => (await call('GET', 'account')).json() as Promise<object>;
+export const deleteAccount = () => call('DELETE', 'account');
 export const load = async () => read(await call('GET', 'data'));
 
 /** The key this phone needs to accept reminders from Cacho only. */

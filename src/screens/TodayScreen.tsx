@@ -6,6 +6,7 @@ import { Page } from '../components/Page';
 import { Tip } from '../components/Tip';
 import { ReminderTip } from '../components/ReminderTip';
 import { SpaceMenu } from '../components/SpaceMenu';
+import { TrainingCard } from '../components/TrainingCard';
 import { WaterWidget } from '../components/WaterWidget';
 import { WorkoutWidget } from '../components/WorkoutWidget';
 import { firstIdea } from '../data/reminders';
@@ -58,6 +59,7 @@ export function TodayScreen() {
         {!data.foods.some(({ spaceId }) => spaceId === space.id) && (
           <Tip text={t('today.noFoods', { place: placeText(space) })} action={t('today.addFoods')} to="/spaces" />
         )}
+        <TrainingCard now={now} />
         <ReminderTip />
         <WaterWidget />
         <WorkoutWidget />

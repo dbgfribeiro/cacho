@@ -13,6 +13,10 @@ export interface AppState {
   notify: (text: string) => void;
   /** Why changes are not being saved right now, if so. */
   problem?: 'offline' | 'saving';
+  /** Saves what is left. Fails when there is no connection. */
+  saveAll: () => Promise<void>;
+  /** Deletes the person and everything about them from the server and this phone. */
+  deleteAccount: () => Promise<void>;
   /** Saves what is left, then signs out. Fails when there is no connection. */
   signOut: () => Promise<void>;
 }

@@ -74,6 +74,17 @@ export interface Workout {
   time: string;
   /** Ids. */
   areas: readonly string[];
+  /** Set after eating what the app suggested because of it. */
+  ateAfter?: boolean;
+}
+
+/** The answer to "Training tomorrow?" for one day. */
+export interface WorkoutPlan {
+  date: string;
+  /** Missing after "no" or "not sure yet", so the app does not ask again. */
+  time?: string;
+  /** Set after eating what the app suggested for it. */
+  ateBefore?: boolean;
 }
 
 export interface Weight {
@@ -134,8 +145,12 @@ export interface AppData {
   pastDays: readonly PastDay[];
   areas: readonly Area[];
   workouts: readonly Workout[];
+  /** For today and tomorrow. */
+  plans?: readonly WorkoutPlan[];
   weights: readonly Weight[];
   settings: Settings;
   /** Set on a new account, until the first-time setup is done. */
   needsSetup?: boolean;
+  /** Ids of the last saves, so a phone knows which of its own arrived. */
+  saves?: readonly string[];
 }

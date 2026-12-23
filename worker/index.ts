@@ -1,3 +1,4 @@
+import { deleteAccount, exportAccount } from './account';
 import { cleanEmail, currentUser, requestCode, sessionCookie, sessionHash, signIn, signOut } from './auth';
 import { publicKey, readSubscription } from './push';
 import { confirmReminder, isTimeZone, removePhone, savePhone, sendDue, sendTest } from './reminders';
@@ -61,9 +62,15 @@ async function handle(request: Request, env: Env): Promise<Response> {
     return answer(204);
   }
 
-  if (!['/api/data', '/api/phone', '/api/phone/test'].includes(url.pathname)) return answer(404);
+  if (!['/api/account', '/api/data', '/api/phone', '/api/phone/test'].includes(url.pathname)) return answer(404);
   const user = await currentUser(env, request);
   if (!user) return answer(401);
+
+  if (route === 'GET /api/account') return answer(200, await exportAccount(env, user));
+  if (route === 'DELETE /api/account') {
+    await deleteAccount(env, user);
+    return answer(204, undefined, { 'Set-Cookie': sessionCookie() });
+  }
 
   // GET gives the key a phone needs to turn reminders on.
   if (route === 'GET /api/phone') return env.VAPID_JWK ? answer(200, { key: publicKey(env.VAPID_JWK) }) : answer(503);

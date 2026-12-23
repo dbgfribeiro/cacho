@@ -10,8 +10,6 @@ type Look = Pick<Food, 'icon' | 'category'>;
 export type Action =
   /** Does nothing when the day has not changed. */
   | { type: 'startDay'; day: string }
-  /** Shows what the server has, for example after a change on another phone. */
-  | { type: 'replace'; data: AppData }
   | { type: 'chooseSpace'; id: string }
   | ({ type: 'addSpace' } & Space)
   | { type: 'renameSpace'; id: string; name: string }
@@ -43,6 +41,10 @@ export type Action =
   | { type: 'addCategory'; id: string; name: string }
   | { type: 'removeCategory'; id: string }
   | { type: 'logWorkout'; workout: Workout }
+  /** Without a time, there is no workout that day. */
+  | { type: 'planWorkout'; date: string; time?: string }
+  /** Food before or after today's workout. */
+  | { type: 'eatForWorkout'; when: 'before' | 'after' }
   | { type: 'logWeight'; weight: Weight }
   /** The first space with foods becomes the favourite, unless the person is in another one with foods. */
   | { type: 'finishSetup' }
@@ -85,6 +87,7 @@ export function reducer(data: AppData, action: Action): AppData {
         snacks: data.snacks.map((snack) => ({ ...snack, eaten: false, movedTo: undefined })),
         hiddenIdeas: [],
         drinks: [],
+        plans: data.plans?.filter(({ date }) => date >= action.day),
         pastDays: [...data.pastDays, ...past],
       };
     }
@@ -108,8 +111,6 @@ export function reducer(data: AppData, action: Action): AppData {
         foods: data.foods.filter(({ spaceId }) => spaceId !== action.id),
       };
     }
-    case 'replace':
-      return action.data;
     case 'setFavourite':
       return { ...data, favouriteId: action.id };
     case 'addFood': {
@@ -177,7 +178,21 @@ export function reducer(data: AppData, action: Action): AppData {
     case 'removeCategory':
       return action.id === OTHER ? data : { ...data, categories: edit<Category>(data.categories, action.id, { removed: true }) };
     case 'logWorkout':
-      return { ...data, workouts: [...data.workouts, action.workout] };
+      // The plan for that day came true.
+      return {
+        ...data,
+        workouts: [...data.workouts, action.workout],
+        plans: data.plans?.filter(({ date }) => date !== action.workout.date),
+      };
+    case 'planWorkout': {
+      const { date, time } = action;
+      return { ...data, plans: [...(data.plans ?? []).filter((plan) => plan.date !== date), { date, time }] };
+    }
+    case 'eatForWorkout': {
+      if (action.when === 'before')
+        return { ...data, plans: data.plans?.map((plan) => (plan.date === data.day ? { ...plan, ateBefore: true } : plan)) };
+      return { ...data, workouts: data.workouts.map((workout) => (workout.date === data.day ? { ...workout, ateAfter: true } : workout)) };
+    }
     case 'logWeight':
       // One weight a day: a second one corrects the first.
       return {

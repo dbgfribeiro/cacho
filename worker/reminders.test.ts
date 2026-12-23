@@ -162,6 +162,32 @@ describe('reminders', () => {
     expect(push).toHaveBeenCalledTimes(3);
   });
 
+  it('ask in the evening about training, until there is an answer', async () => {
+    const cookie = await start([], { language: 'pt' });
+    await sendDue(env, at('20:59:00'));
+    expect(push).not.toHaveBeenCalled();
+    await sendDue(env, at('21:00:00'));
+    expect(sent()[0]).toMatchObject({ title: 'Vais treinar amanhã?', url: '/' });
+    const answered = reducer(sampleData(today), { type: 'planWorkout', date: '2026-12-24' });
+    await call('PUT', '/api/data', cookie, { data: answered, version: 1 });
+    await sendDue(env, at('21:01:00'));
+    expect(push).toHaveBeenCalledTimes(1);
+    const off = reducer(sampleData(today), { type: 'changeSettings', settings: { askEvening: false } });
+    await call('PUT', '/api/data', cookie, { data: off, version: 2 });
+    await sendDue(env, at('21:00:00', '2026-12-24'));
+    expect(push).toHaveBeenCalledTimes(1);
+  });
+
+  it('suggest food an hour before a planned workout, unless a snack is close enough', async () => {
+    const cookie = await start([{ type: 'planWorkout', date: '2026-12-24', time: '19:00' }]);
+    await sendDue(env, at('18:00:00', '2026-12-24'));
+    expect(sent()[0]).toMatchObject({ title: 'Eat before your workout at 19:00', body: 'Banana and a granola bar', url: '/snacks/before' });
+    const close = reducer(sampleData(today), { type: 'planWorkout', date: '2026-12-24', time: '18:15' });
+    await call('PUT', '/api/data', cookie, { data: close, version: 1 });
+    await sendDue(env, at('17:15:00', '2026-12-24'));
+    expect(push).toHaveBeenCalledTimes(1);
+  });
+
   it('try again for a few minutes when they fail', async () => {
     await start();
     answers = [500, 201];

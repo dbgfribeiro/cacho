@@ -4,16 +4,15 @@ import { useTranslation } from 'react-i18next';
 import { toDay, weekOf } from '../data/dates';
 import { workoutsInWeek } from '../data/rules';
 import { weekdayName, weekdayShort } from '../i18n/text';
-import { newId, useAppState } from '../state/appState';
-import { LogWorkout } from './LogWorkout';
-import { Sheet } from './Sheet';
+import { useAppState } from '../state/appState';
+import { LogWorkoutSheet } from './LogWorkout';
 import { Widget } from './Widget';
 import styles from './WorkoutWidget.module.scss';
 
 /** Monday to Sunday. Today is the only day that can be tapped. */
 export function WorkoutWidget() {
   const { t } = useTranslation();
-  const { data, dispatch, notify } = useAppState();
+  const { data } = useAppState();
   const [logging, setLogging] = useState(false);
   const today = toDay(new Date());
   const workouts = workoutsInWeek(data.workouts, today);
@@ -53,15 +52,7 @@ export function WorkoutWidget() {
           );
         })}
       </ol>
-      <Sheet title={t('workouts.question')} open={logging} onOpenChange={setLogging}>
-        <LogWorkout
-          onLog={(time, areas) => {
-            dispatch({ type: 'logWorkout', workout: { id: newId(), date: today, time, areas } });
-            setLogging(false);
-            notify(t('workouts.logged'));
-          }}
-        />
-      </Sheet>
+      <LogWorkoutSheet open={logging} onOpenChange={setLogging} />
     </Widget>
   );
 }

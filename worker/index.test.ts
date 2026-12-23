@@ -136,3 +136,85 @@ describe('saved data', () => {
       expect((await call('PUT', '/api/data', { cookie, body })).status).toBe(400);
   });
 });
+
+describe('privacy', () => {
+  const routes = [
+    ['GET', '/api/data'], ['PUT', '/api/data'], ['GET', '/api/account'], ['DELETE', '/api/account'],
+    ['GET', '/api/phone'], ['PUT', '/api/phone'], ['DELETE', '/api/phone'], ['POST', '/api/phone/test'],
+  ] as const;
+  const save = (cookie: string, weight: number) => call('PUT', '/api/data', { cookie, body: { data: { weight }, version: 0 } });
+  const read = async (cookie: string) => (await call('GET', '/api/data', { cookie })).json<{ email: string; data: unknown }>();
+
+  it('needs a real session for everything that belongs to a person', async () => {
+    const ana = await enter('ana@example.com');
+    const made = [undefined, 'session=', `session=${'0'.repeat(64)}`, ana.slice(0, -1), `${ana.slice(0, -1)}g`, ana.replace('session', 'other'), "session=' OR 1=1 --"];
+    for (const [method, path] of routes) {
+      for (const cookie of made) {
+        const response = await call(method, path, { cookie, body: method === 'GET' ? undefined : {} });
+        expect([method, path, cookie, response.status, await response.text()]).toEqual([method, path, cookie, 401, '']);
+      }
+    }
+    expect((await read(ana)).email).toBe('ana@example.com');
+  });
+
+  it('decides whose data it is only from the session', async () => {
+    const ana = await enter('ana@example.com');
+    const rui = await enter('rui@example.com');
+    await save(ana, 60);
+    const { results } = await env.DB.prepare('SELECT id FROM users WHERE email = ?').bind('ana@example.com').all<{ id: number }>();
+    const claim = { user_id: results[0]?.id, userId: results[0]?.id, id: results[0]?.id, email: 'ana@example.com' };
+    await call('PUT', '/api/data', { cookie: rui, body: { ...claim, data: { weight: 90 }, version: 0 } });
+    const query = `?${new URLSearchParams({ email: claim.email, user_id: String(claim.user_id) }).toString()}`;
+    expect(await (await call('GET', `/api/data${query}`, { cookie: rui })).json()).toMatchObject({ email: 'rui@example.com', data: { weight: 90 } });
+    expect(await (await call('GET', `/api/account${query}`, { cookie: rui })).json()).toMatchObject({ email: 'rui@example.com', data: { weight: 90 } });
+    expect((await read(ana)).data).toEqual({ weight: 60 });
+    // A refused save shows the person's own data, never someone else's.
+    expect(await (await save(rui, 91)).json()).toMatchObject({ email: 'rui@example.com', data: { weight: 90 } });
+  });
+
+  it('never lets a browser or a proxy keep an answer, and hides the session from scripts', async () => {
+    const ana = await enter('ana@example.com');
+    for (const path of ['/api/data', '/api/account']) expect((await call('GET', path, { cookie: ana })).headers.get('Cache-Control')).toBe('no-store');
+    await call('POST', '/api/session/code', { body: { email: 'rui@example.com' } });
+    vi.stubEnv('DEV', false);
+    const request = new Request('https://localhost/api/session', { method: 'POST', body: JSON.stringify({ email: 'rui@example.com', code: lastCode() }) });
+    const cookie = (await worker.fetch(request as Parameters<typeof worker.fetch>[0], env)).headers.get('Set-Cookie') ?? '';
+    vi.unstubAllEnvs();
+    for (const part of ['HttpOnly', 'Secure', 'SameSite=Lax']) expect(cookie).toContain(part);
+  });
+
+  it('downloads only what belongs to the person, without anything that opens the account', async () => {
+    const ana = await enter('ana@example.com');
+    const rui = await enter('rui@example.com');
+    await save(ana, 60);
+    await save(rui, 90);
+    await env.DB.prepare(
+      `INSERT INTO phones (user_id, session_hash, endpoint, p256dh, auth, origin, time_zone, language, created_at)
+       SELECT user_id, token_hash, 'secret-' || user_id, 'secret', 'secret', 'x', 'Europe/Lisbon', 'pt', 1 FROM sessions`,
+    ).run();
+    await env.DB.prepare("INSERT INTO reminders (id, phone_id, snack, due_at) SELECT 'secret-' || id, id, 'morning', id FROM phones").run();
+    const text = await (await call('GET', '/api/account', { cookie: ana })).text();
+    expect(JSON.parse(text)).toMatchObject({
+      email: 'ana@example.com', data: { weight: 60 }, phones: [{ timeZone: 'Europe/Lisbon' }], reminders: [{ about: 'morning' }],
+    });
+    expect(text).not.toMatch(/secret|rui@|"weight":90/);
+  });
+
+  it('deletes everything about one person, on every phone, and nothing about anyone else', async () => {
+    const ana = await enter('ana@example.com');
+    await env.DB.prepare('UPDATE codes SET sent_at = 0').run();
+    const otherPhone = await enter('ana@example.com');
+    const rui = await enter('rui@example.com');
+    await save(ana, 60);
+    await save(rui, 90);
+    expect((await call('DELETE', '/api/account', { cookie: ana, origin: 'https://other.example' })).status).toBe(403);
+    const response = await call('DELETE', '/api/account', { cookie: ana });
+    expect([response.status, response.headers.get('Set-Cookie')?.startsWith('session=;')]).toEqual([204, true]);
+    for (const cookie of [ana, otherPhone]) expect((await call('GET', '/api/data', { cookie })).status).toBe(401);
+    for (const table of ['users', 'codes', 'sessions', 'app_data'])
+      expect([table, (await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table}`).first<{ n: number }>())?.n]).toEqual([table, 1]);
+    expect(await read(rui)).toMatchObject({ email: 'rui@example.com', data: { weight: 90 } });
+    // Signing in again starts from nothing.
+    expect((await read(await enter('ana@example.com'))).data).toBeNull();
+  });
+});

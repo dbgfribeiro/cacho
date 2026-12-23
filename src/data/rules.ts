@@ -31,6 +31,9 @@ const toMinutes = (time: string) => {
   return hours * 60 + mins;
 };
 
+/** From an earlier time to a later one on the same day. */
+export const minutesBetween = (from: string, to: string) => toMinutes(to) - toMinutes(from);
+
 const DAY = 24 * 60;
 
 function toTime(minutes: number) {

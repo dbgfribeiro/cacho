@@ -1,4 +1,4 @@
-import { Plus, Trash2, type LucideIcon } from 'lucide-react';
+import { Download, Plus, Trash2, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useParams } from 'react-router';
@@ -17,15 +17,18 @@ import { offered } from '../data/areas';
 import { OTHER } from '../data/categories';
 import { areaIcon } from '../data/icons';
 import { MEALS, fitsAround, mealsAround, sameName, snackTime, suggestedTime } from '../data/rules';
+import { eveningTime } from '../data/training';
 import type { Settings, Snack } from '../data/types';
 import { GLASS, WATER_TIMES } from '../data/water';
 import { litres } from '../i18n/text';
+import { exportAccount } from '../state/api';
 import { newId, useAppState } from '../state/appState';
+import { downloadData } from '../state/download';
 import { sendTestReminder, turnOffReminders, turnOnReminders, useReminders } from '../state/reminders';
 import { useMealTimes } from '../state/useMealTimes';
 import styles from './SettingsScreen.module.scss';
 
-const pages = { times: Times, reminders: Reminders, suggestions: Suggestions, categories: Categories, water: Water, workouts: Workouts };
+const pages = { times: Times, reminders: Reminders, suggestions: Suggestions, categories: Categories, water: Water, workouts: Workouts, data: YourData };
 
 /** One group of settings, opened from the list. Every change applies straight away, so there is no save button. */
 export function SettingsPage() {
@@ -204,6 +207,61 @@ function Suggestions() {
   );
 }
 
+function YourData() {
+  const { t } = useTranslation();
+  const { notify, saveAll, deleteAccount } = useAppState();
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const run = async (action: () => Promise<unknown>) => {
+    setBusy(true);
+    try {
+      await action();
+    } catch {
+      notify(t('common.offline'));
+    }
+    setBusy(false);
+  };
+  return (
+    <Page title={t('settings.data.title')} back="/settings">
+      <div className={styles.choice}>
+        <Button kind="soft" disabled={busy} onClick={() => void run(async () => downloadData(await saveAll().then(exportAccount)))}>
+          <Download aria-hidden />
+          {t('settings.data.download')}
+        </Button>
+        <p className={styles.explain}>{t('settings.data.downloadAbout')}</p>
+      </div>
+      <div className={styles.choice}>
+        <Button
+          kind="danger"
+          disabled={busy}
+          onClick={() => {
+            setAsking(true);
+          }}
+        >
+          <Trash2 aria-hidden />
+          {t('settings.data.delete')}
+        </Button>
+        <p className={styles.explain}>{t('settings.data.deleteAbout')}</p>
+      </div>
+      <Sheet title={t('settings.data.deleteQuestion')} open={asking} onOpenChange={setAsking}>
+        <p>{t('settings.data.deleteWarning')}</p>
+        <Button kind="danger" disabled={busy} onClick={() => void run(deleteAccount)}>
+          {t('settings.data.confirm')}
+        </Button>
+        <Button
+          kind="soft"
+          disabled={busy}
+          onClick={() => {
+            setAsking(false);
+          }}
+        >
+          {t('settings.data.keep')}
+        </Button>
+      </Sheet>
+    </Page>
+  );
+}
+
 function Water() {
   const { t } = useTranslation();
   const { settings, change } = useSettings();
@@ -306,6 +364,7 @@ function WaterReminders() {
 
 function Workouts() {
   const { t } = useTranslation();
+  const { data } = useAppState();
   const { settings, change } = useSettings();
   return (
     <Page title={t('workouts.title')} back="/settings">
@@ -318,13 +377,16 @@ function Workouts() {
           change({ workoutGoal });
         }}
       />
-      <SwitchRow
-        label={t('settings.workouts.evening')}
-        checked={settings.askEvening}
-        onChange={(askEvening) => {
-          change({ askEvening });
-        }}
-      />
+      <div className={styles.choice}>
+        <SwitchRow
+          label={t('settings.workouts.evening')}
+          checked={settings.askEvening}
+          onChange={(askEvening) => {
+            change({ askEvening });
+          }}
+        />
+        <p className={styles.explain}>{t('settings.workouts.eveningAbout', { time: eveningTime(data.mainMeals) })}</p>
+      </div>
       <Areas />
     </Page>
   );

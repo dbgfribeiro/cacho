@@ -10,6 +10,7 @@ import { Peel } from '../components/Peel';
 import { Sheet } from '../components/Sheet';
 import { SpaceMenu } from '../components/SpaceMenu';
 import { closestFirst, extraFor, ideasFor, laterTime } from '../data/rules';
+import { planFor, workoutIdeas, workoutToFeed, type Around } from '../data/training';
 import { pairings } from '../data/pairings';
 import type { Snack, SnackIdea } from '../data/types';
 import { ideaTitle, listText, placeText } from '../i18n/text';
@@ -20,18 +21,27 @@ import styles from './SuggestionScreen.module.scss';
 export function SuggestionScreen() {
   const { snackId } = useParams();
   const { data } = useAppState();
+  const { t } = useTranslation();
+  const now = useNow();
   const snack = data.snacks.find(({ id }) => id === snackId);
-  // An old reminder can open a snack that is already logged.
-  return snack && !snack.eaten ? <Suggestion key={snack.id} snack={snack} /> : <Navigate to="/" replace />;
+  const plan = planFor(data, data.day);
+  // An old reminder can open a snack that is already logged, or a workout that is over.
+  if (snack && !snack.eaten) return <Suggestion key={snack.id} name={snack.name} snack={snack} />;
+  if (snackId === 'before' && plan?.time && !plan.ateBefore) return <Suggestion key="before" name={t('training.before')} workout="before" />;
+  if (snackId === 'after' && workoutToFeed(data, now)) return <Suggestion key="after" name={t('training.after')} workout="after" />;
+  return <Navigate to="/" replace />;
 }
 
-function Suggestion({ snack }: { snack: Snack }) {
+/** For one of the day's snacks, or for food before or after a workout. */
+type SuggestionProps = { name: string } & ({ snack: Snack; workout?: undefined } | { snack?: undefined; workout: Around });
+
+function Suggestion({ name, snack, workout }: SuggestionProps) {
   const { t } = useTranslation();
   const { data, space, dispatch, notify } = useAppState();
   const { remindMinutes, hideFor } = data.settings;
   const navigate = useNavigate();
   const now = useNow();
-  const later = laterTime(snack, data.mainMeals, remindMinutes, now);
+  const later = snack && laterTime(snack, data.mainMeals, remindMinutes, now);
   // Ideas hidden by "Show another" for this suggestion. Stock does not change.
   const [skipped, setSkipped] = useState<readonly string[]>([]);
 
@@ -39,9 +49,9 @@ function Suggestion({ snack }: { snack: Snack }) {
   const [kept, setKept] = useState<readonly string[]>([]);
   const [picking, setPicking] = useState(false);
 
-  const possible = closestFirst(ideasFor(data, pairings), kept);
+  const possible = closestFirst(workout ? workoutIdeas(data, workout) : ideasFor(data, pairings), kept);
   const idea = possible.find(({ id }) => !skipped.includes(id) && !data.hiddenIdeas.includes(id));
-  const extra = extraFor(data, snack, idea, now);
+  const extra = snack && extraFor(data, snack, idea, now);
   const foods = idea ? [...idea.foods, ...(extra ? [extra] : [])] : [];
 
   const replaceMissing = ({ foods: wanted }: SnackIdea, missing: readonly string[]) => {
@@ -53,14 +63,14 @@ function Suggestion({ snack }: { snack: Snack }) {
 
   return (
     <main className={styles.screen}>
-      <title>{`${snack.name} · Cacho`}</title>
+      <title>{`${name} · Cacho`}</title>
       <CoverColour />
       <Peel shape="full" />
       <div className={styles.bar}>
         <IconButton icon={X} label={t('common.close')} floating onClick={() => void navigate('/')} />
         <SpaceMenu />
       </div>
-      <p className={styles.snack}>{snack.name}</p>
+      <p className={styles.snack}>{name}</p>
       <div aria-live="polite">
         {idea ? (
           <>
@@ -81,8 +91,9 @@ function Suggestion({ snack }: { snack: Snack }) {
         <Button
           floating
           onClick={() => {
-            dispatch({ type: 'eat', snackId: snack.id });
-            notify(t('suggestion.logged', { snack: snack.name }));
+            if (snack) dispatch({ type: 'eat', snackId: snack.id });
+            else dispatch({ type: 'eatForWorkout', when: workout });
+            notify(snack ? t('suggestion.logged', { snack: name }) : t('training.logged'));
             void navigate('/');
           }}
         >

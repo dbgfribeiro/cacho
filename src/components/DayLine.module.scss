@@ -29,13 +29,14 @@
 
   time {
     margin-top: var(--space-2);
-    font: var(--type-strong);
+    // Five columns share the width, so this text grows less than the rest.
+    font: 600 calc(17 * var(--title-px)) / calc(24 * var(--title-px)) var(--font-text);
     font-variant-numeric: tabular-nums;
   }
 
   small {
     color: var(--text-muted);
-    font: var(--type-caption);
+    font: 400 calc(14 * var(--title-px)) / calc(20 * var(--title-px)) var(--font-text);
   }
 }
 

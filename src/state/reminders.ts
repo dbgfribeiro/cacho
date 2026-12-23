@@ -58,12 +58,12 @@ export async function checkReminders() {
   }
 }
 
-/** Call it straight from a tap. Otherwise the iPhone does not ask for permission. */
+/** Call it straight from a tap. Otherwise the iPhone does not ask for permission. Returns whether they are on. */
 export async function turnOnReminders() {
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') {
     setStatus(permission === 'denied' ? 'blocked' : 'off');
-    return;
+    return false;
   }
   const [{ pushManager }, key] = await Promise.all([register(), phoneKey()]);
   const applicationServerKey = Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), (char) => char.charCodeAt(0));
@@ -75,6 +75,7 @@ export async function turnOnReminders() {
     throw error;
   }
   setStatus('on');
+  return true;
 }
 
 export async function turnOffReminders() {

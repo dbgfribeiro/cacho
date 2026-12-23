@@ -17,11 +17,12 @@ import { offered } from '../data/areas';
 import { OTHER } from '../data/categories';
 import { areaIcon } from '../data/icons';
 import { MEALS, fitsAround, mealsAround, sameName, snackTime, suggestedTime } from '../data/rules';
-import type { MainMeals, Settings, Snack } from '../data/types';
+import type { Settings, Snack } from '../data/types';
 import { GLASS, WATER_TIMES } from '../data/water';
 import { litres } from '../i18n/text';
 import { newId, useAppState } from '../state/appState';
 import { sendTestReminder, turnOffReminders, turnOnReminders, useReminders } from '../state/reminders';
+import { useMealTimes } from '../state/useMealTimes';
 import styles from './SettingsScreen.module.scss';
 
 const pages = { times: Times, reminders: Reminders, suggestions: Suggestions, categories: Categories, water: Water, workouts: Workouts };
@@ -44,18 +45,8 @@ function useSettings() {
 
 function Times() {
   const { t } = useTranslation();
-  const { data, dispatch } = useAppState();
-  const saved = data.mainMeals;
-  // Saved only when the three are in order, so what the fields show without an error is what is saved.
-  const [times, setTimes] = useState(saved);
-  const problem = (meal: keyof MainMeals, all: MainMeals) => {
-    const time = all[meal];
-    if (!time) return t('common.chooseTime');
-    const { breakfast, lunch, dinner } = { ...all, breakfast: all.breakfast || saved.breakfast, lunch: all.lunch || saved.lunch, dinner: all.dinner || saved.dinner };
-    if (meal === 'breakfast') return time < lunch ? undefined : t('settings.times.before', { time: lunch });
-    if (meal === 'dinner') return time > lunch ? undefined : t('settings.times.after', { time: lunch });
-    return time > breakfast && time < dinner ? undefined : t('settings.times.between', { from: breakfast, to: dinner });
-  };
+  const { data } = useAppState();
+  const { times, problems, change } = useMealTimes();
   return (
     <Page title={t('settings.times.title')} back="/settings">
       <PageSection title={t('settings.times.meals')}>
@@ -67,11 +58,9 @@ function Times() {
               type="time"
               label={t(`today.${meal}`)}
               value={times[meal]}
-              error={problem(meal, times)}
+              error={problems[meal]}
               onChange={(value) => {
-                const changed = { ...times, [meal]: value };
-                setTimes(changed);
-                if (!MEALS.some((id) => problem(id, changed))) dispatch({ type: 'setMainMeals', times: changed });
+                change(meal, value);
               }}
             />
           ))}
@@ -133,7 +122,7 @@ function Reminders() {
   const { settings, change } = useSettings();
   const status = useReminders();
   const [busy, setBusy] = useState(false);
-  const run = async (action: () => Promise<void>, done?: string) => {
+  const run = async (action: () => Promise<unknown>, done?: string) => {
     setBusy(true);
     try {
       await action();

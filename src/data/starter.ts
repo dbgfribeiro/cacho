@@ -22,6 +22,7 @@ export const starterData = (today = toDay(new Date())): AppData => ({
   areas: startAreas,
   workouts: [],
   weights: [],
+  needsSetup: true,
   settings: {
     remindMinutes: 20,
     missedAfter: 60,

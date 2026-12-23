@@ -89,6 +89,24 @@ describe('a new account', () => {
     expect(start.snacks.map((snack) => snackTime(snack, start.mainMeals))).toEqual(['10:30', '16:30']);
     expect(weekLog(start, today).reduce((sum, { eaten }) => sum + eaten, 0)).toBe(0);
   });
+
+  it('finishes the setup in the space that was chosen, without the ones only looked at', () => {
+    const start = starterData(today);
+    const office = reducer(start, { type: 'addSpace', id: 'work', name: 'Office', preset: 'office' });
+    const stocked = reducer(office, { type: 'addFood', id: 'f1', spaceId: 'work', name: 'Bananas' });
+    const done = reducer(stocked, { type: 'finishSetup' });
+    expect(done).toMatchObject({ favouriteId: 'work', spaceId: 'work', spaces: [{ id: 'work' }] });
+    expect(done).not.toHaveProperty('needsSetup');
+    // Nothing chosen: the space on screen stays.
+    expect(reducer(office, { type: 'finishSetup' }).spaces.map(({ id }) => id)).toEqual(['work']);
+    // A space the person named stays, even when empty.
+    const named = reducer(stocked, { type: 'addSpace', id: 'gym', name: 'Gym' });
+    expect(reducer(named, { type: 'finishSetup' }).spaces.map(({ id }) => id)).toEqual(['work', 'gym']);
+  });
+
+  it('changes nothing when someone repeats the setup', () => {
+    expect(reducer(data, { type: 'finishSetup' })).toBe(data);
+  });
 });
 
 describe('favourite space and new days', () => {

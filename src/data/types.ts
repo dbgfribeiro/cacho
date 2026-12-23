@@ -136,4 +136,6 @@ export interface AppData {
   workouts: readonly Workout[];
   weights: readonly Weight[];
   settings: Settings;
+  /** Set on a new account, until the first-time setup is done. */
+  needsSetup?: boolean;
 }

@@ -1,4 +1,4 @@
-import { Bell, Clock, Dumbbell, GlassWater, Lightbulb, LogOut, Moon, Sun, SunMoon, Tags } from 'lucide-react';
+import { Bell, Clock, Dumbbell, GlassWater, Lightbulb, ListRestart, LogOut, Moon, Sun, SunMoon, Tags } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../components/Button';
 import { ChipGroup } from '../components/ChipGroup';
@@ -84,6 +84,7 @@ export function SettingsScreen() {
           value={currentLanguage()}
           onChange={chooseLanguage}
         />
+        <LinkRow to="/setup" icon={ListRestart} label={t('setup.repeat')} note={t('setup.repeatAbout')} />
       </PageSection>
       <PageSection title={t('settings.groups.account')}>
         <p>{t('settings.signedInAs', { email })}</p>

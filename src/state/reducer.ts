@@ -13,7 +13,7 @@ export type Action =
   /** Shows what the server has, for example after a change on another phone. */
   | { type: 'replace'; data: AppData }
   | { type: 'chooseSpace'; id: string }
-  | { type: 'addSpace'; id: string; name: string }
+  | ({ type: 'addSpace' } & Space)
   | { type: 'renameSpace'; id: string; name: string }
   | { type: 'removeSpace'; id: string }
   | { type: 'setFavourite'; id: string }
@@ -44,6 +44,8 @@ export type Action =
   | { type: 'removeCategory'; id: string }
   | { type: 'logWorkout'; workout: Workout }
   | { type: 'logWeight'; weight: Weight }
+  /** The first space with foods becomes the favourite, unless the person is in another one with foods. */
+  | { type: 'finishSetup' }
   | { type: 'changeSettings'; settings: Partial<Settings> };
 
 const withLook = (foods: readonly Food[], name: string, { icon, category }: Look) =>
@@ -89,7 +91,7 @@ export function reducer(data: AppData, action: Action): AppData {
     case 'chooseSpace':
       return { ...data, spaceId: action.id };
     case 'addSpace':
-      return { ...data, spaces: [...data.spaces, { id: action.id, name: action.name }], spaceId: action.id };
+      return { ...data, spaces: [...data.spaces, { id: action.id, name: action.name, preset: action.preset }], spaceId: action.id };
     case 'renameSpace':
       // From now on it keeps this name in every language.
       return { ...data, spaces: edit<Space>(data.spaces, action.id, { name: action.name, preset: undefined }) };
@@ -184,6 +186,15 @@ export function reducer(data: AppData, action: Action): AppData {
           a.date.localeCompare(b.date),
         ),
       };
+    case 'finishSetup': {
+      const { needsSetup, ...rest } = data;
+      if (!needsSetup) return data;
+      // Leaves out spaces that were only looked at. The ones the person named stay.
+      const used = data.spaces.filter(({ id, preset }) => !preset || data.foods.some(({ spaceId }) => spaceId === id));
+      const spaces = used.length > 0 ? used : data.spaces.filter(({ id }) => id === data.spaceId);
+      const favouriteId = spaces.find(({ id }) => id === data.spaceId)?.id ?? spaces[0]?.id ?? data.favouriteId;
+      return { ...rest, spaces, favouriteId, spaceId: favouriteId };
+    }
     case 'changeSettings':
       return { ...data, settings: { ...data.settings, ...action.settings } };
   }

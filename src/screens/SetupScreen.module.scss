@@ -1,0 +1,231 @@
+@use '../styles/mixins' as *;
+
+.cover,
+.screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-width: var(--screen-width);
+  min-height: 100dvh;
+  margin: 0 auto;
+
+  h1 {
+    font: var(--type-food-md);
+    letter-spacing: -0.025em;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+    outline: none;
+  }
+}
+
+// The whole screen is yellow, like a suggestion.
+.cover {
+  gap: var(--space-4);
+  padding: var(--screen-top) var(--margin-screen) var(--screen-bottom);
+  overflow: hidden;
+  background: var(--cover);
+  color: var(--text-on-cover);
+  isolation: isolate;
+
+  .large {
+    font: var(--type-food-lg);
+    letter-spacing: -0.035em;
+
+    // Keeps long words whole on the narrowest phones.
+    @media (width < 360px) {
+      font: var(--type-food-md);
+    }
+  }
+}
+
+.bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-min);
+
+  button {
+    position: absolute;
+    left: 0;
+  }
+}
+
+.steps {
+  display: flex;
+  gap: var(--space-2);
+
+  i {
+    width: 32px;
+    height: 8px;
+    border-radius: var(--corner-full);
+    background: var(--track-on-cover);
+  }
+
+  .reached {
+    background: var(--text-on-cover);
+  }
+}
+
+.muted {
+  color: var(--text-on-cover-muted);
+}
+
+.day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  // Runs behind the pictures, through their middle.
+  &::before {
+    position: absolute;
+    top: var(--space-5);
+    bottom: var(--space-5);
+    left: calc(var(--tap-min) / 2 - 1px);
+    width: 2px;
+    background: var(--text-on-cover-muted);
+    opacity: 0.4;
+    content: '';
+  }
+
+  li {
+    position: relative;
+    font: var(--type-strong);
+  }
+
+  label,
+  .snack {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--control);
+  }
+
+  span:not([aria-hidden]) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  time {
+    padding: 0 var(--space-4);
+    font-variant-numeric: tabular-nums;
+  }
+
+  input {
+    @include glass;
+
+    min-width: 96px;
+    height: var(--control);
+    padding: 0 var(--space-4);
+    border: 0;
+    border-radius: var(--corner-field);
+    font: var(--type-strong);
+    font-variant-numeric: tabular-nums;
+    appearance: none;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &[aria-invalid] {
+      background: var(--danger-soft);
+      color: var(--text-danger);
+    }
+  }
+
+  p {
+    margin-top: var(--space-1);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--corner-field);
+    background: var(--danger-soft);
+    color: var(--text-danger);
+    font: var(--type-caption);
+  }
+}
+
+// Stays at the bottom, and moves down instead of covering a long food name.
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: auto;
+}
+
+.ask {
+  padding: var(--space-2) 0;
+}
+
+.preview {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--corner-widget);
+  background: var(--glass-pressed);
+  color: var(--text-default);
+  font: var(--type-caption);
+
+  img {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+  }
+
+  p {
+    flex: 1;
+    min-width: 0;
+  }
+
+  strong {
+    display: block;
+    font-weight: 600;
+  }
+
+  time {
+    align-self: flex-start;
+  }
+}
+
+.screen {
+  background: var(--surface);
+}
+
+.top {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  // The panel covers the last part with its round corners.
+  padding: var(--screen-top) var(--margin-screen) calc(var(--space-4) + var(--corner-sheet));
+  overflow: hidden;
+  background: var(--cover);
+  color: var(--text-on-cover);
+  isolation: isolate;
+}
+
+.panel {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: calc(-1 * var(--corner-sheet));
+  padding: var(--space-5) var(--margin-screen) calc(var(--control) + var(--space-5) + var(--screen-bottom));
+  border-radius: var(--corner-sheet) var(--corner-sheet) 0 0;
+  background: var(--surface);
+}
+
+.bottom {
+  position: fixed;
+  z-index: 2;
+  right: 0;
+  bottom: var(--screen-bottom);
+  left: 0;
+  max-width: var(--screen-width);
+  margin: 0 auto;
+  padding: 0 var(--margin-screen);
+}

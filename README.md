@@ -23,7 +23,7 @@ The app opens at http://localhost:5173. In development, http://localhost:5173/co
 | `npm run key` | Creates the key for reminders in the published app, once. Add `-- --local` for the local one |
 | `npm run typecheck` | Checks types only |
 
-`npm run dev` also starts the server, with its own database on your computer in `.wrangler/`. Nothing leaves the computer. To sign in, type any email. No email is sent, and the app fills in the code. New accounts get made-up data from `src/data/sample.ts` while developing, and one empty space in the published app.
+`npm run dev` also starts the server, with its own database on your computer in `.wrangler/`. Nothing leaves the computer. To sign in, type any email. No email is sent, and the app fills in the code. New accounts get made-up data from `src/data/sample.ts` while developing, and the first-time setup in the published app. To see the setup while developing, open http://localhost:5173/setup.
 
 ## Server
 

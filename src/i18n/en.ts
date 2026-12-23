@@ -160,6 +160,32 @@ export const en = {
     log: 'Log workout',
     logged: 'Workout logged.',
   },
+  /** The first time someone opens Cacho. */
+  setup: {
+    title: 'Set up Cacho',
+    step: 'Step {{step}} of {{all}}',
+    meals: 'When do you eat?',
+    mealsAbout: 'Change a meal and the snacks follow.',
+    next: 'Continue',
+    foods: 'What do you have nearby?',
+    foodNames: {
+      bananas: 'Bananas', apples: 'Apples', oranges: 'Oranges', peanuts: 'Peanuts', cashews: 'Cashews', milk: 'Milk', yoghurt: 'Yoghurt',
+      cheese: 'Cheese', bread: 'Bread', granolaBars: 'Granola bars', crackers: 'Crackers', eggs: 'Eggs',
+    },
+    other: 'Other',
+    otherFood: 'Another food',
+    show: 'See my next snack',
+    today: 'Your next snack, at {{time}}',
+    tomorrow: 'Your next snack, tomorrow at {{time}}',
+    noFoods: 'You can add foods later, in Spaces.',
+    ask: 'Want to get this at the right time? Your phone will ask for permission.',
+    turnOn: 'Turn on reminders',
+    later: 'Not now',
+    start: 'Start',
+    ready: 'All set.',
+    repeat: 'Repeat the first setup',
+    repeatAbout: 'Does not delete your data',
+  },
   /** Notifications. The server sends them in the language of the phone. */
   reminders: {
     morning: 'Time for your morning snack',

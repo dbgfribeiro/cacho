@@ -7,10 +7,12 @@ import { EditSpaceScreen } from './screens/EditSpaceScreen';
 import { EmptyScreen } from './screens/EmptyScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { SettingsPage } from './screens/SettingsPage';
+import { SetupScreen } from './screens/SetupScreen';
 import { ShoppingScreen } from './screens/ShoppingScreen';
 import { SpacesScreen } from './screens/SpacesScreen';
 import { SuggestionScreen } from './screens/SuggestionScreen';
 import { TodayScreen } from './screens/TodayScreen';
+import { useAppState } from './state/appState';
 import { onReminderOpened } from './state/reminders';
 
 // Loaded when it is opened, because the chart library is large.
@@ -37,8 +39,12 @@ export function App() {
   const navigate = useNavigate();
   useEffect(() => onReminderOpened((url) => void navigate(url)), [navigate]);
 
+  const { data } = useAppState();
+  if (data.needsSetup) return <SetupScreen />;
+
   return (
     <Routes>
+      <Route path="setup" element={<SetupScreen />} />
       <Route path="snacks/:snackId" element={<SuggestionScreen />} />
       <Route element={<AppShell />}>
         <Route index element={<TodayScreen />} />

@@ -1,9 +1,9 @@
-import { Banana, Check, SkipForward, Utensils } from 'lucide-react';
+import { Banana, Check, CircleQuestionMark, SkipForward, Utensils } from 'lucide-react';
 import { VisuallyHidden } from 'radix-ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { foodIcon } from '../data/foodIcons';
-import { MEALS, dueTime, isSkipped, mealNow, nextSnack } from '../data/rules';
+import { MEALS, dueTime, isSkipped, isUnanswered, mealNow, nextSnack } from '../data/rules';
 import type { Food, Snack } from '../data/types';
 import { useAppState } from '../state/appState';
 import { Badge } from './Badge';
@@ -21,7 +21,7 @@ interface DayLineProps {
 export function DayLine({ now, food }: DayLineProps) {
   const { t } = useTranslation();
   const { data, dispatch, notify } = useAppState();
-  const { snacks, mainMeals } = data;
+  const { snacks, mainMeals, settings } = data;
   const [asking, setAsking] = useState<Snack['id']>();
   const asked = snacks.find(({ id }) => id === asking);
   const meal = mealNow(mainMeals, now);
@@ -33,12 +33,28 @@ export function DayLine({ now, food }: DayLineProps) {
 
   const snackStop = (snack: Snack, time: string) => {
     const skipped = isSkipped(snack, mainMeals, now);
-    const status = snack.eaten ? t('today.eaten') : skipped ? t('today.skipped') : snack.movedTo && t('today.moved');
+    const unanswered = isUnanswered(snack, mainMeals, settings.missedAfter, now);
+    const status = snack.eaten
+      ? t('today.eaten')
+      : skipped
+        ? t('today.skipped')
+        : unanswered
+          ? t('today.unanswered')
+          : snack.movedTo && t('today.moved');
+    const icon = snack.eaten
+      ? Check
+      : skipped
+        ? SkipForward
+        : unanswered
+          ? CircleQuestionMark
+          : snack === next && food
+            ? foodIcon(food)
+            : Banana;
     const content = (
       <>
         <Badge
           large
-          icon={snack.eaten ? Check : skipped ? SkipForward : snack === next && food ? foodIcon(food) : Banana}
+          icon={icon}
           tone={snack.eaten ? 'done' : skipped ? 'quiet' : snack === next ? 'strong' : 'soft'}
         />
         <time>{time}</time>

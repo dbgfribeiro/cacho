@@ -113,6 +113,7 @@ export const pt: Translation = {
     eaten: 'Comido',
     moved: 'Adiado',
     skipped: 'Saltado',
+    unanswered: 'Sem resposta',
     tip: 'Queres que o Cacho te avise à hora do lanche?',
     tipOpen: 'Ativar lembretes',
     tipClose: 'Agora não',

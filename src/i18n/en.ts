@@ -112,6 +112,7 @@ export const en = {
     eaten: 'Eaten',
     moved: 'Moved',
     skipped: 'Skipped',
+    unanswered: 'No answer',
     tip: 'Want Cacho to tell you when it is time for a snack?',
     tipOpen: 'Set up reminders',
     tipClose: 'Not now',

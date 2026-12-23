@@ -8,7 +8,7 @@ import { SpaceMenu } from '../components/SpaceMenu';
 import { WaterWidget } from '../components/WaterWidget';
 import { WorkoutWidget } from '../components/WorkoutWidget';
 import { firstIdea } from '../data/reminders';
-import { dueTime, mealNow, nextSnack } from '../data/rules';
+import { dueTime, isUnanswered, mealNow, nextSnack } from '../data/rules';
 import { ideaTitle } from '../i18n/text';
 import { useAppState } from '../state/appState';
 import { useNow } from '../state/useNow';
@@ -17,12 +17,13 @@ import styles from './TodayScreen.module.scss';
 export function TodayScreen() {
   const { t } = useTranslation();
   const { data } = useAppState();
-  const { mainMeals } = data;
+  const { mainMeals, settings } = data;
   const now = useNow();
   const meal = mealNow(mainMeals, now);
   const navigate = useNavigate();
   const next = nextSnack(data, now);
   const idea = next && firstIdea(data);
+  const unanswered = next && isUnanswered(next, mainMeals, settings.missedAfter, now);
 
   return (
     <Page
@@ -39,7 +40,7 @@ export function TodayScreen() {
             <p className={styles.when}>
               {t(next.movedTo ? 'today.nextAgain' : 'today.next', { snack: next.name, time: dueTime(next, mainMeals) })}
             </p>
-            <h2>{idea ? ideaTitle(idea) : t('suggestion.shop')}</h2>
+            <h2>{unanswered ? t('today.askLate', { snack: next.name.toLowerCase() }) : idea ? ideaTitle(idea) : t('suggestion.shop')}</h2>
             <Button onClick={() => void navigate(`/snacks/${next.id}`)} floating>
               {t('today.open', { snack: next.name.toLowerCase() })}
             </Button>

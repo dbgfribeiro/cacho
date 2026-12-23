@@ -70,6 +70,12 @@ const endTime = ({ id }: Snack, mainMeals: MainMeals) => mealsAround(id, mainMea
 /** Not eaten by the next main meal. It can still be logged until the day ends. */
 export const isSkipped = (snack: Snack, mainMeals: MainMeals, now: string) => !snack.eaten && now >= endTime(snack, mainMeals);
 
+/** No answer some time after the reminder, while there is still time to eat it. */
+export function isUnanswered(snack: Snack, mainMeals: MainMeals, minutes: number, now: string) {
+  const since = toMinutes(now) - toMinutes(dueTime(snack, mainMeals));
+  return !snack.eaten && since >= minutes && !isSkipped(snack, mainMeals, now);
+}
+
 /** How long before and after a main meal the app shows the meal, not a snack. */
 const AROUND_MEAL = 30;
 

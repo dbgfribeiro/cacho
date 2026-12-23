@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { reducer } from '../state/reducer';
 import { daysBetween, weekOf } from './dates';
-import { addMinutes, closestFirst, favouriteFirst, ideasFor, daysSinceTrained, isSkipped, laterTime, mealNow, nextSnack, parseWeight, recentWeights, shoppingList, weekLog, snackTime, workoutsInWeek } from './rules';
+import { addMinutes, closestFirst, favouriteFirst, ideasFor, daysSinceTrained, isSkipped, isUnanswered, laterTime, mealNow, nextSnack, parseWeight, recentWeights, shoppingList, weekLog, snackTime, workoutsInWeek } from './rules';
 import type { AppData } from './types';
 import { upgrade } from './upgrade';
 import { offered } from './areas';
@@ -166,6 +166,15 @@ describe('snack times', () => {
     expect(at('13:00')).toEqual(['afternoon', true, false]);
     expect(at('20:00')).toEqual([undefined, true, true]);
     expect(data.snacks.map((snack) => isSkipped(snack, mainMeals, '23:00'))).toEqual([false, true]);
+  });
+
+  it('has no answer after the chosen time, until the next meal or a new reminder', () => {
+    const morning = (now: string, minutes = 60, state: AppData = nothingEaten) => state.snacks.map((snack) => isUnanswered(snack, mainMeals, minutes, now))[0];
+    expect(['11:29', '11:30', '12:59', '13:00'].map((now) => morning(now))).toEqual([false, true, true, false]);
+    expect([morning('11:00', 30), morning('12:29', 120), morning('12:30', 120)]).toEqual([true, false, true]);
+    const moved = reducer(nothingEaten, { type: 'moveSnack', snackId: 'morning', to: '11:50' });
+    expect([morning('12:49', 60, moved), morning('12:50', 60, moved)]).toEqual([false, true]);
+    expect(morning('12:00', 60, reducer(nothingEaten, { type: 'eat', snackId: 'morning' }))).toBe(false);
   });
 
   it('counts a skipped snack that is logged late', () => {

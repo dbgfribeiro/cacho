@@ -1,11 +1,12 @@
 import { DropdownMenu } from '@radix-ui/themes';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Star } from 'lucide-react';
+import { favouriteFirst } from '../data/rules';
 import { useAppState } from '../state/appState';
 import styles from './SpaceMenu.module.scss';
 
 /** Shows the current space and changes it. */
 export function SpaceMenu() {
-  const { spaces, space, chooseSpace } = useAppState();
+  const { data, space, dispatch } = useAppState();
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger>
@@ -15,10 +16,13 @@ export function SpaceMenu() {
         </button>
       </DropdownMenu.Trigger>
       <DropdownMenu.Content align="end" sideOffset={8} className={styles.menu}>
-        <DropdownMenu.RadioGroup value={space.id} onValueChange={chooseSpace}>
-          {spaces.map(({ id, name }) => (
+        <DropdownMenu.RadioGroup value={space.id} onValueChange={(id) => {
+            dispatch({ type: 'chooseSpace', id });
+          }}>
+          {favouriteFirst(data).map(({ id, name, favourite }) => (
             <DropdownMenu.RadioItem key={id} value={id} className={styles.item}>
               {name}
+              {favourite && <Star size={16} fill="currentColor" role="img" aria-label="Favourite" />}
             </DropdownMenu.RadioItem>
           ))}
         </DropdownMenu.RadioGroup>

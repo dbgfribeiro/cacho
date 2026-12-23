@@ -1,0 +1,38 @@
+.number {
+  font: var(--type-food-md);
+  letter-spacing: -0.025em;
+
+  span {
+    color: var(--text-muted);
+    font: var(--type-body);
+    letter-spacing: normal;
+  }
+}
+
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--tap-min);
+    font-variant-numeric: tabular-nums;
+  }
+
+  time {
+    color: var(--text-muted);
+  }
+}

@@ -7,53 +7,52 @@ import { MissingFoods } from '../components/MissingFoods';
 import { Peel } from '../components/Peel';
 import { Sheet } from '../components/Sheet';
 import { SpaceMenu } from '../components/SpaceMenu';
-import { closestFirst, ideasFor, REMIND_AGAIN_MINUTES } from '../data/rules';
-import { ideas } from '../data/sample';
-import type { Meal, MealIdea } from '../data/types';
+import { addMinutes, closestFirst, dueTime, ideasFor, placeText } from '../data/rules';
+import { pairings } from '../data/sample';
+import type { Snack, SnackIdea } from '../data/types';
 import { useAppState } from '../state/appState';
 import styles from './SuggestionScreen.module.scss';
 
 const list = new Intl.ListFormat('en-GB');
 
 export function SuggestionScreen() {
-  const { mealId } = useParams();
-  const { meals } = useAppState();
-  const meal = meals.find(({ id }) => id === mealId);
-  return meal ? <Suggestion key={meal.id} meal={meal} /> : <Navigate to="/" replace />;
+  const { snackId } = useParams();
+  const { data } = useAppState();
+  const snack = data.snacks.find(({ id }) => id === snackId);
+  return snack ? <Suggestion key={snack.id} snack={snack} /> : <Navigate to="/" replace />;
 }
 
-function Suggestion({ meal }: { meal: Meal }) {
-  const { space, foods, markMissing, eat, remindAgain, notify } = useAppState();
+function Suggestion({ snack }: { snack: Snack }) {
+  const { data, space, dispatch, notify } = useAppState();
+  const { remindMinutes, hideFor } = data.settings;
   const navigate = useNavigate();
-  // "Show another" hides an idea for this suggestion only. Stock does not change.
+  // Ideas hidden by "Show another" for this suggestion. Stock does not change.
   const [skipped, setSkipped] = useState<readonly string[]>([]);
 
   // What is left of the last suggestion after "I don't have it".
   const [kept, setKept] = useState<readonly string[]>([]);
   const [picking, setPicking] = useState(false);
 
-  const possible = closestFirst(ideasFor(meal.kind, space.id, foods, ideas), kept);
-  const idea = possible.find(({ title }) => !skipped.includes(title));
-  const plural = meal.kind === 'snack' ? 'snacks' : 'meals';
-  const fromShop = meal.kind === 'snack' ? 'A banana or a yoghurt from a shop will do.' : 'A sandwich from a shop will do.';
+  const possible = closestFirst(ideasFor(data, pairings), kept);
+  const idea = possible.find(({ title }) => !skipped.includes(title) && !data.hiddenIdeas.includes(title));
 
-  const replaceMissing = ({ foods: wanted }: MealIdea, missing: readonly string[]) => {
-    markMissing(missing);
+  const replaceMissing = ({ foods: wanted }: SnackIdea, missing: readonly string[]) => {
+    dispatch({ type: 'markMissing', names: missing });
     setKept(wanted.filter((name) => !missing.includes(name)));
     setPicking(false);
-    notify(`Added to your shopping list: ${list.format(missing).toLowerCase()}.`);
+    notify(`Added to your shopping list: ${list.format(missing)}.`);
   };
 
   return (
     <main className={styles.screen}>
-      <title>{`${meal.name} · Cacho`}</title>
+      <title>{`${snack.name} · Cacho`}</title>
       <meta name="theme-color" content="#ffd60a" />
       <Peel shape="full" />
       <div className={styles.bar}>
         <IconButton icon={X} label="Close" floating onClick={() => void navigate('/')} />
         <SpaceMenu />
       </div>
-      <p className={styles.meal}>{meal.name}</p>
+      <p className={styles.snack}>{snack.name}</p>
       <div aria-live="polite">
         {idea ? (
           <h1>{idea.title}</h1>
@@ -62,9 +61,9 @@ function Suggestion({ meal }: { meal: Meal }) {
             <h1>Something from a shop</h1>
             <p>
               {possible.length > 0
-                ? `That's everything you have ${space.at}.`
-                : `You're out of ${plural} ${space.at}.`}{' '}
-              {fromShop}
+                ? `That's everything you have ${placeText(space)}.`
+                : `You're out of snacks ${placeText(space)}.`}{' '}
+              A banana or a yoghurt from a shop will do.
             </p>
           </div>
         )}
@@ -73,8 +72,8 @@ function Suggestion({ meal }: { meal: Meal }) {
         <Button
           floating
           onClick={() => {
-            eat(meal.id);
-            notify(`${meal.name} logged.`);
+            dispatch({ type: 'eat', snackId: snack.id });
+            notify(`${snack.name} logged.`);
             void navigate('/');
           }}
         >
@@ -83,11 +82,13 @@ function Suggestion({ meal }: { meal: Meal }) {
         <Button
           kind="glass"
           onClick={() => {
-            notify(`Reminder moved to ${remindAgain(meal)}.`);
+            const to = addMinutes(dueTime(snack, data.mainMeals), remindMinutes);
+            dispatch({ type: 'moveSnack', snackId: snack.id, to });
+            notify(`Reminder moved to ${to}.`);
             void navigate('/');
           }}
         >
-          Remind me in {REMIND_AGAIN_MINUTES} min
+          Remind me in {remindMinutes} min
         </Button>
         {idea && (
           <div className={styles.pair}>
@@ -104,7 +105,8 @@ function Suggestion({ meal }: { meal: Meal }) {
             <Button
               kind="glass"
               onClick={() => {
-                setSkipped([...skipped, idea.title]);
+                if (hideFor === 'day') dispatch({ type: 'hideIdea', title: idea.title });
+                else setSkipped([...skipped, idea.title]);
               }}
             >
               Show another
@@ -116,6 +118,7 @@ function Suggestion({ meal }: { meal: Meal }) {
             kind="glass"
             onClick={() => {
               setSkipped([]);
+              dispatch({ type: 'showIdeas' });
             }}
           >
             Show them again

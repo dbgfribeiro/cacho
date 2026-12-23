@@ -1,53 +1,37 @@
 import { Toast } from 'radix-ui';
-import { useState, type ReactNode } from 'react';
-import { addMinutes, dueTime, REMIND_AGAIN_MINUTES } from '../data/rules';
-import * as sample from '../data/sample';
+import { useEffect, useReducer, useState, type ReactNode } from 'react';
+import { toDay } from '../data/dates';
+import { sampleData } from '../data/sample';
 import { AppStateContext } from './appState';
 import styles from './AppStateProvider.module.scss';
+import { reducer } from './reducer';
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
-  const [spaceId, setSpaceId] = useState('office');
-  const [foods, setFoods] = useState(sample.foods);
-  const [meals, setMeals] = useState(sample.meals);
-  const [glasses, setGlasses] = useState(3);
+  const [data, dispatch] = useReducer(reducer, undefined, () => sampleData());
   const [notice, setNotice] = useState({ id: 0, text: '' });
 
-  const space = sample.spaces.find(({ id }) => id === spaceId);
-  if (!space) throw new Error(`Unknown space: ${spaceId}`);
+  // The app can stay open overnight, so check the day when it comes back and once a minute.
+  useEffect(() => {
+    const check = () => {
+      dispatch({ type: 'startDay', day: toDay(new Date()) });
+    };
+    const timer = setInterval(check, 60_000);
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, []);
+
+  const space = data.spaces.find(({ id }) => id === data.spaceId);
+  if (!space) throw new Error(`Unknown space: ${data.spaceId}`);
+
+  const notify = (text: string) => {
+    setNotice(({ id }) => ({ id: id + 1, text }));
+  };
 
   return (
-    <AppStateContext
-      value={{
-        spaces: sample.spaces,
-        space,
-        foods,
-        meals,
-        glasses,
-        chooseSpace: setSpaceId,
-        setAvailable: (foodId, available) => {
-          setFoods((all) => all.map((food) => (food.id === foodId ? { ...food, available } : food)));
-        },
-        markMissing: (names) => {
-          setFoods((all) =>
-            all.map((food) => (food.spaceId === spaceId && names.includes(food.name) ? { ...food, available: false } : food)),
-          );
-        },
-        eat: (mealId) => {
-          setMeals((all) => all.map((meal) => (meal.id === mealId ? { ...meal, eaten: true } : meal)));
-        },
-        remindAgain: (meal) => {
-          const movedTo = addMinutes(dueTime(meal), REMIND_AGAIN_MINUTES);
-          setMeals((all) => all.map((other) => (other.id === meal.id ? { ...other, movedTo } : other)));
-          return movedTo;
-        },
-        addGlass: () => {
-          setGlasses((count) => count + 1);
-        },
-        notify: (text) => {
-          setNotice(({ id }) => ({ id: id + 1, text }));
-        },
-      }}
-    >
+    <AppStateContext value={{ data, space, dispatch, notify }}>
       <Toast.Provider duration={4000} swipeDirection="up">
         {children}
         {notice.text && (

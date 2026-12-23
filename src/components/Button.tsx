@@ -4,8 +4,8 @@ import type { ComponentProps } from 'react';
 import styles from './Button.module.scss';
 
 interface ButtonProps extends Omit<ComponentProps<typeof RadixButton>, 'variant' | 'color' | 'size' | 'radius'> {
-  /** `primary`: one per screen. `soft`: on white. `glass`: floating over content. */
-  kind?: 'primary' | 'soft' | 'glass';
+  /** `primary`: one per screen. `soft`: on white. `glass`: floating over content. `danger`: removes something. */
+  kind?: 'primary' | 'soft' | 'glass' | 'danger';
   /** For a button next to a heading. */
   small?: boolean;
   /** Set when the button floats, so a primary button turns into dark glass. */

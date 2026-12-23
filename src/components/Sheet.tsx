@@ -21,7 +21,17 @@ export function Sheet({ title, open, onOpenChange, children }: SheetProps) {
         {/* The sheet is added at the end of the page, outside the main theme, so it needs its own. */}
         <Theme>
           <Dialog.Overlay className={styles.overlay} />
-          <Dialog.Content className={styles.sheet} aria-describedby={undefined}>
+          <Dialog.Content
+            className={styles.sheet}
+            aria-describedby={undefined}
+            onOpenAutoFocus={(event) => {
+              // Start typing straight away when the sheet asks for text.
+              const field = (event.currentTarget as HTMLElement).querySelector<HTMLInputElement>('input[type="text"]');
+              if (!field) return;
+              event.preventDefault();
+              field.focus();
+            }}
+          >
             <div className={styles.top}>
               <Dialog.Title className={styles.title}>{title}</Dialog.Title>
               <Dialog.Close asChild>

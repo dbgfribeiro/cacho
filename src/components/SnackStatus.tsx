@@ -1,9 +1,9 @@
 import { Check, Clock } from 'lucide-react';
-import styles from './MealStatus.module.scss';
+import styles from './SnackStatus.module.scss';
 
-type MealStatusProps = { status: 'eaten' | 'no-answer' } | { status: 'moved'; time: string };
+type SnackStatusProps = { status: 'eaten' | 'no-answer' } | { status: 'moved'; time: string };
 
-export function MealStatus(props: MealStatusProps) {
+export function SnackStatus(props: SnackStatusProps) {
   switch (props.status) {
     case 'eaten':
       return (

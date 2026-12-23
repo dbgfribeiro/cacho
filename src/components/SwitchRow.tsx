@@ -1,24 +1,24 @@
 import { Switch } from '@radix-ui/themes';
 import { useId } from 'react';
-import styles from './FoodSwitch.module.scss';
+import styles from './SwitchRow.module.scss';
 
-interface FoodSwitchProps {
-  name: string;
-  available: boolean;
-  onChange: (available: boolean) => void;
-  /** Small text under the name, for example "On your shopping list". */
+interface SwitchRowProps {
+  label: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  /** Small text under the label, for example "On your shopping list". */
   note?: string;
   disabled?: boolean;
   failed?: boolean;
 }
 
-export function FoodSwitch({ name, available, onChange, note, disabled = false, failed = false }: FoodSwitchProps) {
+export function SwitchRow({ label, checked, onChange, note, disabled = false, failed = false }: SwitchRowProps) {
   const id = useId();
   const text = failed ? "That didn't save" : note;
   return (
     <div className={[styles.row, failed && styles.failed].filter(Boolean).join(' ')}>
       <label htmlFor={id} className={styles.name}>
-        {name}
+        {label}
       </label>
       {text && (
         <small id={`${id}-note`} className={styles.note} role={failed ? 'alert' : undefined}>
@@ -28,7 +28,7 @@ export function FoodSwitch({ name, available, onChange, note, disabled = false, 
       <Switch
         id={id}
         className={styles.switch}
-        checked={available}
+        checked={checked}
         onCheckedChange={onChange}
         disabled={disabled}
         aria-describedby={text ? `${id}-note` : undefined}

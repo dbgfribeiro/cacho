@@ -1,8 +1,6 @@
-import { Check } from 'lucide-react';
-import { Checkbox } from 'radix-ui';
 import { useState } from 'react';
 import { Button } from './Button';
-import styles from './MissingFoods.module.scss';
+import { CheckRow } from './CheckRow';
 
 interface MissingFoodsProps {
   foods: readonly string[];
@@ -16,21 +14,14 @@ export function MissingFoods({ foods, onConfirm }: MissingFoodsProps) {
     <>
       <div>
         {foods.map((name) => (
-          <Checkbox.Root
+          <CheckRow
             key={name}
-            className={styles.food}
+            label={name}
             checked={missing.includes(name)}
-            onCheckedChange={(checked) => {
-              setMissing(checked === true ? [...missing, name] : missing.filter((other) => other !== name));
+            onChange={(checked) => {
+              setMissing((all) => (checked ? [...all, name] : all.filter((other) => other !== name)));
             }}
-          >
-            {name}
-            <span className={styles.box}>
-              <Checkbox.Indicator asChild>
-                <Check size={16} strokeWidth={3} aria-hidden />
-              </Checkbox.Indicator>
-            </span>
-          </Checkbox.Root>
+          />
         ))}
       </div>
       <Button

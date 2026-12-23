@@ -1,0 +1,17 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control);
+
+  output {
+    min-width: 32px;
+    font: var(--type-strong);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+}
+
+.label {
+  flex: 1;
+}

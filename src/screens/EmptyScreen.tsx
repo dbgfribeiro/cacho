@@ -1,18 +1,9 @@
-import styles from './EmptyScreen.module.scss';
+import { Page } from '../components/Page';
 
-interface EmptyScreenProps {
-  title: string;
-  text?: string;
-}
-
-/** Holds the place of a screen that has not been built yet. */
-export function EmptyScreen({ title, text = "This screen isn't built yet." }: EmptyScreenProps) {
+export function EmptyScreen({ title, text }: { title: string; text: string }) {
   return (
-    <div className={styles.screen}>
-      <title>{`${title} · Cacho`}</title>
-      <meta name="theme-color" content="#ffffff" />
-      <h1>{title}</h1>
+    <Page title={title}>
       <p>{text}</p>
-    </div>
+    </Page>
   );
 }

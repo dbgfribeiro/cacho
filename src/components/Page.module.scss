@@ -1,0 +1,35 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--screen-top) var(--margin-screen) var(--space-4);
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--tap-min);
+  }
+
+  h1 {
+    min-width: 0;
+    font: var(--type-title);
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+}
+
+.tabs {
+  // Sits 16 under the title, like on Spaces.
+  margin-top: calc(-1 * var(--space-4));
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  h2 {
+    font: var(--type-strong);
+  }
+}

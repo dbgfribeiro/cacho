@@ -1,0 +1,20 @@
+// Leaves room to scroll the last row above the button.
+.space {
+  height: var(--space-6);
+}
+
+.action {
+  position: fixed;
+  z-index: 1;
+  right: 0;
+  bottom: calc(var(--screen-bottom) + var(--tab-bar) + var(--space-2));
+  left: 0;
+  max-width: var(--screen-width);
+  margin: 0 auto;
+  padding: 0 var(--margin-screen);
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+}

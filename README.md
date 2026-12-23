@@ -1,6 +1,6 @@
 # Cacho
 
-A web app for the iPhone that reminds people to eat, and suggests food they already have where they are.
+A web app for the iPhone that reminds people to eat between meals, and suggests snacks they already have where they are.
 
 ## Run it
 
@@ -18,13 +18,14 @@ The app opens at http://localhost:5173. In development, http://localhost:5173/co
 | `npm run dev` | Runs the app and updates it as you edit |
 | `npm run build` | Checks types and builds the app into `dist/` |
 | `npm run lint` | Checks the code with ESLint, including accessibility and React rules |
+| `npm test` | Tests the rules: suggestions, stock, snack times, shopping and progress |
 | `npm run typecheck` | Checks types only |
 
 The screens use made-up data from `src/data/sample.ts`. Changes are lost when the page reloads, because there is no server yet.
 
 ## Built with
 
-React, TypeScript, SCSS modules, Radix (Themes and Primitives), Lucide icons, React Router, Vite and ESLint.
+React, TypeScript, SCSS modules, Radix (Themes and Primitives), Lucide icons, React Router, Recharts, Vite and ESLint.
 
 TypeScript stays on 6.0 and ESLint on 9, because typescript-eslint and eslint-plugin-jsx-a11y do not support newer versions yet.
 
@@ -41,7 +42,7 @@ Radix calls its main colour "accent". In Cacho that is brown. The yellow `--acce
 
 - `src/`: the app
 - `design-system/`: the approved design, logo and icons
-- `wireframes/`: the first clickable wireframes
+- `wireframes/`: the first clickable wireframes, kept for reference. They still suggest lunch and dinner, which the app no longer does
 
 ## Documents
 

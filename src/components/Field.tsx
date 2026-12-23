@@ -1,28 +1,33 @@
 import { TextField } from '@radix-ui/themes';
 import { CircleAlert } from 'lucide-react';
 import { useId } from 'react';
-import styles from './TimeField.module.scss';
+import styles from './Field.module.scss';
 
-interface TimeFieldProps {
+interface FieldProps {
   label: string;
-  /** 24-hour time, such as "13:00". */
   value: string;
   onChange: (value: string) => void;
+  /** `time` uses 24-hour values, such as "13:00". `decimal` is text with a number keyboard, so a comma works too. */
+  type?: 'text' | 'time' | 'decimal';
+  /** Small text under the field, for example "Suggested". */
+  hint?: string;
   error?: string;
   /** The value has changed and is not saved yet. */
   changed?: boolean;
   disabled?: boolean;
 }
 
-export function TimeField({ label, value, onChange, error, changed = false, disabled = false }: TimeFieldProps) {
+export function Field({ label, value, onChange, type = 'text', hint, error, changed = false, disabled = false }: FieldProps) {
   const id = useId();
-  const note = error ?? (changed ? 'Not saved yet' : undefined);
+  const note = error ?? (changed ? 'Not saved yet' : hint);
   return (
     <div className={styles.field}>
       <label htmlFor={id}>{label}</label>
       <TextField.Root
         id={id}
-        type="time"
+        type={type === 'time' ? 'time' : 'text'}
+        inputMode={type === 'decimal' ? 'decimal' : undefined}
+        autoComplete="off"
         className={[styles.input, changed && styles.changed, error && styles.failed].filter(Boolean).join(' ')}
         value={value}
         disabled={disabled}
@@ -33,7 +38,7 @@ export function TimeField({ label, value, onChange, error, changed = false, disa
         }}
       />
       {note && (
-        <p id={`${id}-note`} className={[styles.note, error && styles.error].filter(Boolean).join(' ')}>
+        <p id={`${id}-note`} role={error ? 'alert' : undefined} className={[styles.note, error && styles.error].filter(Boolean).join(' ')}>
           {error && <CircleAlert size={16} aria-hidden />}
           {note}
         </p>

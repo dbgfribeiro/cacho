@@ -1,12 +1,12 @@
 import { Plus, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Button } from '../components/Button';
-import { FoodSwitch } from '../components/FoodSwitch';
+import { ChipGroup } from '../components/ChipGroup';
+import { Field } from '../components/Field';
 import { IconButton } from '../components/IconButton';
-import { MealStatus } from '../components/MealStatus';
 import { Message } from '../components/Message';
-import { SpacePicker } from '../components/SpacePicker';
-import { TimeField } from '../components/TimeField';
+import { SnackStatus } from '../components/SnackStatus';
+import { SwitchRow } from '../components/SwitchRow';
 import styles from './ComponentsScreen.module.scss';
 
 const spaces = [
@@ -55,35 +55,35 @@ export function ComponentsScreen() {
           <Button kind="glass">Show another</Button>
         </div>
         <IconButton icon={X} label="Close" floating />
-        <SpacePicker spaces={spaces} value={space} onChange={setSpace} floating />
+        <ChipGroup label="Space" options={spaces} value={space} onChange={setSpace} floating />
       </Section>
       <Section title="Spaces">
-        <SpacePicker spaces={spaces} value={space} onChange={setSpace} />
-        <SpacePicker spaces={spaces} value={space} onChange={setSpace} disabled />
+        <ChipGroup label="Space" options={spaces} value={space} onChange={setSpace} />
+        <ChipGroup label="Space" options={spaces} value={space} onChange={setSpace} disabled />
       </Section>
       <Section title="Foods">
         <div>
-          <FoodSwitch name="Peanuts" available={peanuts} onChange={setPeanuts} />
-          <FoodSwitch
-            name="Yoghurt"
-            available={yoghurt}
+          <SwitchRow label="Peanuts" checked={peanuts} onChange={setPeanuts} />
+          <SwitchRow
+            label="Yoghurt"
+            checked={yoghurt}
             onChange={setYoghurt}
             note={yoghurt ? undefined : 'On your shopping list'}
           />
-          <FoodSwitch name="Milk" available={false} onChange={ignore} disabled />
-          <FoodSwitch name="Apples" available onChange={ignore} failed />
+          <SwitchRow label="Milk" checked={false} onChange={ignore} disabled />
+          <SwitchRow label="Apples" checked onChange={ignore} failed />
         </div>
       </Section>
       <Section title="Times">
-        <TimeField label="Lunch" value={lunch} onChange={setLunch} changed={lunch !== '13:00'} />
-        <TimeField label="Dinner" value="20:00" onChange={ignore} disabled />
-        <TimeField label="Snack" value="" onChange={ignore} error="Choose a time" />
+        <Field type="time" label="Lunch" value={lunch} onChange={setLunch} changed={lunch !== '13:00'} />
+        <Field type="time" label="Dinner" value="20:00" onChange={ignore} disabled />
+        <Field type="time" label="Snack" value="" onChange={ignore} error="Choose a time" />
       </Section>
-      <Section title="Meals and messages">
+      <Section title="Snacks and messages">
         <div className={styles.line}>
-          <MealStatus status="eaten" />
-          <MealStatus status="moved" time="10:50" />
-          <MealStatus status="no-answer" />
+          <SnackStatus status="eaten" />
+          <SnackStatus status="moved" time="10:50" />
+          <SnackStatus status="no-answer" />
         </div>
         <Message>Peanuts are on your shopping list.</Message>
         <Message failed>That didn't save. Check your connection and try again.</Message>

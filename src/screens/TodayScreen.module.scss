@@ -67,7 +67,12 @@
   }
 }
 
-.grow {
+.grow,
+.mainMeal {
   flex: 1;
   min-width: 0;
+}
+
+.mainMeal {
+  color: var(--text-muted);
 }

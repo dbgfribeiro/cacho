@@ -1,20 +1,12 @@
-import { createContext, use } from 'react';
-import type { Food, Meal, Space } from '../data/types';
+import { createContext, use, type Dispatch } from 'react';
+import type { AppData, Space } from '../data/types';
+import type { Action } from './reducer';
 
 export interface AppState {
-  spaces: readonly Space[];
+  data: AppData;
+  /** The current space. */
   space: Space;
-  foods: readonly Food[];
-  meals: readonly Meal[];
-  glasses: number;
-  chooseSpace: (id: string) => void;
-  setAvailable: (foodId: string, available: boolean) => void;
-  /** Takes foods out of the current space, by name. */
-  markMissing: (names: readonly string[]) => void;
-  eat: (mealId: string) => void;
-  /** Moves the reminder and returns the new time. */
-  remindAgain: (meal: Meal) => string;
-  addGlass: () => void;
+  dispatch: Dispatch<Action>;
   /** Shows a short message at the top of the screen. */
   notify: (text: string) => void;
 }
@@ -26,3 +18,6 @@ export function useAppState() {
   if (!state) throw new Error('useAppState needs an AppStateProvider above it');
   return state;
 }
+
+/** Not crypto.randomUUID, which is missing when the app is opened over plain http on a phone. */
+export const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;

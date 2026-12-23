@@ -54,6 +54,7 @@
   }
 }
 
+.danger:not(:disabled),
 .button.failed:not(:disabled) {
   background: var(--danger-soft);
   color: var(--text-danger);

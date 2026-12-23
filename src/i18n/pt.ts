@@ -113,6 +113,9 @@ export const pt: Translation = {
     eaten: 'Comido',
     moved: 'Adiado',
     skipped: 'Saltado',
+    tip: 'Queres que o Cacho te avise à hora do lanche?',
+    tipOpen: 'Ativar lembretes',
+    tipClose: 'Agora não',
     askLate: 'Comeste o {{snack}}?',
   },
   water: {
@@ -148,6 +151,12 @@ export const pt: Translation = {
     areas: 'Tipos de treino',
     log: 'Registar treino',
     logged: 'Treino registado.',
+  },
+  reminders: {
+    morning: 'Hora do lanche da manhã',
+    afternoon: 'Hora do lanche da tarde',
+    test: 'Os lembretes funcionam',
+    testBody: 'É assim que o Cacho te avisa à hora do lanche.',
   },
   suggestion: {
     ate: 'Já comi',
@@ -288,7 +297,18 @@ export const pt: Translation = {
     },
     reminders: {
       title: 'Lembretes',
-      summary: 'De novo após {{minutes}} min',
+      summary: 'Ligados, e de novo após {{minutes}} min',
+      off: 'Desligados neste telemóvel',
+      here: 'Lembretes neste telemóvel',
+      status: {
+        on: 'O Cacho avisa-te à hora do lanche.',
+        off: 'O Cacho pode avisar-te à hora do lanche. O telemóvel vai pedir-te autorização.',
+        blocked: 'As notificações estão bloqueadas. No iPhone, liga-as em Definições > Notificações > Cacho.',
+        install: 'No iPhone, os lembretes só funcionam a partir do ecrã principal. No Safari, toca em Partilhar, depois em Adicionar ao ecrã principal, e abre o Cacho a partir daí.',
+        unsupported: 'Os lembretes não funcionam neste browser. No iPhone precisas do iOS 16.4 ou mais recente.',
+      },
+      test: 'Enviar um lembrete de teste',
+      testSent: 'Enviado. Deve chegar em poucos segundos.',
       later: 'Quando eu adiar, lembrar daqui a',
       missed: 'Deixar de esperar por resposta após',
       minutes: '{{count}} min',

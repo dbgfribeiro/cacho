@@ -11,6 +11,7 @@
     "dev": "vite",
     "deploy": "npm run build && wrangler d1 migrations apply cacho --remote && wrangler deploy",
     "db": "wrangler d1 migrations apply cacho --local",
+    "key": "node scripts/key.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "lint": "eslint . --max-warnings 0",

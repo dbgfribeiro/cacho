@@ -47,6 +47,13 @@ export const signIn = (email: string, code: string) => call('POST', 'session', {
 export const signOut = () => call('DELETE', 'session');
 export const load = async () => read(await call('GET', 'data'));
 
+/** The key this phone needs to accept reminders from Cacho only. */
+export const phoneKey = async () => ((await (await call('GET', 'phone')).json()) as { key: string }).key;
+export const savePhone = (subscription: PushSubscription, timeZone: string, language: Language) =>
+  call('PUT', 'phone', { subscription, timeZone, language });
+export const removePhone = (endpoint: string) => call('DELETE', 'phone', { endpoint });
+export const testReminder = (endpoint: string) => call('POST', 'phone/test', { endpoint });
+
 /** Returns the new version. With `leaving`, the request goes on after the app closes. */
 export async function save(data: AppData, version: number, leaving = false) {
   const response = await call('PUT', 'data', { data, version }, leaving);

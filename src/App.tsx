@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { Route, Routes, useLocation } from 'react-router';
+import { Route, Routes, useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from './components/AppShell';
 import { ComponentsScreen } from './screens/ComponentsScreen';
@@ -11,6 +11,7 @@ import { ShoppingScreen } from './screens/ShoppingScreen';
 import { SpacesScreen } from './screens/SpacesScreen';
 import { SuggestionScreen } from './screens/SuggestionScreen';
 import { TodayScreen } from './screens/TodayScreen';
+import { onReminderOpened } from './state/reminders';
 
 // Loaded when it is opened, because the chart library is large.
 const ProgressScreen = lazy(() => import('./screens/ProgressScreen').then((module) => ({ default: module.ProgressScreen })));
@@ -21,6 +22,9 @@ export function App() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
+
+  const navigate = useNavigate();
+  useEffect(() => onReminderOpened((url) => void navigate(url)), [navigate]);
 
   return (
     <Routes>

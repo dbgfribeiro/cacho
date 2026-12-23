@@ -112,6 +112,9 @@ export const en = {
     eaten: 'Eaten',
     moved: 'Moved',
     skipped: 'Skipped',
+    tip: 'Want Cacho to tell you when it is time for a snack?',
+    tipOpen: 'Set up reminders',
+    tipClose: 'Not now',
     askLate: 'Did you eat your {{snack}}?',
   },
   water: {
@@ -147,6 +150,13 @@ export const en = {
     areas: 'Workout types',
     log: 'Log workout',
     logged: 'Workout logged.',
+  },
+  /** Notifications. The server sends them in the language of the phone. */
+  reminders: {
+    morning: 'Time for your morning snack',
+    afternoon: 'Time for your afternoon snack',
+    test: 'Reminders are working',
+    testBody: 'This is how Cacho will tell you it is snack time.',
   },
   suggestion: {
     ate: 'I ate it',
@@ -287,7 +297,18 @@ export const en = {
     },
     reminders: {
       title: 'Reminders',
-      summary: 'Again after {{minutes}} min',
+      summary: 'On, and again after {{minutes}} min',
+      off: 'Off on this phone',
+      here: 'Reminders on this phone',
+      status: {
+        on: 'Cacho tells you when it is time for a snack.',
+        off: 'Cacho can tell you when it is time for a snack. Your phone will ask for permission.',
+        blocked: 'Notifications are blocked. On the iPhone, turn them on in Settings > Notifications > Cacho.',
+        install: 'On the iPhone, reminders only work from the Home Screen. In Safari, tap Share, then Add to Home Screen, and open Cacho from there.',
+        unsupported: 'Reminders do not work in this browser. On the iPhone you need iOS 16.4 or later.',
+      },
+      test: 'Send a test reminder',
+      testSent: 'Sent. It should arrive in a few seconds.',
       later: 'When I ask for later, remind me after',
       missed: 'Stop waiting for an answer after',
       minutes: '{{count}} min',

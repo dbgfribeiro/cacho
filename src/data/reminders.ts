@@ -1,0 +1,42 @@
+import { reducer } from '../state/reducer';
+import { pairings } from './pairings';
+import { dueTime, ideasFor, isSkipped } from './rules';
+import type { AppData, Snack, SnackIdea } from './types';
+
+export const MINUTE = 60_000;
+
+/** Looks back a few minutes, so a reminder still goes out when a check is late or a try fails. */
+const LOOK_BACK = 5;
+
+export interface DueReminder {
+  snackId: Snack['id'];
+  /** The start of the minute it was due. */
+  dueAt: number;
+  /** Nothing when the space has nothing to eat. */
+  idea?: SnackIdea;
+}
+
+/** Such as "2026-12-23" and "10:30". Throws when the time zone does not exist. */
+export function localTime(at: number, timeZone: string) {
+  const [day = '', time = ''] = new Intl.DateTimeFormat('sv-SE', { timeZone, dateStyle: 'short', timeStyle: 'short' }).format(at).split(' ');
+  return { day, time };
+}
+
+/** What Today suggests first. */
+export const firstIdea = (data: Pick<AppData, 'foods' | 'spaceId' | 'hiddenIdeas'>) =>
+  ideasFor(data, pairings).find(({ id }) => !data.hiddenIdeas.includes(id));
+
+/** Snacks to remind about now. The server runs this every minute, with the same rules as the app. */
+export function dueReminders(saved: AppData, timeZone: string, now: number, since: number): DueReminder[] {
+  const minute = Math.floor(now / MINUTE) * MINUTE;
+  return Array.from({ length: LOOK_BACK }, (_, i) => minute - (LOOK_BACK - 1 - i) * MINUTE)
+    .filter((dueAt) => dueAt >= since)
+    .flatMap((dueAt) => {
+      const { day, time } = localTime(dueAt, timeZone);
+      // The app may not have been opened yet today.
+      const data = reducer(saved, { type: 'startDay', day });
+      return data.snacks
+        .filter((snack) => !snack.eaten && dueTime(snack, data.mainMeals) === time && !isSkipped(snack, data.mainMeals, time))
+        .map(({ id }) => ({ snackId: id, dueAt, idea: firstIdea(data) }));
+    });
+}

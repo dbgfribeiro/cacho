@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '../components/Button';
 import { DayLine } from '../components/DayLine';
 import { Page } from '../components/Page';
+import { ReminderTip } from '../components/ReminderTip';
 import { SpaceMenu } from '../components/SpaceMenu';
 import { WaterWidget } from '../components/WaterWidget';
 import { WorkoutWidget } from '../components/WorkoutWidget';
-import { pairings } from '../data/pairings';
-import { dueTime, ideasFor, mealNow, nextSnack } from '../data/rules';
+import { firstIdea } from '../data/reminders';
+import { dueTime, mealNow, nextSnack } from '../data/rules';
 import { ideaTitle } from '../i18n/text';
 import { useAppState } from '../state/appState';
 import { useNow } from '../state/useNow';
@@ -21,7 +22,7 @@ export function TodayScreen() {
   const meal = mealNow(mainMeals, now);
   const navigate = useNavigate();
   const next = nextSnack(data, now);
-  const idea = next && ideasFor(data, pairings).find(({ id }) => !data.hiddenIdeas.includes(id));
+  const idea = next && firstIdea(data);
 
   return (
     <Page
@@ -50,6 +51,7 @@ export function TodayScreen() {
     >
       <DayLine now={now} food={data.foods.find(({ name }) => name === idea?.foods[0])} />
       <div className={styles.widgets}>
+        <ReminderTip />
         <WaterWidget />
         <WorkoutWidget />
       </div>

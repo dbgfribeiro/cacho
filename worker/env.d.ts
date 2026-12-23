@@ -5,6 +5,8 @@ interface Env {
   RESEND_API_KEY?: string;
   /** Emails that can sign in, separated by commas. Nobody can when it is missing. */
   ALLOWED_EMAILS?: string;
+  /** The private key that signs reminders. `npm run key` creates it. */
+  VAPID_JWK?: string;
 }
 
 interface ImportMeta {

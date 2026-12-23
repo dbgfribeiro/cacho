@@ -1,4 +1,6 @@
-import { cleanEmail, currentUser, requestCode, sessionCookie, signIn, signOut } from './auth';
+import { cleanEmail, currentUser, requestCode, sessionCookie, sessionHash, signIn, signOut } from './auth';
+import { publicKey, readSubscription } from './push';
+import { confirmReminder, isTimeZone, removePhone, savePhone, sendDue, sendTest } from './reminders';
 
 const MAX_BODY = 500_000;
 
@@ -52,9 +54,35 @@ async function handle(request: Request, env: Env): Promise<Response> {
     return answer(204, undefined, { 'Set-Cookie': sessionCookie() });
   }
 
-  if (url.pathname !== '/api/data') return answer(404);
+  if (route === 'POST /api/reminders/received') {
+    const body = await readBody(request);
+    if (typeof body?.id !== 'string') return answer(400);
+    await confirmReminder(env, body.id);
+    return answer(204);
+  }
+
+  if (!['/api/data', '/api/phone', '/api/phone/test'].includes(url.pathname)) return answer(404);
   const user = await currentUser(env, request);
   if (!user) return answer(401);
+
+  // GET gives the key a phone needs to turn reminders on.
+  if (route === 'GET /api/phone') return env.VAPID_JWK ? answer(200, { key: publicKey(env.VAPID_JWK) }) : answer(503);
+  if (route === 'PUT /api/phone') {
+    const body = await readBody(request);
+    const subscription = readSubscription(body?.subscription);
+    if (!subscription || !isTimeZone(body?.timeZone)) return answer(400);
+    const language = body.language === 'pt' ? 'pt' : 'en';
+    await savePhone(env, user, await sessionHash(request), { subscription, origin: url.origin, timeZone: body.timeZone, language });
+    return answer(204);
+  }
+  if (route === 'DELETE /api/phone' || route === 'POST /api/phone/test') {
+    const body = await readBody(request);
+    if (typeof body?.endpoint !== 'string') return answer(400);
+    if (request.method === 'POST') return answer((await sendTest(env, user, body.endpoint)) ? 204 : 502);
+    await removePhone(env, user, body.endpoint);
+    return answer(204);
+  }
+  if (url.pathname !== '/api/data') return answer(405);
 
   const load = async () => {
     const row = await env.DB.prepare('SELECT data, version FROM app_data WHERE user_id = ?')
@@ -89,5 +117,8 @@ export default {
       console.error(error);
       return answer(500);
     }
+  },
+  async scheduled(_event, env) {
+    await sendDue(env);
   },
 } satisfies ExportedHandler<Env>;

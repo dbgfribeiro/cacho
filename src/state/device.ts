@@ -1,5 +1,5 @@
 /** Choices that stay on this phone, so they also work before signing in. */
-type Choice = 'language' | 'theme';
+type Choice = 'language' | 'theme' | 'reminderTip';
 
 export function readChoice(choice: Choice) {
   try {

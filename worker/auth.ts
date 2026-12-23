@@ -20,7 +20,7 @@ export const cleanEmail = (value: unknown) => {
 /** The server on a developer's computer: any email can sign in, and the app fills in the code. Never true when published. */
 const isLocal = (env: Env) => import.meta.env.DEV && env.ALLOWED_EMAILS === undefined;
 
-function mayUse(env: Env, email: string) {
+export function mayUse(env: Env, email: string) {
   return isLocal(env) || (env.ALLOWED_EMAILS ?? '').split(',').some((allowed) => allowed.trim().toLowerCase() === email);
 }
 
@@ -88,6 +88,9 @@ export async function signIn(env: Env, email: string, code: string, now = Date.n
 }
 
 const readToken = (request: Request) => /(?:^|;\s*)session=([0-9a-f]{64})(?:;|$)/.exec(request.headers.get('Cookie') ?? '')?.[1];
+
+/** Which session a request belongs to, as it is stored. */
+export const sessionHash = (request: Request) => hash(readToken(request) ?? '');
 
 export async function currentUser(env: Env, request: Request, now = Date.now()) {
   const token = readToken(request);

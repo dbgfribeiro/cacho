@@ -8,6 +8,7 @@ import { offered } from '../data/areas';
 import { chooseLanguage, currentLanguage, languages, type Language } from '../i18n';
 import { litres } from '../i18n/text';
 import { useAppState } from '../state/appState';
+import { useReminders } from '../state/reminders';
 import { chooseTheme, themes, useTheme } from '../state/theme';
 import styles from './SettingsScreen.module.scss';
 
@@ -18,6 +19,7 @@ export function SettingsScreen() {
   const { t } = useTranslation();
   const { data, email, notify, signOut } = useAppState();
   const theme = useTheme();
+  const reminders = useReminders();
   const { mainMeals, settings } = data;
 
   return (
@@ -29,7 +31,7 @@ export function SettingsScreen() {
             to="reminders"
             icon={Bell}
             label={t('settings.reminders.title')}
-            note={t('settings.reminders.summary', { minutes: settings.remindMinutes })}
+            note={reminders === 'on' ? t('settings.reminders.summary', { minutes: settings.remindMinutes }) : t('settings.reminders.off')}
           />
           <LinkRow
             to="suggestions"

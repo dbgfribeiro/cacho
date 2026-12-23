@@ -11,6 +11,7 @@ import { load, save, signOut, type Saved } from './api';
 import { AppStateContext } from './appState';
 import styles from './AppStateProvider.module.scss';
 import { reducer } from './reducer';
+import { checkReminders } from './reminders';
 import { createSaver } from './saver';
 
 const newDay = () => ({ type: 'startDay', day: toDay(new Date()) }) as const;
@@ -23,7 +24,7 @@ interface AppStateProviderProps {
 }
 
 export function AppStateProvider({ saved, onSignedOut, children }: AppStateProviderProps) {
-  const { t } = useTranslation();
+  const { t, i18n: { language } } = useTranslation();
   const [data, dispatch] = useReducer(reducer, undefined, () =>
     // While developing, new accounts get made-up data, so there is something to see.
     reducer(saved.data ?? (import.meta.env.DEV ? sampleData() : starterData()), newDay()),
@@ -53,6 +54,18 @@ export function AppStateProvider({ saved, onSignedOut, children }: AppStateProvi
   useEffect(() => {
     saver.change(data);
   }, [saver, data]);
+
+  // Tells the server about a new language or time zone. Coming back from the phone's settings can also change what is allowed.
+  useEffect(() => {
+    const check = () => {
+      if (!document.hidden) void checkReminders();
+    };
+    check();
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, [language]);
 
   // The app can stay open overnight, so check the day when it comes back and once a minute.
   useEffect(() => {

@@ -21,7 +21,8 @@ export function SuggestionScreen() {
   const { snackId } = useParams();
   const { data } = useAppState();
   const snack = data.snacks.find(({ id }) => id === snackId);
-  return snack ? <Suggestion key={snack.id} snack={snack} /> : <Navigate to="/" replace />;
+  // An old reminder can open a snack that is already logged.
+  return snack && !snack.eaten ? <Suggestion key={snack.id} snack={snack} /> : <Navigate to="/" replace />;
 }
 
 function Suggestion({ snack }: { snack: Snack }) {

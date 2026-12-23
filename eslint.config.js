@@ -18,4 +18,6 @@ export default tseslint.config(
     extends: [reactHooks.configs.flat.recommended, reactRefresh.configs.vite, jsxA11y.flatConfigs.recommended],
     languageOptions: { globals: globals.browser },
   },
+  { files: ['public/sw.js'], languageOptions: { globals: globals.serviceworker } },
+  { files: ['scripts/*.mjs'], languageOptions: { globals: globals.node } },
 );

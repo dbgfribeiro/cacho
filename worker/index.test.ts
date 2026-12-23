@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getPlatformProxy } from 'wrangler';
 import { requestCode, signIn } from './auth';
@@ -25,7 +25,7 @@ async function enter(email: string) {
 }
 
 beforeAll(async () => {
-  const sql = readFileSync('worker/migrations/0001_accounts_and_data.sql', 'utf8').replace(/--.*$/gm, '');
+  const sql = readdirSync('worker/migrations').sort().map((file) => readFileSync(`worker/migrations/${file}`, 'utf8')).join('').replace(/--.*$/gm, '');
   for (const statement of sql.split(';').filter((part) => part.trim())) await env.DB.prepare(statement).run();
 });
 beforeEach(async () => {

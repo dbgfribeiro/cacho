@@ -1,0 +1,14 @@
+.tip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-4);
+  border-radius: var(--corner-widget);
+  background: var(--bg-warm);
+  font: var(--type-strong);
+
+  > :last-child {
+    justify-self: start;
+  }
+}

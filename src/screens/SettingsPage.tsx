@@ -21,6 +21,7 @@ import type { MainMeals, Settings, Snack } from '../data/types';
 import { GLASS } from '../data/water';
 import { litres } from '../i18n/text';
 import { newId, useAppState } from '../state/appState';
+import { sendTestReminder, turnOffReminders, turnOnReminders, useReminders } from '../state/reminders';
 import styles from './SettingsScreen.module.scss';
 
 const pages = { times: Times, reminders: Reminders, suggestions: Suggestions, categories: Categories, water: Water, workouts: Workouts };
@@ -128,10 +129,40 @@ function SnackTime({ snack }: { snack: Snack }) {
 
 function Reminders() {
   const { t } = useTranslation();
+  const { notify } = useAppState();
   const { settings, change } = useSettings();
+  const status = useReminders();
+  const [busy, setBusy] = useState(false);
+  const run = async (action: () => Promise<void>, done?: string) => {
+    setBusy(true);
+    try {
+      await action();
+      if (done) notify(done);
+    } catch {
+      notify(t('common.offline'));
+    }
+    setBusy(false);
+  };
+  const isOn = status === 'on';
   const minutes = (count: number) => t('settings.reminders.minutes', { count });
   return (
     <Page title={t('settings.reminders.title')} back="/settings">
+      <div className={styles.choice}>
+        <SwitchRow
+          label={t('settings.reminders.here')}
+          checked={isOn}
+          disabled={busy || (!isOn && status !== 'off')}
+          onChange={(on) => void run(on ? turnOnReminders : turnOffReminders)}
+        />
+        {status !== 'checking' && <p className={styles.explain}>{t(`settings.reminders.status.${status}`)}</p>}
+        {isOn && (
+          <div>
+            <Button kind="soft" disabled={busy} onClick={() => void run(sendTestReminder, t('settings.reminders.testSent'))}>
+              {t('settings.reminders.test')}
+            </Button>
+          </div>
+        )}
+      </div>
       <Choice
         label={t('settings.reminders.later')}
         value={settings.remindMinutes}

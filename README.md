@@ -60,9 +60,3 @@ The texts are in `src/i18n/en.ts` and `src/i18n/pt.ts`, with i18next. TypeScript
 
 - `src/`: the app
 - `worker/`: the server, and the changes to its database in `worker/migrations`
-- `design-system/`: the approved design, logo and icons. Only on the computer where it was made, not in Git
-- `wireframes/`: the first clickable wireframes, kept for reference. They still suggest lunch and dinner, which the app no longer does. Only on the computer where they were made, not in Git
-
-## Documents
-
-The decisions, tasks, golden path and user flows are in `DECISIONS.md`, `TASKS.md`, `GOLDEN_PATH.md` and `USER_FLOWS.md`. They are only on the computer where they were written, not in Git.

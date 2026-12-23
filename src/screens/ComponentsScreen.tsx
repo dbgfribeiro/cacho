@@ -24,7 +24,7 @@ function Section({ title, onYellow = false, children }: { title: string; onYello
   );
 }
 
-/** Every component in every state, to compare with design-system/index.html. Only in development, at /components. */
+/** Every component in every state. Only in development, at /components. */
 export function ComponentsScreen() {
   const [space, setSpace] = useState('office');
   const [peanuts, setPeanuts] = useState(true);

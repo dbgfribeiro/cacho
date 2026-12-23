@@ -5,7 +5,7 @@ dist/
 .dev.vars*
 .env*
 .DS_Store
-.claude/settings.local.json
+.claude/
 design-system/
 /DECISIONS.md
 /GOLDEN_PATH.md

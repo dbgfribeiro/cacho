@@ -3,7 +3,7 @@
 .line {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -12,8 +12,8 @@
   &::before {
     position: absolute;
     top: calc(var(--control) / 2 - 1px);
-    right: 12.5%;
-    left: 12.5%;
+    right: 10%;
+    left: 10%;
     height: 2px;
     background: var(--border-subtle);
     content: '';

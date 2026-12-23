@@ -27,9 +27,10 @@ export interface Category {
 
 export type CategoryPreset = keyof typeof en.categories;
 
-/** Lunch and dinner only mark the day, so snacks fit around them. The app never suggests what to eat for them. */
+/** Main meals only mark the day, so snacks fit around them. The app never suggests what to eat for them. */
 export interface MainMeals {
   /** 24-hour times, such as "13:00". */
+  breakfast: string;
   lunch: string;
   dinner: string;
 }
@@ -38,7 +39,7 @@ export interface Snack {
   id: 'morning' | 'afternoon';
   /** Saved in English. The app shows the name for the current language. */
   name: string;
-  /** Set when the person picked a time. Without it, the time follows lunch and dinner. */
+  /** Set when the person picked a time. Without it, the time follows the main meals. */
   ownTime?: string;
   /** Set when the person asked to be reminded later. */
   movedTo?: string;

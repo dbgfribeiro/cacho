@@ -101,8 +101,12 @@ export const pt: Translation = {
     nextAgain: '{{snack}}, de novo às {{time}}',
     open: 'Abrir {{snack}}',
     done: 'Hoje não há mais lanches',
+    breakfast: 'Pequeno-almoço',
+    /** For the day line, where the whole word does not fit. */
+    breakfastShort: 'Peq. almoço',
     lunch: 'Almoço',
     dinner: 'Jantar',
+    breakfastTime: 'Hora do pequeno-almoço',
     lunchTime: 'Hora de almoçar',
     dinnerTime: 'Hora de jantar',
     snack: 'Lanche',
@@ -272,8 +276,8 @@ export const pt: Translation = {
     groups: { food: 'Refeições e lanches', goals: 'Objetivos', app: 'App', account: 'Conta' },
     times: {
       title: 'Horas',
-      summary: 'Almoço às {{lunch}}, jantar às {{dinner}}',
-      meals: 'Almoço e jantar',
+      summary: 'Refeições às {{breakfast}}, {{lunch}} e {{dinner}}',
+      meals: 'Refeições',
       about: 'O Cacho marca os lanches à volta destas horas.',
       snacks: 'Lanches',
       suggested: 'Sugerida',

@@ -11,7 +11,7 @@ export const starterData = (today = toDay(new Date())): AppData => ({
   spaceId: 'home',
   foods: [],
   categories: startCategories,
-  mainMeals: { lunch: '13:00', dinner: '20:00' },
+  mainMeals: { breakfast: '08:00', lunch: '13:00', dinner: '20:00' },
   snacks: [
     { id: 'morning', name: 'Morning snack', eaten: false },
     { id: 'afternoon', name: 'Afternoon snack', eaten: false },

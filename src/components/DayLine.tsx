@@ -3,8 +3,8 @@ import { VisuallyHidden } from 'radix-ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { foodIcon } from '../data/foodIcons';
-import { dueTime, isSkipped, mealNow, nextSnack } from '../data/rules';
-import type { Food, MainMeals, Snack } from '../data/types';
+import { MEALS, dueTime, isSkipped, mealNow, nextSnack } from '../data/rules';
+import type { Food, Snack } from '../data/types';
 import { useAppState } from '../state/appState';
 import { Badge } from './Badge';
 import { Button } from './Button';
@@ -26,11 +26,9 @@ export function DayLine({ now, food }: DayLineProps) {
   const asked = snacks.find(({ id }) => id === asking);
   const meal = mealNow(mainMeals, now);
   const next = meal ? undefined : nextSnack(data, now);
-  const mainMeal = (id: keyof MainMeals) => ({ time: mainMeals[id], id, snack: undefined });
   const stops = [
     ...snacks.map((snack) => ({ time: dueTime(snack, mainMeals), id: snack.id, snack })),
-    mainMeal('lunch'),
-    mainMeal('dinner'),
+    ...MEALS.map((id) => ({ time: mainMeals[id], id, snack: undefined })),
   ].sort((a, b) => a.time.localeCompare(b.time));
 
   const snackStop = (snack: Snack, time: string) => {
@@ -75,7 +73,7 @@ export function DayLine({ now, food }: DayLineProps) {
               <>
                 <Badge large icon={Utensils} tone={id === meal ? 'strong' : 'quiet'} />
                 <time>{time}</time>
-                <small>{t(`today.${id}`)}</small>
+                <small>{t(id === 'breakfast' ? 'today.breakfastShort' : `today.${id}`)}</small>
               </>
             )}
           </li>

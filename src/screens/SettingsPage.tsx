@@ -16,7 +16,7 @@ import { SwitchRow } from '../components/SwitchRow';
 import { offered } from '../data/areas';
 import { OTHER } from '../data/categories';
 import { areaIcon } from '../data/icons';
-import { fitsAround, sameName, snackTime, suggestedTime } from '../data/rules';
+import { MEALS, fitsAround, mealsAround, sameName, snackTime, suggestedTime } from '../data/rules';
 import type { MainMeals, Settings, Snack } from '../data/types';
 import { GLASS } from '../data/water';
 import { litres } from '../i18n/text';
@@ -43,14 +43,37 @@ function useSettings() {
 
 function Times() {
   const { t } = useTranslation();
-  const { data } = useAppState();
+  const { data, dispatch } = useAppState();
+  const saved = data.mainMeals;
+  // Saved only when the three are in order, so what the fields show without an error is what is saved.
+  const [times, setTimes] = useState(saved);
+  const problem = (meal: keyof MainMeals, all: MainMeals) => {
+    const time = all[meal];
+    if (!time) return t('common.chooseTime');
+    const { breakfast, lunch, dinner } = { ...all, breakfast: all.breakfast || saved.breakfast, lunch: all.lunch || saved.lunch, dinner: all.dinner || saved.dinner };
+    if (meal === 'breakfast') return time < lunch ? undefined : t('settings.times.before', { time: lunch });
+    if (meal === 'dinner') return time > lunch ? undefined : t('settings.times.after', { time: lunch });
+    return time > breakfast && time < dinner ? undefined : t('settings.times.between', { from: breakfast, to: dinner });
+  };
   return (
     <Page title={t('settings.times.title')} back="/settings">
       <PageSection title={t('settings.times.meals')}>
         <p className={styles.explain}>{t('settings.times.about')}</p>
         <div className={styles.times}>
-          <MainMealTime meal="lunch" label={t('today.lunch')} />
-          <MainMealTime meal="dinner" label={t('today.dinner')} />
+          {MEALS.map((meal) => (
+            <Field
+              key={meal}
+              type="time"
+              label={t(`today.${meal}`)}
+              value={times[meal]}
+              error={problem(meal, times)}
+              onChange={(value) => {
+                const changed = { ...times, [meal]: value };
+                setTimes(changed);
+                if (!MEALS.some((id) => problem(id, changed))) dispatch({ type: 'setMainMeals', times: changed });
+              }}
+            />
+          ))}
         </div>
       </PageSection>
       <PageSection title={t('settings.times.snacks')}>
@@ -64,42 +87,14 @@ function Times() {
   );
 }
 
-function MainMealTime({ meal, label }: { meal: keyof MainMeals; label: string }) {
-  const { t } = useTranslation();
-  const { data, dispatch } = useAppState();
-  const [time, setTime] = useState(data.mainMeals[meal]);
-  const problem = (value: string) => {
-    if (!value) return t('common.chooseTime');
-    const times: MainMeals = { ...data.mainMeals, [meal]: value };
-    const { lunch, dinner } = times;
-    if (lunch < dinner) return undefined;
-    return meal === 'lunch' ? t('settings.times.before', { time: dinner }) : t('settings.times.after', { time: lunch });
-  };
-  return (
-    <Field
-      type="time"
-      label={label}
-      value={time}
-      error={problem(time)}
-      onChange={(value) => {
-        setTime(value);
-        if (!problem(value)) dispatch({ type: 'setMainMeals', times: { [meal]: value } });
-      }}
-    />
-  );
-}
-
 function SnackTime({ snack }: { snack: Snack }) {
   const { t } = useTranslation();
   const { data, dispatch } = useAppState();
   const { mainMeals } = data;
-  // Only holds a time that cannot be used, so the field follows lunch and dinner the rest of the time.
+  // Only holds a time that cannot be used, so the field follows the main meals the rest of the time.
   const [draft, setDraft] = useState<string>();
   const suggested = suggestedTime(snack.id, mainMeals);
-  const unfit =
-    snack.id === 'morning'
-      ? t('settings.times.before', { time: mainMeals.lunch })
-      : t('settings.times.between', { from: mainMeals.lunch, to: mainMeals.dinner });
+  const unfit = t('settings.times.between', mealsAround(snack.id, mainMeals));
   return (
     <div className={styles.snack}>
       <Field

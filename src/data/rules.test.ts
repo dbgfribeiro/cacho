@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { reducer } from '../state/reducer';
 import { daysBetween, weekOf } from './dates';
 import { addMinutes, closestFirst, favouriteFirst, ideasFor, daysSinceTrained, isSkipped, laterTime, mealNow, nextSnack, parseWeight, recentWeights, shoppingList, weekLog, snackTime, workoutsInWeek } from './rules';
+import type { AppData } from './types';
+import { upgrade } from './upgrade';
 import { offered } from './areas';
 import { pairings } from './pairings';
 import { sampleData } from './sample';
@@ -120,17 +122,34 @@ describe('favourite space and new days', () => {
 describe('snack times', () => {
   const times = (state = data) => state.snacks.map((snack) => snackTime(snack, state.mainMeals));
 
-  it('places snacks around lunch and dinner', () => {
+  it('places snacks halfway between the main meals', () => {
     expect(times()).toEqual(['10:30', '16:30']);
-    expect(times(reducer(data, { type: 'setMainMeals', times: { lunch: '12:00' } }))).toEqual(['09:30', '16:00']);
+    expect(times(reducer(data, { type: 'setMainMeals', times: { lunch: '12:00' } }))).toEqual(['10:00', '16:00']);
+    expect(times(reducer(data, { type: 'setMainMeals', times: { breakfast: '07:00' } }))).toEqual(['10:00', '16:30']);
     expect(times(reducer(data, { type: 'setMainMeals', times: { dinner: '19:15' } }))).toEqual(['10:30', '16:10']);
   });
 
   it('keeps a time the person picked, until it no longer fits', () => {
     const own = reducer(data, { type: 'setSnackTime', snackId: 'afternoon', time: '17:15' });
-    expect(times(reducer(own, { type: 'setMainMeals', times: { lunch: '12:00' } }))).toEqual(['09:30', '17:15']);
+    expect(times(reducer(own, { type: 'setMainMeals', times: { lunch: '12:00' } }))).toEqual(['10:00', '17:15']);
+    const early = reducer(data, { type: 'setSnackTime', snackId: 'morning', time: '09:00' });
+    expect(times(reducer(early, { type: 'setMainMeals', times: { breakfast: '08:30' } }))).toEqual(['09:00', '16:30']);
+    expect(times(reducer(early, { type: 'setMainMeals', times: { breakfast: '09:00' } }))).toEqual(['11:00', '16:30']);
     expect(times(reducer(own, { type: 'setMainMeals', times: { dinner: '17:00' } }))).toEqual(['10:30', '15:00']);
     expect(times(reducer(own, { type: 'setSnackTime', snackId: 'afternoon' }))).toEqual(['10:30', '16:30']);
+  });
+
+  it('adds breakfast to data saved without it, before a snack time the person picked', () => {
+    const old = (lunch: string, ownTime?: string) =>
+      upgrade({
+        ...data,
+        mainMeals: { lunch, dinner: '20:00' },
+        snacks: data.snacks.map((snack) => (snack.id === 'morning' ? { ...snack, ownTime } : snack)),
+      } as unknown as AppData);
+    expect(old('13:00')).toEqual(data);
+    expect(old('13:00', '07:30').mainMeals.breakfast).toBe('06:30');
+    expect(times(old('13:00', '07:30'))).toEqual(['07:30', '16:30']);
+    expect(old('07:00').mainMeals.breakfast).toBe('06:00');
   });
 
   it('goes to the next snack that has not been eaten', () => {
@@ -156,6 +175,7 @@ describe('snack times', () => {
   });
 
   it('is time for a meal from 30 minutes before to 30 minutes after', () => {
+    expect(['07:29', '07:30', '08:29', '08:30'].map((time) => mealNow(mainMeals, time))).toEqual([undefined, 'breakfast', 'breakfast', undefined]);
     const times = ['12:29', '12:30', '13:00', '13:29', '13:30', '19:29', '19:30', '20:29', '20:30'];
     expect(times.map((time) => mealNow(mainMeals, time))).toEqual([
       undefined, 'lunch', 'lunch', 'lunch', undefined, undefined, 'dinner', 'dinner', undefined,

@@ -100,8 +100,12 @@ export const en = {
     nextAgain: '{{snack}} again at {{time}}',
     open: 'Open {{snack}}',
     done: 'No more snacks today',
+    breakfast: 'Breakfast',
+    /** For the day line, where long words do not fit. */
+    breakfastShort: 'Breakfast',
     lunch: 'Lunch',
     dinner: 'Dinner',
+    breakfastTime: 'Time for breakfast',
     lunchTime: 'Time for lunch',
     dinnerTime: 'Time for dinner',
     snack: 'Snack',
@@ -271,8 +275,8 @@ export const en = {
     groups: { food: 'Meals and snacks', goals: 'Goals', app: 'App', account: 'Account' },
     times: {
       title: 'Times',
-      summary: 'Lunch at {{lunch}}, dinner at {{dinner}}',
-      meals: 'Lunch and dinner',
+      summary: 'Meals at {{breakfast}}, {{lunch}} and {{dinner}}',
+      meals: 'Meals',
       about: 'Cacho plans your snacks around these times.',
       snacks: 'Snacks',
       suggested: 'Suggested',

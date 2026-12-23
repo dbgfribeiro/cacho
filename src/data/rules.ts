@@ -40,18 +40,23 @@ function toTime(minutes: number) {
 
 export const addMinutes = (time: string, minutes: number) => toTime(toMinutes(time) + minutes);
 
-/** How long before lunch the morning snack is suggested. */
-const BEFORE_LUNCH = 150;
+/** The main meals, in the order of the day. */
+export const MEALS = ['breakfast', 'lunch', 'dinner'] as const satisfies readonly (keyof MainMeals)[];
 
-/** The morning snack goes 2.5 hours before lunch. The afternoon one goes halfway between lunch and dinner. */
-export function suggestedTime(id: Snack['id'], { lunch, dinner }: MainMeals) {
-  const minutes = id === 'morning' ? Math.max(0, toMinutes(lunch) - BEFORE_LUNCH) : (toMinutes(lunch) + toMinutes(dinner)) / 2;
-  return toTime(Math.round(minutes / 5) * 5);
+/** The main meals before and after a snack. */
+export const mealsAround = (id: Snack['id'], { breakfast, lunch, dinner }: MainMeals) =>
+  id === 'morning' ? { from: breakfast, to: lunch } : { from: lunch, to: dinner };
+
+/** Each snack goes halfway between the meals around it. */
+export function suggestedTime(id: Snack['id'], mainMeals: MainMeals) {
+  const { from, to } = mealsAround(id, mainMeals);
+  return toTime(Math.round((toMinutes(from) + toMinutes(to)) / 2 / 5) * 5);
 }
 
-/** Whether a time keeps the snack on its side of lunch, and before dinner. */
-export function fitsAround(id: Snack['id'], time: string, { lunch, dinner }: MainMeals) {
-  return id === 'morning' ? time < lunch : time > lunch && time < dinner;
+/** Whether a time keeps the snack between the meals around it. */
+export function fitsAround(id: Snack['id'], time: string, mainMeals: MainMeals) {
+  const { from, to } = mealsAround(id, mainMeals);
+  return time > from && time < to;
 }
 
 export const snackTime = (snack: Snack, mainMeals: MainMeals) => snack.ownTime ?? suggestedTime(snack.id, mainMeals);
@@ -60,12 +65,12 @@ export const snackTime = (snack: Snack, mainMeals: MainMeals) => snack.ownTime ?
 export const dueTime = (snack: Snack, mainMeals: MainMeals) => snack.movedTo ?? snackTime(snack, mainMeals);
 
 /** The morning snack ends at lunch, and the afternoon one at dinner. */
-const endTime = ({ id }: Snack, { lunch, dinner }: MainMeals) => (id === 'morning' ? lunch : dinner);
+const endTime = ({ id }: Snack, mainMeals: MainMeals) => mealsAround(id, mainMeals).to;
 
 /** Not eaten by the next main meal. It can still be logged until the day ends. */
 export const isSkipped = (snack: Snack, mainMeals: MainMeals, now: string) => !snack.eaten && now >= endTime(snack, mainMeals);
 
-/** How long before and after lunch and dinner the app shows the meal, not a snack. */
+/** How long before and after a main meal the app shows the meal, not a snack. */
 const AROUND_MEAL = 30;
 
 /** The main meal it is time for, if any. */
@@ -74,7 +79,7 @@ export function mealNow(mainMeals: MainMeals, now: string) {
     const since = toMinutes(now) - toMinutes(mainMeals[id]);
     return since >= -AROUND_MEAL && since < AROUND_MEAL;
   };
-  return (['lunch', 'dinner'] as const).find(near);
+  return MEALS.find(near);
 }
 
 /** When "Remind me" would ask again. Nothing when that is too late for this snack. */

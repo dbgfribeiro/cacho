@@ -1,24 +1,8 @@
 import {
-  Beef, BicepsFlexed, Bike, Carrot, Cherry, Cookie, CupSoda, Dumbbell, Flower2, Footprints, HeartPulse, Milk, Mountain, Nut, Package,
-  PersonStanding, Tag, Timer, Volleyball, WavesLadder, Wheat, type LucideIcon,
+  BicepsFlexed, Bike, Dumbbell, Flower2, Footprints, HeartPulse, Mountain, PersonStanding, Timer, Volleyball, WavesLadder, type LucideIcon,
 } from 'lucide-react';
-import type { Area, Category, CategoryPreset } from './types';
+import type { Area } from './types';
 import { plain } from './words';
-
-const categories: Record<CategoryPreset, LucideIcon> = {
-  fruit: Cherry,
-  nuts: Nut,
-  dairy: Milk,
-  grains: Wheat,
-  protein: Beef,
-  vegetables: Carrot,
-  drinks: CupSoda,
-  sweets: Cookie,
-  other: Package,
-};
-
-/** Categories the person added get a tag. */
-export const categoryIcon = ({ preset }: Pick<Category, 'preset'>): LucideIcon => (preset ? categories[preset] : Tag);
 
 // The first match wins. Words are in English and Portuguese, without accents or capitals.
 const training: readonly [RegExp, LucideIcon][] = [

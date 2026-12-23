@@ -1,11 +1,10 @@
-import { Plus, Tag } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { ToggleGroup } from 'radix-ui';
 import { useTranslation } from 'react-i18next';
 import { offered } from '../data/areas';
 import { categoryId, otherLast } from '../data/categories';
 import { foodIconId, foodIconIds, foodIcons } from '../data/foodIcons';
-import { categoryIcon } from '../data/icons';
 import { sameName } from '../data/rules';
 import type { Food } from '../data/types';
 import { newId, useAppState } from '../state/appState';
@@ -45,8 +44,7 @@ export function FoodForm({ submitLabel, initial, taken, onSubmit }: FoodFormProp
   const iconId = foodIconId(food);
   const categories = otherLast(offered(data.categories));
   const chosen = category === NEW ? NEW : categoryId(food, data.categories);
-  const current = categories.find(({ id }) => id === chosen);
-  const categoryLabel = current?.name ?? (newCategory.trim() || t('foods.newCategory'));
+  const categoryLabel = categories.find(({ id }) => id === chosen)?.name ?? (newCategory.trim() || t('foods.newCategory'));
   const toggle = (part: 'icon' | 'category') => {
     setOpen((now) => (now === part ? undefined : part));
   };
@@ -128,7 +126,6 @@ export function FoodForm({ submitLabel, initial, taken, onSubmit }: FoodFormProp
         </ToggleGroup.Root>
       )}
       <div className={styles.part}>
-        <Badge icon={current ? categoryIcon(current) : Tag} />
         <span>
           {t('foods.category')}
           <small>{categoryLabel}</small>
@@ -149,7 +146,7 @@ export function FoodForm({ submitLabel, initial, taken, onSubmit }: FoodFormProp
         <>
           <ChipGroup
             label={t('foods.category')}
-            options={[...categories.map((one) => ({ ...one, icon: categoryIcon(one) })), { id: NEW, name: t('foods.newCategory'), icon: Plus }]}
+            options={[...categories, { id: NEW, name: t('foods.newCategory'), icon: Plus }]}
             value={chosen}
             onChange={setCategory}
           />

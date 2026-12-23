@@ -15,7 +15,7 @@ import { Stepper } from '../components/Stepper';
 import { SwitchRow } from '../components/SwitchRow';
 import { offered } from '../data/areas';
 import { OTHER } from '../data/categories';
-import { areaIcon, categoryIcon } from '../data/icons';
+import { areaIcon } from '../data/icons';
 import { fitsAround, sameName, snackTime, suggestedTime } from '../data/rules';
 import type { MainMeals, Settings, Snack } from '../data/types';
 import { GLASS } from '../data/water';
@@ -304,7 +304,6 @@ function Categories() {
     <Page title={t('settings.categories.title')} back="/settings">
       <NamedList
         all={data.categories.filter(({ id }) => id !== OTHER)}
-        iconFor={categoryIcon}
         note={t('settings.categories.about')}
         addLabel={t('settings.categories.add')}
         removedText={(name) => t('settings.categories.removed', { name })}
@@ -329,7 +328,7 @@ interface Named {
 interface NamedListProps<T extends Named> {
   /** Also the removed ones, so they can be suggested and brought back. */
   all: readonly T[];
-  iconFor: (one: T) => LucideIcon;
+  iconFor?: (one: T) => LucideIcon;
   /** Nothing more can be removed. */
   locked?: boolean;
   note?: string;
@@ -356,7 +355,7 @@ function NamedList<T extends Named>({ all, iconFor, locked, note, addLabel, remo
       <ul className={styles.areas}>
         {shown.map((one) => (
           <li key={one.id}>
-            <Badge icon={iconFor(one)} />
+            {iconFor && <Badge icon={iconFor(one)} />}
             <span>{one.name}</span>
             <IconButton
               icon={Trash2}
@@ -395,7 +394,7 @@ function NamedList<T extends Named>({ all, iconFor, locked, note, addLabel, remo
           <ChipGroup
             showLabel
             label={t('settings.suggested')}
-            options={suggested.map((one) => ({ ...one, icon: iconFor(one) }))}
+            options={suggested.map((one) => ({ ...one, icon: iconFor?.(one) }))}
             value=""
             onChange={(id) => {
               add(id, suggested.find((one) => one.id === id)?.name ?? '');

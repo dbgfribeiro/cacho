@@ -60,7 +60,7 @@ The texts are in `src/i18n/en.ts` and `src/i18n/pt.ts`, with i18next. TypeScript
 
 - `src/`: the app
 - `worker/`: the server, and the changes to its database in `worker/migrations`
-- `design-system/`: the approved design, logo and icons
+- `design-system/`: the approved design, logo and icons. Only on the computer where it was made, not in Git
 - `wireframes/`: the first clickable wireframes, kept for reference. They still suggest lunch and dinner, which the app no longer does
 
 ## Documents

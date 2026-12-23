@@ -6,9 +6,13 @@ export interface AppState {
   data: AppData;
   /** The current space. */
   space: Space;
+  /** The email the person signed in with. */
+  email: string;
   dispatch: Dispatch<Action>;
   /** Shows a short message at the top of the screen. */
   notify: (text: string) => void;
+  /** Saves what is left, then signs out. Fails when there is no connection. */
+  signOut: () => Promise<void>;
 }
 
 export const AppStateContext = createContext<AppState | null>(null);

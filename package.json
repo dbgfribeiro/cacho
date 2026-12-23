@@ -7,7 +7,9 @@
     "node": ">=22.19"
   },
   "scripts": {
+    "predev": "npm run db",
     "dev": "vite",
+    "db": "wrangler d1 migrations apply cacho --local",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "lint": "eslint . --max-warnings 0",
@@ -24,6 +26,8 @@
     "recharts": "^3.11.3"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.4",
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@eslint/js": "^9.39.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
@@ -38,6 +42,7 @@
     "typescript": "~6.0",
     "typescript-eslint": "^8.77.0",
     "vite": "^8.4.5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   }
 }

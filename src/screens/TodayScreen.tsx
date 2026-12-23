@@ -10,7 +10,7 @@ import { SnackStatus } from '../components/SnackStatus';
 import { SpaceMenu } from '../components/SpaceMenu';
 import { toDay } from '../data/dates';
 import { dueTime, ideasFor, nextSnack, snackTime, workoutsThisWeek } from '../data/rules';
-import { pairings } from '../data/sample';
+import { pairings } from '../data/pairings';
 import type { Snack } from '../data/types';
 import { newId, useAppState } from '../state/appState';
 import styles from './TodayScreen.module.scss';

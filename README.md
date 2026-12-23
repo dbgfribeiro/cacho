@@ -18,16 +18,26 @@ The app opens at http://localhost:5173. In development, http://localhost:5173/co
 | `npm run dev` | Runs the app and updates it as you edit |
 | `npm run build` | Checks types and builds the app into `dist/` |
 | `npm run lint` | Checks the code with ESLint, including accessibility and React rules |
-| `npm test` | Tests the rules: suggestions, stock, snack times, shopping and progress |
+| `npm test` | Tests the rules: suggestions, stock, snack times, shopping, progress, saving and signing in |
+| `npm run db` | Updates the local database. `npm run dev` does this by itself |
 | `npm run typecheck` | Checks types only |
 
-The screens use made-up data from `src/data/sample.ts`. Changes are lost when the page reloads, because there is no server yet.
+`npm run dev` also starts the server, with its own database on your computer in `.wrangler/`. Nothing leaves the computer. To sign in, type any email and copy the code from the terminal. New accounts get made-up data from `src/data/sample.ts` while developing, and one empty space in the published app.
+
+## Server
+
+One Cloudflare Worker serves the app and the `/api` addresses, and keeps the data in a D1 database. In the published version it needs two secrets, set with `npx wrangler secret put`:
+
+- `RESEND_API_KEY`: sends the sign-in codes
+- `ALLOWED_EMAILS`: the emails that can sign in, separated by commas. Without it, nobody can.
+
+Never put either of them in a file that goes to GitHub.
 
 ## Built with
 
-React, TypeScript, SCSS modules, Radix (Themes and Primitives), Lucide icons, React Router, Recharts, Vite and ESLint.
+React, TypeScript, SCSS modules, Radix (Themes and Primitives), Lucide icons, React Router, Recharts, Vite and ESLint. The server uses Cloudflare Workers and D1.
 
-TypeScript stays on 6.0 and ESLint on 9, because typescript-eslint and eslint-plugin-jsx-a11y do not support newer versions yet.
+TypeScript stays on 6.0 and ESLint on 9, because typescript-eslint and eslint-plugin-jsx-a11y do not support newer versions yet. The Cloudflare plugin for Vite stays on version 1, because version 2 no longer reads `wrangler.jsonc`.
 
 ## Styles
 
@@ -41,6 +51,7 @@ Radix calls its main colour "accent". In Cacho that is brown. The yellow `--acce
 ## Folders
 
 - `src/`: the app
+- `worker/`: the server, and the changes to its database in `worker/migrations`
 - `design-system/`: the approved design, logo and icons
 - `wireframes/`: the first clickable wireframes, kept for reference. They still suggest lunch and dinner, which the app no longer does
 

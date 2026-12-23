@@ -1,0 +1,43 @@
+import type { AppData } from '../data/types';
+
+export interface Saved {
+  email: string;
+  /** 0 before the first save. */
+  version: number;
+  data: AppData | null;
+}
+
+/** The server answered, but not with what was asked for. Without a connection, fetch throws its own error. */
+export class ApiError extends Error {
+  readonly status: number;
+  /** What the server has, when another phone saved first (409). */
+  readonly current?: Saved;
+
+  constructor(status: number, current?: Saved) {
+    super(`The server answered ${String(status)}`);
+    this.status = status;
+    this.current = current;
+  }
+}
+
+async function call(method: string, path: string, body?: unknown, keepalive = false) {
+  const response = await fetch(`/api/${path}`, {
+    method,
+    keepalive,
+    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!response.ok) throw new ApiError(response.status, response.status === 409 ? ((await response.json()) as Saved) : undefined);
+  return response;
+}
+
+export const requestCode = (email: string) => call('POST', 'session/code', { email });
+export const signIn = (email: string, code: string) => call('POST', 'session', { email, code });
+export const signOut = () => call('DELETE', 'session');
+export const load = async () => (await call('GET', 'data')).json() as Promise<Saved>;
+
+/** Returns the new version. With `leaving`, the request goes on after the app closes. */
+export async function save(data: AppData, version: number, leaving = false) {
+  const response = await call('PUT', 'data', { data, version }, leaving);
+  return ((await response.json()) as { version: number }).version;
+}

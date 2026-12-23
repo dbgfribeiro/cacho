@@ -2,36 +2,90 @@ import { Toast } from 'radix-ui';
 import { useEffect, useReducer, useState, type ReactNode } from 'react';
 import { toDay } from '../data/dates';
 import { sampleData } from '../data/sample';
+import { starterData } from '../data/starter';
+import { load, save, signOut, type Saved } from './api';
 import { AppStateContext } from './appState';
 import styles from './AppStateProvider.module.scss';
 import { reducer } from './reducer';
+import { createSaver } from './saver';
 
-export function AppStateProvider({ children }: { children: ReactNode }) {
-  const [data, dispatch] = useReducer(reducer, undefined, () => sampleData());
+const newDay = () => ({ type: 'startDay', day: toDay(new Date()) }) as const;
+
+interface AppStateProviderProps {
+  /** What the server had when the app opened. */
+  saved: Saved;
+  onSignedOut: () => void;
+  children: ReactNode;
+}
+
+export function AppStateProvider({ saved, onSignedOut, children }: AppStateProviderProps) {
+  const [data, dispatch] = useReducer(reducer, undefined, () =>
+    // While developing, new accounts get made-up data, so there is something to see.
+    reducer(saved.data ?? (import.meta.env.DEV ? sampleData() : starterData()), newDay()),
+  );
   const [notice, setNotice] = useState({ id: 0, text: '' });
-
-  // The app can stay open overnight, so check the day when it comes back and once a minute.
-  useEffect(() => {
-    const check = () => {
-      dispatch({ type: 'startDay', day: toDay(new Date()) });
-    };
-    const timer = setInterval(check, 60_000);
-    document.addEventListener('visibilitychange', check);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener('visibilitychange', check);
-    };
-  }, []);
-
-  const space = data.spaces.find(({ id }) => id === data.spaceId);
-  if (!space) throw new Error(`Unknown space: ${data.spaceId}`);
-
   const notify = (text: string) => {
     setNotice(({ id }) => ({ id: id + 1, text }));
   };
 
+  const [saver] = useState(() =>
+    createSaver({
+      load,
+      save,
+      version: saved.version,
+      saved: saved.data ?? undefined,
+      onReplace: (newer) => {
+        dispatch({ type: 'replace', data: newer });
+        dispatch(newDay());
+      },
+      onFailed: () => {
+        notify("That didn't save. Cacho keeps trying while it is open.");
+      },
+      onSignedOut,
+    }),
+  );
+
+  useEffect(() => {
+    saver.change(data);
+  }, [saver, data]);
+
+  // The app can stay open overnight, so check the day when it comes back and once a minute.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      dispatch(newDay());
+    }, 60_000);
+    const showOrHide = () => {
+      if (document.hidden) {
+        void saver.flush(true);
+      } else {
+        dispatch(newDay());
+        void saver.refresh();
+      }
+    };
+    const online = () => void saver.flush();
+    online(); // Saves a new account straight away.
+    document.addEventListener('visibilitychange', showOrHide);
+    window.addEventListener('online', online);
+    return () => {
+      clearInterval(timer);
+      saver.stop();
+      document.removeEventListener('visibilitychange', showOrHide);
+      window.removeEventListener('online', online);
+    };
+  }, [saver]);
+
+  const space = data.spaces.find(({ id }) => id === data.spaceId);
+  if (!space) throw new Error(`Unknown space: ${data.spaceId}`);
+
+  const leave = async () => {
+    await saver.flush();
+    if (!saver.isSaved()) throw new Error('Not everything is saved');
+    await signOut();
+    onSignedOut();
+  };
+
   return (
-    <AppStateContext value={{ data, space, dispatch, notify }}>
+    <AppStateContext value={{ data, space, email: saved.email, dispatch, notify, signOut: leave }}>
       <Toast.Provider duration={4000} swipeDirection="up">
         {children}
         {notice.text && (

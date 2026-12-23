@@ -8,7 +8,7 @@ import { Peel } from '../components/Peel';
 import { Sheet } from '../components/Sheet';
 import { SpaceMenu } from '../components/SpaceMenu';
 import { addMinutes, closestFirst, dueTime, ideasFor, placeText } from '../data/rules';
-import { pairings } from '../data/sample';
+import { pairings } from '../data/pairings';
 import type { Snack, SnackIdea } from '../data/types';
 import { useAppState } from '../state/appState';
 import styles from './SuggestionScreen.module.scss';

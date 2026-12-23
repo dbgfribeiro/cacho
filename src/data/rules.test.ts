@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { reducer } from '../state/reducer';
 import { daysBetween, weekOf } from './dates';
 import { addMinutes, closestFirst, favouriteFirst, ideasFor, longestWait, nextSnack, parseWeight, shoppingList, snacksThisWeek, snackTime, workoutsThisWeek } from './rules';
-import { pairings, sampleData } from './sample';
+import { pairings } from './pairings';
+import { sampleData } from './sample';
+import { starterData } from './starter';
 
 const today = '2026-12-23'; // A Wednesday.
 const data = sampleData(today);
@@ -59,6 +61,15 @@ describe('stock and shopping', () => {
     expect(state.foods.some(({ spaceId }) => spaceId === 'office')).toBe(false);
     state = reducer(reducer(state, { type: 'removeSpace', id: 'home' }), { type: 'removeSpace', id: 'parents' });
     expect(state.spaces.map(({ id }) => id)).toEqual(['parents']);
+  });
+});
+
+describe('a new account', () => {
+  it('starts with one empty space and the suggested snack times', () => {
+    const start = starterData(today);
+    expect(ideasFor(start, pairings)).toEqual([]);
+    expect(start.snacks.map((snack) => snackTime(snack, start.mainMeals))).toEqual(['10:30', '16:30']);
+    expect(snacksThisWeek(start, today).reduce((sum, { eaten }) => sum + eaten, 0)).toBe(0);
   });
 });
 

@@ -77,7 +77,7 @@ function SnackTime({ snack }: { snack: Snack }) {
 
 /** Every change applies straight away, so there is no save button. */
 export function SettingsScreen() {
-  const { data, dispatch } = useAppState();
+  const { data, email, dispatch, notify, signOut } = useAppState();
   const { settings } = data;
   const change = (part: Partial<Settings>) => {
     dispatch({ type: 'changeSettings', settings: part });
@@ -157,6 +157,19 @@ export function SettingsScreen() {
             change({ askEvening });
           }}
         />
+      </PageSection>
+      <PageSection title="Account">
+        <p>You are signed in as {email}.</p>
+        <Button
+          kind="soft"
+          onClick={() => {
+            signOut().catch(() => {
+              notify("That didn't work. Check your connection and try again.");
+            });
+          }}
+        >
+          Sign out
+        </Button>
       </PageSection>
     </Page>
   );

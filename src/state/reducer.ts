@@ -5,6 +5,8 @@ import type { AppData, Food, MainMeals, Settings, Snack, Space, Workout, Weight 
 export type Action =
   /** Does nothing when the day has not changed. */
   | { type: 'startDay'; day: string }
+  /** Shows what the server has, for example after a change on another phone. */
+  | { type: 'replace'; data: AppData }
   | { type: 'chooseSpace'; id: string }
   | { type: 'addSpace'; id: string; name: string }
   | { type: 'renameSpace'; id: string; name: string }
@@ -80,6 +82,8 @@ export function reducer(data: AppData, action: Action): AppData {
         foods: data.foods.filter(({ spaceId }) => spaceId !== action.id),
       };
     }
+    case 'replace':
+      return action.data;
     case 'setFavourite':
       return { ...data, favouriteId: action.id };
     case 'addFood': {

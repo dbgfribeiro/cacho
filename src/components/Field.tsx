@@ -3,12 +3,23 @@ import { CircleAlert } from 'lucide-react';
 import { useId } from 'react';
 import styles from './Field.module.scss';
 
+const inputs = {
+  text: { type: 'text' },
+  time: { type: 'time' },
+  decimal: { type: 'text', inputMode: 'decimal' },
+  email: { type: 'email', autoComplete: 'email', autoCapitalize: 'none' },
+  code: { type: 'text', inputMode: 'numeric', autoComplete: 'one-time-code' },
+} as const;
+
 interface FieldProps {
   label: string;
   value: string;
   onChange: (value: string) => void;
-  /** `time` uses 24-hour values, such as "13:00". `decimal` is text with a number keyboard, so a comma works too. */
-  type?: 'text' | 'time' | 'decimal';
+  /**
+   * `time` uses 24-hour values, such as "13:00". `decimal` is text with a number keyboard, so a comma works too.
+   * `code` lets the iPhone fill in the code it finds in the email.
+   */
+  type?: keyof typeof inputs;
   /** Small text under the field, for example "Suggested". */
   hint?: string;
   error?: string;
@@ -25,9 +36,8 @@ export function Field({ label, value, onChange, type = 'text', hint, error, chan
       <label htmlFor={id}>{label}</label>
       <TextField.Root
         id={id}
-        type={type === 'time' ? 'time' : 'text'}
-        inputMode={type === 'decimal' ? 'decimal' : undefined}
         autoComplete="off"
+        {...inputs[type]}
         className={[styles.input, changed && styles.changed, error && styles.failed].filter(Boolean).join(' ')}
         value={value}
         disabled={disabled}

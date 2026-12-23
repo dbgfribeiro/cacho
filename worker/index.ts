@@ -1,0 +1,87 @@
+import { cleanEmail, currentUser, requestCode, sessionCookie, signIn, signOut } from './auth';
+
+const MAX_BODY = 500_000;
+
+const answer = (status: number, body?: unknown, headers: Record<string, string> = {}) =>
+  new Response(body === undefined ? null : JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...headers },
+  });
+
+/** The JSON object in the request, or undefined when there is none. */
+async function readBody(request: Request) {
+  const text = await request.text();
+  if (text.length > MAX_BODY) return undefined;
+  try {
+    const body: unknown = JSON.parse(text);
+    return typeof body === 'object' && body !== null ? (body as Record<string, unknown>) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+async function handle(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  const route = `${request.method} ${url.pathname}`;
+
+  // Other websites cannot change anything in the person's name.
+  const origin = request.headers.get('Origin');
+  if (request.method !== 'GET' && origin !== null && origin !== url.origin) return answer(403);
+
+  if (route === 'POST /api/session/code') {
+    const email = cleanEmail((await readBody(request))?.email);
+    if (!email) return answer(400);
+    return answer((await requestCode(env, email)) === 'ok' ? 204 : 429);
+  }
+  if (route === 'POST /api/session') {
+    const body = await readBody(request);
+    const email = cleanEmail(body?.email);
+    const code = typeof body?.code === 'string' ? body.code.replace(/\s/g, '') : '';
+    if (!email || !/^\d{6}$/.test(code)) return answer(400);
+    const token = await signIn(env, email, code);
+    return token ? answer(204, undefined, { 'Set-Cookie': sessionCookie(token) }) : answer(401);
+  }
+  if (route === 'DELETE /api/session') {
+    await signOut(env, request);
+    return answer(204, undefined, { 'Set-Cookie': sessionCookie() });
+  }
+
+  if (url.pathname !== '/api/data') return answer(404);
+  const user = await currentUser(env, request);
+  if (!user) return answer(401);
+
+  const load = async () => {
+    const row = await env.DB.prepare('SELECT data, version FROM app_data WHERE user_id = ?')
+      .bind(user.id)
+      .first<{ data: string; version: number }>();
+    return { email: user.email, version: row?.version ?? 0, data: row ? (JSON.parse(row.data) as unknown) : null };
+  };
+
+  if (request.method === 'GET') return answer(200, await load());
+  if (request.method === 'PUT') {
+    const body = await readBody(request);
+    const { data, version } = body ?? {};
+    if (typeof data !== 'object' || data === null || Array.isArray(data) || !Number.isInteger(version)) return answer(400);
+    // Saves only over the version the app last saw, so one phone never erases what another one saved.
+    const saved = await env.DB.prepare(
+      `INSERT INTO app_data (user_id, data, version, updated_at) SELECT ?1, ?2, 1, ?4 WHERE ?3 = 0 OR EXISTS (SELECT 1 FROM app_data WHERE user_id = ?1)
+       ON CONFLICT (user_id) DO UPDATE SET data = ?2, version = version + 1, updated_at = ?4 WHERE version = ?3
+       RETURNING version`,
+    )
+      .bind(user.id, JSON.stringify(data), version, Date.now())
+      .first<{ version: number }>();
+    return saved ? answer(200, saved) : answer(409, await load());
+  }
+  return answer(405);
+}
+
+export default {
+  async fetch(request, env) {
+    try {
+      return await handle(request, env);
+    } catch (error) {
+      console.error(error);
+      return answer(500);
+    }
+  },
+} satisfies ExportedHandler<Env>;

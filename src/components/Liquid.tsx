@@ -18,17 +18,15 @@ const front = wave(20, 7, 2.5);
 interface LiquidProps {
   /** How full it is, from 0 to 1. */
   level: number;
-  /** Changes with every drink. The waves sway once each time, and then rest. */
-  move: number;
 }
 
 /** Water that fills its parent, which needs `position: relative`, `overflow: hidden` and `isolation: isolate`. */
-export function Liquid({ level, move }: LiquidProps) {
+export function Liquid({ level }: LiquidProps) {
   // The 16px keep the waves out of sight when empty, and above the top when full.
   const transform = `translateY(calc(${String((1 - level) * 100)}% + ${String((0.5 - level) * 32)}px))`;
   return (
     <div className={styles.liquid} style={{ transform }} aria-hidden>
-      <svg key={move} className={move > 0 ? styles.moving : undefined} viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT)}`} preserveAspectRatio="none">
+      <svg viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT)}`} preserveAspectRatio="none">
         <path className={styles.back} d={back} />
         <path className={styles.front} d={front} />
       </svg>

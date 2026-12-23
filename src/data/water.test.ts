@@ -3,7 +3,7 @@ import { reducer } from '../state/reducer';
 import { sampleData } from './sample';
 import type { AppData } from './types';
 import { upgrade } from './upgrade';
-import { parseBottle, totalMl } from './water';
+import { glassLevels, parseBottle, totalMl } from './water';
 
 const data = sampleData('2026-12-23');
 const bottle = { kind: 'bottle', ml: 750 } as const;
@@ -25,6 +25,12 @@ describe('water', () => {
   it('reads millilitres and litres', () => {
     expect(['750', ' 0.5 ', '0,75', '1', '1.5'].map(parseBottle)).toEqual([750, 500, 750, 1000, 1500]);
     expect(['', '0', '20', '9000', 'big'].map(parseBottle)).toEqual(Array(5).fill(undefined));
+  });
+
+  it('fills one glass of the goal after the other', () => {
+    expect(glassLevels(0, 1000)).toEqual([0, 0, 0, 0]);
+    expect(glassLevels(625, 1000)).toEqual([1, 1, 0.5, 0]);
+    expect(glassLevels(3000, 1000)).toEqual([1, 1, 1, 1]);
   });
 
   it('turns glasses saved by the published version into drinks', () => {

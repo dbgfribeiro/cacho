@@ -110,6 +110,15 @@ export function mealNow(mainMeals: MainMeals, now: string) {
   return MEALS.find(near);
 }
 
+/** How far the day is on a line with the same space between all times, from 0 at the first to 1 at the last. */
+export function dayProgress(times: readonly string[], now: string) {
+  const next = times.findIndex((time) => time > now);
+  if (next < 0) return 1;
+  const [from, to] = [times[next - 1], times[next]];
+  if (!from || !to) return 0;
+  return (next - 1 + minutesBetween(from, now) / minutesBetween(from, to)) / (times.length - 1);
+}
+
 /** When "Remind me" would ask again. Nothing when that is too late for this snack. */
 export function laterTime(snack: Snack, mainMeals: MainMeals, minutes: number, now: string) {
   const due = dueTime(snack, mainMeals);

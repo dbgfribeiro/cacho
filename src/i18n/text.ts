@@ -1,7 +1,7 @@
 // Dates, numbers and sentences in the current language. Components that use these also call useTranslation,
 // so they show the new language as soon as it changes.
 import { parseDay } from '../data/dates';
-import type { Area, Category, Drink, SnackIdea, Space } from '../data/types';
+import type { Area, Category, SnackIdea, Space } from '../data/types';
 import { currentLanguage, i18n } from './index';
 
 const locale = () => (currentLanguage() === 'pt' ? 'pt-PT' : 'en-GB');
@@ -31,18 +31,6 @@ export const litres = (ml: number) => number(ml / 1000, 0, 2);
 export const kilos = (kg: number) => number(kg, 1, 1);
 
 export const listText = (items: readonly string[]) => new Intl.ListFormat(locale()).format(items);
-
-/** Such as "2 glasses and 1 bottle". */
-export function drinksText(drinks: readonly Drink[]) {
-  const count = (kind: Drink['kind']) => drinks.filter((drink) => drink.kind === kind).length;
-  const glasses = count('glass');
-  const bottles = count('bottle');
-  const parts = [
-    ...(glasses > 0 ? [i18n.t('water.glasses', { count: glasses })] : []),
-    ...(bottles > 0 ? [i18n.t('water.bottles', { count: bottles })] : []),
-  ];
-  return parts.length > 0 ? listText(parts) : i18n.t('water.nothing');
-}
 
 /** Spaces the app named itself follow the language. The ones people named keep their name. */
 export const spaceName = ({ name, preset }: Space) => (preset ? i18n.t(`places.${preset}.name`) : name);

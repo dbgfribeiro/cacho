@@ -43,6 +43,7 @@ export type Action =
   | { type: 'addCategory'; id: string; name: string }
   | { type: 'removeCategory'; id: string }
   | { type: 'logWorkout'; workout: Workout }
+  | { type: 'removeWorkout'; id: string }
   /** Without a time, there is no workout that day. */
   | { type: 'planWorkout'; date: string; time?: string }
   /** Food before or after today's workout. */
@@ -188,6 +189,8 @@ export function reducer(data: AppData, action: Action): AppData {
         workouts: [...data.workouts, action.workout],
         plans: data.plans?.filter(({ date }) => date !== action.workout.date),
       };
+    case 'removeWorkout':
+      return { ...data, workouts: data.workouts.filter(({ id }) => id !== action.id) };
     case 'planWorkout': {
       const { date, time } = action;
       return { ...data, plans: [...(data.plans ?? []).filter((plan) => plan.date !== date), { date, time }] };

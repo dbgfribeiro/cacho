@@ -6,7 +6,9 @@ interface Band {
   width: number;
 }
 
-const drawings: Record<'full' | 'short', { height: number; bands: readonly Band[] }> = {
+type Shape = 'full' | 'short' | 'corner';
+
+const drawings: Record<Shape, { height: number; bands: readonly Band[] }> = {
   full: {
     height: 844,
     bands: [
@@ -26,10 +28,15 @@ const drawings: Record<'full' | 'short', { height: number; bands: readonly Band[
       { path: 'M230 -50C290 60 370 100 470 100', tone: 'light', width: 90 },
     ],
   },
+  // Only at the top, for a chart that needs a plain background.
+  corner: {
+    height: 400,
+    bands: [{ path: 'M230 -50C290 60 370 100 470 100', tone: 'light', width: 90 }],
+  },
 };
 
 /** Curved bands in tints of the yellow, behind the content. They give the glass something to pick up. */
-export function Peel({ shape }: { shape: 'full' | 'short' }) {
+export function Peel({ shape }: { shape: Shape }) {
   const { height, bands } = drawings[shape];
   return (
     <svg className={styles.peel} viewBox={`0 0 390 ${String(height)}`} preserveAspectRatio="xMidYMid slice" aria-hidden>

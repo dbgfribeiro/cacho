@@ -1,23 +1,30 @@
-.total {
-  font: var(--type-food-lg);
-  letter-spacing: -0.035em;
-
-  span {
-    color: var(--text-on-cover-muted);
-    font: var(--type-body);
-    letter-spacing: normal;
-    white-space: nowrap;
-  }
+.actions {
+  display: flex;
+  gap: var(--space-2);
 }
 
-.choices {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
+// One part for each glass of the goal.
+.glasses {
+  display: flex;
+  gap: var(--space-1);
+  border-radius: var(--corner-field);
+  overflow: hidden;
 
-  // Leaves room for the words on the narrowest iPhone.
-  button {
-    padding-right: var(--space-2);
-    padding-left: var(--space-2);
+  > span {
+    flex: 1;
+    height: 20px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--primary-soft);
+
+    > span {
+      display: block;
+      height: 100%;
+      background: var(--accent);
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: width 0.3s ease-out;
+      }
+    }
   }
 }

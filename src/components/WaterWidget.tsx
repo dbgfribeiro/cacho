@@ -1,14 +1,11 @@
 import { GlassWater, Milk, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { GLASS, totalMl } from '../data/water';
-import type { Drink } from '../data/types';
-import { drinksText, litres } from '../i18n/text';
+import { GLASS, glassLevels, totalMl } from '../data/water';
+import { litres } from '../i18n/text';
 import { useAppState } from '../state/appState';
 import { BottleForm } from './BottleForm';
-import { Button } from './Button';
 import { IconButton } from './IconButton';
-import { Liquid } from './Liquid';
 import { Sheet } from './Sheet';
 import styles from './WaterWidget.module.scss';
 import { Widget } from './Widget';
@@ -20,58 +17,50 @@ export function WaterWidget() {
   const { drinks, settings } = data;
   const { bottleMl, waterGoal } = settings;
   const [asking, setAsking] = useState(false);
-  const [move, setMove] = useState(0);
   const total = totalMl(drinks);
-
-  const add = (drink: Drink) => {
-    dispatch({ type: 'drink', drink });
-    setMove((count) => count + 1);
-  };
 
   return (
     <Widget
       title={t('water.title')}
-      status={drinksText(drinks)}
-      background={<Liquid level={Math.min(1, total / waterGoal)} move={move} />}
+      status={t('water.status', { total: litres(total), goal: litres(waterGoal) })}
       action={
-        drinks.length > 0 && (
+        <div className={styles.actions}>
+          {drinks.length > 0 && (
+            <IconButton
+              icon={Undo2}
+              label={t('water.undo')}
+              floating
+              onClick={() => {
+                dispatch({ type: 'undoDrink' });
+              }}
+            />
+          )}
           <IconButton
-            icon={Undo2}
-            label={t('water.undo')}
+            icon={GlassWater}
+            label={t('water.addGlass', { ml: GLASS })}
             floating
             onClick={() => {
-              dispatch({ type: 'undoDrink' });
-              setMove((count) => count + 1);
+              dispatch({ type: 'drink', drink: { kind: 'glass', ml: GLASS } });
             }}
           />
-        )
+          <IconButton
+            icon={Milk}
+            label={bottleMl ? t('water.addBottle', { ml: bottleMl }) : t('water.askBottle')}
+            floating
+            onClick={() => {
+              if (bottleMl) dispatch({ type: 'drink', drink: { kind: 'bottle', ml: bottleMl } });
+              else setAsking(true);
+            }}
+          />
+        </div>
       }
     >
-      <p className={styles.total} aria-live="polite">
-        {litres(total)} L <span>{t('water.ofGoal', { litres: litres(waterGoal) })}</span>
-      </p>
-      <div className={styles.choices}>
-        <Button
-          kind="glass"
-          aria-label={t('water.addGlass', { ml: GLASS })}
-          onClick={() => {
-            add({ kind: 'glass', ml: GLASS });
-          }}
-        >
-          <GlassWater size={20} aria-hidden />
-          {t('water.glass')}
-        </Button>
-        <Button
-          kind="glass"
-          aria-label={bottleMl ? t('water.addBottle', { ml: bottleMl }) : t('water.askBottle')}
-          onClick={() => {
-            if (bottleMl) add({ kind: 'bottle', ml: bottleMl });
-            else setAsking(true);
-          }}
-        >
-          <Milk size={20} aria-hidden />
-          {bottleMl ? t('water.bottle') : t('water.setBottle')}
-        </Button>
+      <div className={styles.glasses} aria-hidden>
+        {glassLevels(total, waterGoal).map((level, i) => (
+          <span key={i}>
+            <span style={{ width: `${String(level * 100)}%` }} />
+          </span>
+        ))}
       </div>
       <Sheet title={t('water.myBottle')} open={asking} onOpenChange={setAsking}>
         <BottleForm

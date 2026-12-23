@@ -8,6 +8,10 @@ export const WATER_TIMES: readonly string[] = ['09:30', '11:30', '15:00', '18:00
 
 export const totalMl = (drinks: readonly Drink[]) => drinks.reduce((sum, { ml }) => sum + ml, 0);
 
+/** How full each glass of the goal is, from 0 to 1. A bottle can fill part of one. */
+export const glassLevels = (total: number, goal: number) =>
+  Array.from({ length: Math.ceil(goal / GLASS) }, (_, i) => Math.min(1, Math.max(0, total / GLASS - i)));
+
 /** Reads millilitres, such as "750", or litres, such as "0,75". Returns undefined when it cannot be a bottle. */
 export function parseBottle(text: string) {
   if (!/^\d+([.,]\d+)?$/.test(text.trim())) return undefined;

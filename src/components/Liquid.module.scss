@@ -15,7 +15,6 @@
     content: '';
   }
 
-  // Wider than the widget, so the ends stay hidden while it sways.
   svg {
     position: absolute;
     top: -16px;
@@ -31,28 +30,4 @@
 
 .front {
   fill: var(--water);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .moving .back {
-    animation: sway 1.6s ease-in-out;
-  }
-
-  .moving .front {
-    animation: sway 1.6s ease-in-out reverse;
-  }
-}
-
-@keyframes sway {
-  25% {
-    transform: translateX(-6%);
-  }
-
-  60% {
-    transform: translateX(4%);
-  }
-
-  85% {
-    transform: translateX(-1%);
-  }
 }

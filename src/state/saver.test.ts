@@ -189,6 +189,16 @@ describe('repeating changes', () => {
     expect(rebase(over, [eat, undo]).pastDays.at(-1)?.eaten).toBe(1);
   });
 
+  it('deletes one workout, and only that one, also after the day is over', () => {
+    const log = (id: string) => change({ type: 'logWorkout', workout: { id, date: '2026-12-22', time: '18:00', areas: ['Legs'] } });
+    const ids = (data: AppData) => data.workouts.map(({ id }) => id);
+    const both = rebase(start, [log('a'), log('b')]);
+    const remove = change({ type: 'removeWorkout', id: 'a' });
+    expect(ids(rebase(both, [remove]))).toEqual(['b']);
+    expect(ids(rebase(reducer(both, { type: 'startDay', day: '2026-12-24' }), [remove, remove]))).toEqual(['b']);
+    expect(ids(rebase(start, [log('a'), remove]))).toEqual([]);
+  });
+
   it('leaves out what another phone made impossible', () => {
     const elsewhere = [
       change({ type: 'chooseSpace', id: 'gone' }),

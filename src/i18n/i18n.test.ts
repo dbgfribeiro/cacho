@@ -2,10 +2,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { en } from './en';
 import { i18n } from './index';
 import { pt } from './pt';
-import { drinksText, formatDay, ideaTitle, kilos, litres, placeText, spaceName, weekdayShort } from './text';
+import { formatDay, ideaTitle, kilos, litres, placeText, spaceName, weekdayShort } from './text';
 
-const glass = { kind: 'glass', ml: 250 } as const;
-const bottle = { kind: 'bottle', ml: 750 } as const;
 const inBoth = async <T>(read: () => T) => {
   await i18n.changeLanguage('en');
   const english = read();
@@ -26,14 +24,6 @@ describe('languages', () => {
     const portuguese = new Map(flat(pt));
     expect(portuguese.size).toBe(flat(en).length);
     for (const [key, text] of flat(en)) expect([key, values(portuguese.get(key) ?? '')]).toEqual([key, values(text)]);
-  });
-
-  it('say what was drunk', async () => {
-    const drinks = [[], [glass], [bottle, bottle], [glass, bottle, glass]];
-    expect(await inBoth(() => drinks.map(drinksText))).toEqual([
-      ['Nothing yet', '1 glass', '2 bottles', '2 glasses and 1 bottle'],
-      ['Ainda nada', '1 copo', '2 garrafas', '2 copos e 1 garrafa'],
-    ]);
   });
 
   it('count foods, also when there are none', async () => {

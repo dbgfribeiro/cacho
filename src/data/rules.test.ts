@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { reducer } from '../state/reducer';
 import { daysBetween, weekOf } from './dates';
-import { addMinutes, closestFirst, favouriteFirst, ideasFor, daysSinceTrained, extraFor, isSkipped, isUnanswered, laterTime, mealNow, nextSnack, parseWeight, recentWeights, shoppingList, weekLog, snackTime, workoutsInWeek } from './rules';
+import { addMinutes, closestFirst, dayProgress, favouriteFirst, ideasFor, daysSinceTrained, extraFor, isSkipped, isUnanswered, laterTime, mealNow, nextSnack, parseWeight, recentWeights, shoppingList, weekLog, snackTime, workoutsInWeek } from './rules';
 import type { AppData } from './types';
 import { upgrade } from './upgrade';
 import { offered } from './areas';
@@ -299,5 +299,14 @@ describe('week and progress', () => {
     const twice = reducer(once, { type: 'logWeight', weight: { date: today, kg: 70.9 } });
     expect(twice.weights).toHaveLength(data.weights.length + 1);
     expect(twice.weights.at(-1)?.kg).toBe(70.9);
+  });
+});
+
+describe('the line of the day', () => {
+  it('fills evenly from one time to the next', () => {
+    const times = ['08:00', '10:30', '13:00', '16:30', '20:00'];
+    const at = (now: string) => dayProgress(times, now);
+    expect(['07:00', '08:00', '09:15', '13:00', '20:00', '23:00'].map(at)).toEqual([0, 0, 0.125, 0.5, 1, 1]);
+    expect(dayProgress(['08:00', '08:00', '20:00'], '08:00')).toBe(0.5);
   });
 });

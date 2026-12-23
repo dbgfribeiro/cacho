@@ -1,9 +1,9 @@
 import { Banana, Check, CircleQuestionMark, SkipForward, Utensils } from 'lucide-react';
 import { VisuallyHidden } from 'radix-ui';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { foodIcon } from '../data/foodIcons';
-import { MEALS, dueTime, isSkipped, isUnanswered, mealNow, nextSnack } from '../data/rules';
+import { MEALS, dayProgress, dueTime, isSkipped, isUnanswered, mealNow, nextSnack } from '../data/rules';
 import type { Food, Snack } from '../data/types';
 import { useAppState } from '../state/appState';
 import { Badge } from './Badge';
@@ -56,13 +56,11 @@ export function DayLine({ now, food }: DayLineProps) {
         <Badge
           large
           icon={icon}
+          className={styles.stop}
           tone={snack.eaten ? 'done' : skipped ? 'quiet' : snack === next ? 'strong' : 'soft'}
         />
         <time>{time}</time>
-        <small>
-          <VisuallyHidden.Root>{snack.name} </VisuallyHidden.Root>
-          {status ?? <span aria-hidden>{t('today.snack')}</span>}
-        </small>
+        <VisuallyHidden.Root>{[snack.name, status].filter(Boolean).join(', ')}</VisuallyHidden.Root>
       </>
     );
     if (!snack.eaten && now < time) return content;
@@ -82,16 +80,30 @@ export function DayLine({ now, food }: DayLineProps) {
 
   return (
     <>
-      <ol className={styles.line}>
+      <ol
+        className={styles.line}
+        style={
+          {
+            '--gone': dayProgress(
+              stops.map(({ time }) => time),
+              now,
+            ),
+          } as CSSProperties
+        }
+      >
         {stops.map(({ time, id, snack }) => (
           <li key={id} className={snack || id === meal ? undefined : styles.meal}>
             {snack ? (
               snackStop(snack, time)
             ) : (
               <>
-                <Badge large icon={Utensils} tone={id === meal ? 'strong' : 'quiet'} />
+                {id === meal ? (
+                  <Badge large icon={Utensils} tone="strong" className={styles.stop} />
+                ) : (
+                  <span className={now < time ? styles.point : styles.past} aria-hidden />
+                )}
                 <time>{time}</time>
-                <small>{t(id === 'breakfast' ? 'today.breakfastShort' : `today.${id}`)}</small>
+                <VisuallyHidden.Root>{t(`today.${id}`)}</VisuallyHidden.Root>
               </>
             )}
           </li>

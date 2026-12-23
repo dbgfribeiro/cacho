@@ -9,18 +9,27 @@
   list-style: none;
 
   // Runs behind the pictures, from the middle of the first to the middle of the last.
-  &::before {
+  &::before,
+  &::after {
     position: absolute;
-    top: calc(var(--control) / 2 - 1px);
-    right: 10%;
+    top: calc(var(--control) / 2 - 4px);
     left: 10%;
-    height: 2px;
-    background: var(--border-subtle);
+    width: 80%;
+    height: 8px;
+    border-radius: var(--corner-full);
+    background: var(--primary-soft);
     content: '';
+  }
+
+  // The part of the day that has gone by.
+  &::after {
+    width: calc(80% * var(--gone));
+    background: var(--primary);
   }
 
   li {
     position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -33,11 +42,26 @@
     font: 600 calc(17 * var(--title-px)) / calc(24 * var(--title-px)) var(--font-text);
     font-variant-numeric: tabular-nums;
   }
+}
 
-  small {
-    color: var(--text-muted);
-    font: 400 calc(14 * var(--title-px)) / calc(20 * var(--title-px)) var(--font-text);
-  }
+.stop {
+  // Keeps the line clear of the picture.
+  box-shadow: 0 0 0 4px var(--surface);
+}
+
+// A main meal: only there to show where the snacks are in the day.
+.point,
+.past {
+  width: 20px;
+  height: 20px;
+  margin: calc((var(--control) - 20px) / 2) 0;
+  border: 4px solid var(--primary-soft);
+  border-radius: var(--corner-full);
+  background: var(--surface);
+}
+
+.past {
+  border-color: var(--primary);
 }
 
 .late {
@@ -52,13 +76,9 @@
   border-radius: var(--corner-field);
   background: none;
   color: inherit;
-
-  small {
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
 }
 
-.line .meal {
+.line .meal time {
   color: var(--text-muted);
+  font-weight: 400;
 }

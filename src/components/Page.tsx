@@ -20,11 +20,13 @@ interface PageProps {
   wideAction?: boolean;
   /** What matters most on this screen, on the yellow. */
   hero?: ReactNode;
+  /** Leaves the background plain behind a chart in the hero. */
+  plain?: boolean;
   children: ReactNode;
 }
 
 /** Every tab: a yellow top with the title, and a white panel with the rest. */
-export function Page({ title, back, action, wideAction = false, hero, children }: PageProps) {
+export function Page({ title, back, action, wideAction = false, hero, plain = false, children }: PageProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { problem } = useAppState();
@@ -33,7 +35,7 @@ export function Page({ title, back, action, wideAction = false, hero, children }
       <title>{`${title} · Cacho`}</title>
       <CoverColour />
       <header className={styles.cover}>
-        <Peel shape="short" />
+        <Peel shape={plain ? 'corner' : 'short'} />
         <div className={[styles.bar, wideAction && styles.wide].filter(Boolean).join(' ')}>
           {back && <IconButton icon={ArrowLeft} label={t('common.back')} floating onClick={() => void navigate(back)} />}
           <h1>{title}</h1>

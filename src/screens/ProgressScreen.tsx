@@ -37,6 +37,7 @@ export function ProgressScreen() {
     <Page
       title={t('progress.title')}
       wideAction
+      plain
       action={
         data.weights.length > 1 && (
           <Segments<Period>
@@ -198,7 +199,7 @@ function WaterTile({ today }: { today: string }) {
       figure={litres(total)}
       unit="L"
       note={t('water.ofGoal', { litres: litres(goal) })}
-      background={<Liquid level={Math.min(1, total / goal)} move={0} />}
+      background={<Liquid level={Math.min(1, total / goal)} />}
     >
       <ByWeek today={today} since={since}>
         {(shownDay) => (

@@ -7,6 +7,8 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
-  "d1_databases": [{ "binding": "DB", "database_name": "cacho", "migrations_dir": "worker/migrations" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "cacho", "database_id": "12fbcbde-0827-4c68-aa96-4e951dcd8226", "migrations_dir": "worker/migrations" }],
+  "workers_dev": true,
+  "preview_urls": false,
   "observability": { "enabled": true }
 }

@@ -24,6 +24,9 @@ async function handle(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const route = `${request.method} ${url.pathname}`;
 
+  // Codes and data only travel encrypted.
+  if (url.protocol !== 'https:' && !import.meta.env.DEV) return answer(403);
+
   // Other websites cannot change anything in the person's name.
   const origin = request.headers.get('Origin');
   if (request.method !== 'GET' && origin !== null && origin !== url.origin) return answer(403);
@@ -31,7 +34,9 @@ async function handle(request: Request, env: Env): Promise<Response> {
   if (route === 'POST /api/session/code') {
     const email = cleanEmail((await readBody(request))?.email);
     if (!email) return answer(400);
-    return answer((await requestCode(env, email)) === 'ok' ? 204 : 429);
+    const result = await requestCode(env, email);
+    if (typeof result === 'object') return answer(200, result);
+    return answer(result === 'ok' ? 204 : 429);
   }
   if (route === 'POST /api/session') {
     const body = await readBody(request);

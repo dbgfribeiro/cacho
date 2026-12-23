@@ -7,6 +7,9 @@ import { BrowserRouter } from 'react-router';
 import { App } from './App';
 import { Account } from './state/Account';
 
+// Cloudflare also answers on http. Move to the encrypted address before anything is typed.
+if (import.meta.env.PROD && location.protocol === 'http:') location.protocol = 'https:';
+
 const root = document.getElementById('root');
 if (!root) throw new Error('index.html has no #root element');
 

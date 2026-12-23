@@ -17,9 +17,11 @@ export const cleanEmail = (value: unknown) => {
   return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : undefined;
 };
 
+/** The server on a developer's computer: any email can sign in, and the app fills in the code. Never true when published. */
+const isLocal = (env: Env) => import.meta.env.DEV && env.ALLOWED_EMAILS === undefined;
+
 function mayUse(env: Env, email: string) {
-  if (env.ALLOWED_EMAILS === undefined) return import.meta.env.DEV;
-  return env.ALLOWED_EMAILS.split(',').some((allowed) => allowed.trim().toLowerCase() === email);
+  return isLocal(env) || (env.ALLOWED_EMAILS ?? '').split(',').some((allowed) => allowed.trim().toLowerCase() === email);
 }
 
 const hex = (bytes: Uint8Array) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
@@ -35,15 +37,15 @@ function newCode() {
 }
 
 /** Emails a code. Does nothing for emails that cannot use the app, so the answer does not reveal who can. */
-export async function requestCode(env: Env, email: string, now = Date.now()): Promise<'ok' | 'too-many'> {
+export async function requestCode(env: Env, email: string, now = Date.now()): Promise<'ok' | 'too-many' | { localCode: string }> {
   if (!mayUse(env, email)) return 'ok';
   const last = await env.DB.prepare('SELECT sent_at, hour_start, hour_count FROM codes WHERE email = ?')
     .bind(email)
     .first<{ sent_at: number; hour_start: number; hour_count: number }>();
   // A second tap within a minute: the first code still works.
-  if (last && now - last.sent_at < MINUTE) return 'ok';
+  if (last && now - last.sent_at < MINUTE && !isLocal(env)) return 'ok';
   const sameHour = last !== null && now - last.hour_start < HOUR;
-  if (sameHour && last.hour_count >= CODES_AN_HOUR) return 'too-many';
+  if (sameHour && last.hour_count >= CODES_AN_HOUR && !isLocal(env)) return 'too-many';
 
   const code = newCode();
   await sendCode(env, email, code);
@@ -53,7 +55,7 @@ export async function requestCode(env: Env, email: string, now = Date.now()): Pr
   )
     .bind(email, await hash(`${email}:${code}`), now + CODE_LIFE, now, sameHour ? last.hour_start : now, sameHour ? last.hour_count + 1 : 1)
     .run();
-  return 'ok';
+  return isLocal(env) ? { localCode: code } : 'ok';
 }
 
 /** Returns a session token when the code is right. A code works once. */

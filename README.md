@@ -22,9 +22,11 @@ The app opens at http://localhost:5173. In development, http://localhost:5173/co
 | `npm run db` | Updates the local database. `npm run dev` does this by itself |
 | `npm run typecheck` | Checks types only |
 
-`npm run dev` also starts the server, with its own database on your computer in `.wrangler/`. Nothing leaves the computer. To sign in, type any email and copy the code from the terminal. New accounts get made-up data from `src/data/sample.ts` while developing, and one empty space in the published app.
+`npm run dev` also starts the server, with its own database on your computer in `.wrangler/`. Nothing leaves the computer. To sign in, type any email. No email is sent, and the app fills in the code. New accounts get made-up data from `src/data/sample.ts` while developing, and one empty space in the published app.
 
 ## Server
+
+`npm run deploy` builds the app, updates the published database and publishes. It prints the address.
 
 One Cloudflare Worker serves the app and the `/api` addresses, and keeps the data in a D1 database. In the published version it needs two secrets, set with `npx wrangler secret put`:
 

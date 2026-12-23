@@ -9,6 +9,7 @@
   "scripts": {
     "predev": "npm run db",
     "dev": "vite",
+    "deploy": "npm run build && wrangler d1 migrations apply cacho --remote && wrangler deploy",
     "db": "wrangler d1 migrations apply cacho --local",
     "build": "tsc -b && vite build",
     "preview": "vite preview",

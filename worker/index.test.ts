@@ -47,6 +47,16 @@ describe('signing in', () => {
     expect(log).not.toHaveBeenCalled();
   });
 
+  it('shows the code only on a local server without a list of emails', async () => {
+    const response = await call('POST', '/api/session/code', { body: { email: 'ana@example.com' } });
+    expect([response.status, await response.text()]).toEqual([204, '']);
+    expect(await requestCode({ DB: env.DB }, 'eva@example.com')).toEqual({ localCode: lastCode() });
+    vi.stubEnv('DEV', false);
+    expect(await requestCode({ DB: env.DB }, 'rui@example.com')).toBe('ok');
+    expect(log).toHaveBeenCalledTimes(2);
+    vi.unstubAllEnvs();
+  });
+
   it('stops after 5 wrong codes', async () => {
     await requestCode(env, 'ana@example.com');
     const right = lastCode();

@@ -31,9 +31,9 @@ export function SignInScreen({ onDone }: { onDone: () => Promise<void> }) {
   const send = (again: boolean) =>
     attempt(
       async () => {
-        await requestCode(email.trim());
+        const localCode = await requestCode(email.trim());
         setStep('code');
-        setCode('');
+        setCode(localCode ?? '');
         if (again) setNote('If a minute has passed, a new code is on its way.');
       },
       { 400: 'Type your full email, such as ana@example.com', 429: 'You asked for 5 codes. Try again in an hour.' },

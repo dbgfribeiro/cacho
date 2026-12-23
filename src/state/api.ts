@@ -31,7 +31,11 @@ async function call(method: string, path: string, body?: unknown, keepalive = fa
   return response;
 }
 
-export const requestCode = (email: string) => call('POST', 'session/code', { email });
+/** Only the server on your computer returns the code. The published one emails it and returns nothing. */
+export async function requestCode(email: string) {
+  const response = await call('POST', 'session/code', { email });
+  return response.status === 200 ? ((await response.json()) as { localCode: string }).localCode : undefined;
+}
 export const signIn = (email: string, code: string) => call('POST', 'session', { email, code });
 export const signOut = () => call('DELETE', 'session');
 export const load = async () => (await call('GET', 'data')).json() as Promise<Saved>;

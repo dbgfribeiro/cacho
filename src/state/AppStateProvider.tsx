@@ -14,6 +14,7 @@ import { track } from './changes';
 import { clearLocal, lockLocal, writeLocal, type Start } from './local';
 import { checkReminders, forgetPhone } from './reminders';
 import { createSaver } from './saver';
+import { useLearnedIdeas } from './useLearnedIdeas';
 import { useOnline } from './useOnline';
 
 const newDay = () => ({ type: 'startDay', day: toDay(new Date()) }) as const;
@@ -39,6 +40,7 @@ export function AppStateProvider({ start, onSignedOut, children }: AppStateProvi
 
   const [failing, setFailing] = useState(false);
   const isOnline = useOnline();
+  useLearnedIdeas(data, isOnline, dispatch);
 
   const [saver] = useState(() =>
     createSaver({

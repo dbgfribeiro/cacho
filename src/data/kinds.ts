@@ -1,0 +1,77 @@
+import { suggestLook } from './foodIcons';
+import type { AppData, Food } from './types';
+import { plain } from './words';
+
+// What each food is, from the words in its name, so "Pão de sementes" is bread and "Queijo flamengo" is cheese.
+// The first match wins, so the more precise names come first. Words are in English and Portuguese, without accents.
+const known = [
+  ['ready', /sandwich|sandes|tosta mista|pizza|burger|hamburguer|pao de queijo|\b(pao|bread|wrap|tostas?|croissant) (com|with) |quiche|croquete|rissol|rissois|empada|sopa|soup|salada|salad|omelet|jerky|smoothie|batido|shake|edamame|tremoco/],
+  ['bread', /bolo do caco/],
+  ['sweet', /cheesecake|queijada|banana bread|pao de (banana|lo)|arroz doce|rice pudding|barras? de chocolate|chocolate bar|salame de chocolate|(chocolate|gelado|bolo|tarte|cake) de|milk chocolate|gelado|ice cream|pudim|pudding/],
+  ['riceCake', /(rice|corn) cake|(bolach|tortit|galet|biscoit)\w* de (arroz|milho)|galetes/],
+  ['bar', /\bbars?\b|\bbarr(a|ita)s?\b/],
+  ['cracker', /cracker|agua e sal|bolachas? (salgada|integra)|\btost(a|inha)s?\b|gressino|breadstick/],
+  ['biscuit', /bolacha|biscoito|cookie|biscuit/],
+  ['nutButter', /nut butter|almond butter|cashew butter|(manteiga|creme) de (amendoi|amendoa|caju|avela)|nutella/],
+  ['butter', /\bbutter\b|manteiga|margarin/],
+  ['quince', /marmelada|goiabada|quince/],
+  ['jam', /\bjam\b|compota|doce de|geleia|marmalade/],
+  ['pantry', /condensad|condensed|leite de coco|coconut milk/],
+  ['milk', /\bmilk\b|\bleite\b|(bebida|leite) de (aveia|amendoa|soja|arroz)|(oat|almond|soy) drink/],
+  ['yoghurt', /yogh?urt|iogurte|skyr|kefir|quark/],
+  ['cheese', /cheese|queijo|requeijao|mozzarell?a|mozarela|cheddar|\bbrie\b|camembert|philadelphia|ricott?a|\bfeta\b|babybel/],
+  ['croissant', /croissant|brioche/],
+  ['pancake', /pancake|panqueca|waffle|crepe/],
+  ['chips', /chips|batatas? fritas?|nachos/],
+  ['bread', /\bpao\b|\bpaes\b|\bpaezinho|bread|baguete|baguette|bagel|\bwraps?\b|tortilh?l?a|\bpitas?\b|\bbroas?\b|carcaca|papo.?seco|\btoasts?\b|focaccia|ciabatta/],
+  ['oats', /\boats?\b|oatmeal|porridge|aveia/],
+  ['cereal', /cereal|cereais|granola|muesli|corn ?flakes|flocos/],
+  ['whey', /whey|protein powder|proteina em po/],
+  ['sweet', /chocolate|\bbolos?\b|\bcakes?\b|donut|doughnut|muffin|queque|gomas|cand(y|ies)|gelatina|pipoca|popcorn/],
+  ['coldCut', /\bham\b|fiambre|presunto|salami|salame|chourico|chorizo|mortadela|salpicao|\bpaio\b|\bperu\b|turkey/],
+  ['chicken', /frango|chicken/],
+  ['fish', /atum|tuna|sardinha|sardine|salmao fumado|smoked salmon|\bpates?\b/],
+  ['egg', /\beggs?\b|\bovos?\b/],
+  ['avocado', /avocado|abacate|guacamole/],
+  ['hummus', /humm?us/],
+  ['honey', /\bmel\b|honey|maple/],
+  ['tomato', /tomate|tomato/],
+  ['vegetable', /carrot|cenoura|cucumber|pepino|celery|\baipo\b/],
+  ['banana', /banana/],
+  ['dried', /passas|raisin|tamara|\bdates?\b|dried|\w+s? secas?\b|figos? secos?/],
+  ['nuts', /peanut|amendoi|amendoa|almond|cashew|\bcajus?\b|\bnoz\b|nozes|\w*nuts?\b|avela|pistac|macadamia|frutos secos|pecan/],
+  ['seeds', /semente|seeds?\b/],
+  ['berries', /berr(y|ies)|morango|mirtilo|framboesa|amora|cereja|cherr/],
+  ['orchard', /\bapples?\b|\bmacas?\b|\bpears?\b|\bperas?\b|grape|\buvas?\b|\bfigs?\b|\bfigos?\b/],
+  ['pantry', /macarrao|arroz|\brice\b|massa|pasta|esparguete|spaghetti|noodle|azeite|\boil\b|farinha|flour|acucar|sugar|\bsal\b|\bsalt\b|molho|sauce|ketchup|maionese|mayo|mostarda|mustard|batata|potato|carne|beef|peixe|\bfish\b|salmao|salmon|bacalhau|camarao|shrimp|prawn|alface|lettuce|espinafre|spinach|cebola|onion|\balho\b|garlic|brocolo|broccoli|feijao|\bbeans?\b|\bgrao\b|chickpea|lentil|\bnatas?\b|\bcream\b/],
+] as const satisfies readonly (readonly [string, RegExp])[];
+
+export type Kind = (typeof known)[number][0] | 'fruit' | 'drink' | 'unknown';
+
+/** Nobody eats these on their own as a snack, so the app only suggests them with something else. */
+const NEEDS_COMPANY: readonly Kind[] = [
+  'bread', 'cracker', 'riceCake', 'pancake', 'oats', 'cereal', 'cheese', 'coldCut', 'chicken', 'fish', 'avocado', 'hummus', 'tomato',
+  'butter', 'nutButter', 'jam', 'quince', 'honey', 'seeds', 'whey', 'pantry', 'drink',
+];
+
+type Named = Pick<Food, 'name' | 'category'>;
+
+export function kindOf({ name, category }: Named): Kind {
+  const text = plain(name);
+  // "Iogurte com morango" is yoghurt. Bread with something is already a snack, and matches as it is.
+  const main = known[0][1].test(text) ? text : (text.split(/ (?:com|with) /)[0] ?? text);
+  const match = known.find(([, words]) => words.test(main))?.[0];
+  if (match) return match;
+  const group = category ?? suggestLook(name).category;
+  return group === 'fruit' ? 'fruit' : group === 'nuts' ? 'nuts' : group === 'drinks' ? 'drink' : 'unknown';
+}
+
+/** Foods the app does not know count too: the person added them as something to eat. */
+export const standsAlone = (food: Named) => !NEEDS_COMPANY.includes(kindOf(food));
+
+/** The app's own rules decide about foods they know, and the AI about the others. */
+export function fineAlone({ learned }: Pick<AppData, 'learned'>, food: Food) {
+  const answer = learned?.[food.spaceId];
+  const isIn = (names: readonly string[]) => names.some((name) => plain(name) === plain(food.name));
+  return answer && kindOf(food) === 'unknown' && isIn(answer.asked) ? isIn(answer.alone) : standsAlone(food);
+}

@@ -9,9 +9,9 @@ import { MissingFoods } from '../components/MissingFoods';
 import { Peel } from '../components/Peel';
 import { Sheet } from '../components/Sheet';
 import { SpaceMenu } from '../components/SpaceMenu';
-import { closestFirst, extraFor, ideasFor, laterTime } from '../data/rules';
+import { hasFood, ideasFor } from '../data/ideas';
+import { closestFirst, extraFor, laterTime } from '../data/rules';
 import { planFor, workoutIdeas, workoutToFeed, type Around } from '../data/training';
-import { pairings } from '../data/pairings';
 import type { Snack, SnackIdea } from '../data/types';
 import { ideaTitle, listText, placeText } from '../i18n/text';
 import { useAppState } from '../state/appState';
@@ -49,7 +49,7 @@ function Suggestion({ name, snack, workout }: SuggestionProps) {
   const [kept, setKept] = useState<readonly string[]>([]);
   const [picking, setPicking] = useState(false);
 
-  const possible = closestFirst(workout ? workoutIdeas(data, workout) : ideasFor(data, pairings), kept);
+  const possible = closestFirst(workout ? workoutIdeas(data, workout) : ideasFor(data), kept);
   const idea = possible.find(({ id }) => !skipped.includes(id) && !data.hiddenIdeas.includes(id));
   const extra = snack && extraFor(data, snack, idea, now);
   const foods = idea ? [...idea.foods, ...(extra ? [extra] : [])] : [];
@@ -81,7 +81,7 @@ function Suggestion({ name, snack, workout }: SuggestionProps) {
           <div className={styles.shop}>
             <h1>{t('suggestion.shop')}</h1>
             <p>
-              {t(possible.length > 0 ? 'suggestion.seenAll' : 'suggestion.outOf', { place: placeText(space) })}{' '}
+              {t(possible.length > 0 ? 'suggestion.seenAll' : hasFood(data) ? 'suggestion.noMatch' : 'suggestion.outOf', { place: placeText(space) })}{' '}
               {t('suggestion.shopTip')}
             </p>
           </div>

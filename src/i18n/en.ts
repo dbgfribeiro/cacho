@@ -72,17 +72,10 @@ export const en = {
     change: 'Change',
     done: 'Done',
   },
+  /** Between foods, such as "Bread with cheese and ham". */
   ideas: {
-    bananaPeanuts: 'Banana and some peanuts',
-    bananaGranola: 'Banana and a granola bar',
-    applePeanuts: 'Apple and some peanuts',
-    granolaMilk: 'Granola bar and milk',
-    yoghurtGranola: 'Yoghurt and a granola bar',
-    appleCashews: 'Apple and some cashews',
-    crackersPeanuts: 'Crackers and some peanuts',
-    crackersMilk: 'Crackers and milk',
-    cheeseSandwich: 'Cheese sandwich',
-    eggsToast: 'Eggs on toast',
+    with: 'with',
+    and: 'and',
   },
   signIn: {
     title: 'Sign in',
@@ -239,6 +232,8 @@ export const en = {
     /** After a skipped snack. */
     extra: 'Small extra: {{food}}',
     seenAll: "That's everything you have {{place}}.",
+    /** There is food, but nothing that goes together. */
+    noMatch: "You can't make a snack with what you have {{place}}.",
     outOf: "You're out of snacks {{place}}.",
     shopTip: 'A banana or a yoghurt from a shop will do.',
     whichMissing: "What don't you have?",

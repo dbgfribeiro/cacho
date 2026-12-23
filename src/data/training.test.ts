@@ -55,10 +55,10 @@ describe('food around a workout', () => {
 
   it('puts fruit and cereals first before, and protein first after', () => {
     const first = (when: 'before' | 'after') => workoutIdeas({ ...after(), spaceId: 'home' }, when)[0]?.id;
-    expect(first('before')).toBe('granolaMilk');
-    expect(workoutIdeas(after(), 'before')[0]?.id).toBe('bananaGranola');
-    expect(first('after')).toBe('granolaMilk');
-    expect(workoutIdeas({ ...after(), foods: after().foods.filter(({ name }) => name !== 'Granola bars'), spaceId: 'home' }, 'after')[0]?.id).toBe('eggsToast');
+    expect(first('before')).toBe('Yoghurt + Granola bars');
+    expect(workoutIdeas(after(), 'before')[0]?.id).toBe('Bananas + Granola bars');
+    expect(first('after')).toBe('Yoghurt + Granola bars');
+    expect(workoutIdeas({ ...after(), foods: after().foods.filter(({ name }) => name !== 'Granola bars'), spaceId: 'home' }, 'after')[0]?.id).toBe('Bread + Eggs');
   });
 
   it('is suggested for two hours after, unless a meal comes soon', () => {

@@ -1,5 +1,6 @@
 import { deleteAccount, exportAccount } from './account';
 import { cleanEmail, currentUser, requestCode, sessionCookie, sessionHash, signIn, signOut } from './auth';
+import { askForIdeas, readFoods } from './ideas';
 import { publicKey, readSubscription } from './push';
 import { confirmReminder, isTimeZone, removePhone, savePhone, sendDue, sendTest } from './reminders';
 
@@ -62,7 +63,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
     return answer(204);
   }
 
-  if (!['/api/account', '/api/data', '/api/phone', '/api/phone/test'].includes(url.pathname)) return answer(404);
+  if (!['/api/account', '/api/data', '/api/ideas', '/api/phone', '/api/phone/test'].includes(url.pathname)) return answer(404);
   const user = await currentUser(env, request);
   if (!user) return answer(401);
 
@@ -70,6 +71,14 @@ async function handle(request: Request, env: Env): Promise<Response> {
   if (route === 'DELETE /api/account') {
     await deleteAccount(env, user);
     return answer(204, undefined, { 'Set-Cookie': sessionCookie() });
+  }
+
+  if (route === 'POST /api/ideas') {
+    const body = await readBody(request);
+    const foods = readFoods(body?.foods);
+    if (!foods) return answer(400);
+    const ideas = await askForIdeas(env, user, foods);
+    return typeof ideas === 'object' ? answer(200, ideas) : answer(ideas === 'too-many' ? 429 : 502);
   }
 
   // GET gives the key a phone needs to turn reminders on.

@@ -1,6 +1,8 @@
 /** What the server gets from Cloudflare. The secrets are set with `wrangler secret put`. */
 interface Env {
   DB: D1Database;
+  /** Cloudflare's own AI, for snack ideas. Without it, the app only uses its rules. */
+  AI?: { run(model: string, input: object): Promise<unknown> };
   /** Key for Resend, which sends the sign-in emails. */
   RESEND_API_KEY?: string;
   /** Emails that can sign in, separated by commas. Nobody can when it is missing. */

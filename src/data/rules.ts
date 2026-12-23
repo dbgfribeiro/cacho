@@ -1,24 +1,11 @@
 import { daysBetween, weekOf } from './dates';
 import { offered } from './areas';
 import { categoryId } from './categories';
+import { fineAlone } from './kinds';
 import type { AppData, Area, Food, MainMeals, PastDay, Snack, SnackIdea, Weight, Workout } from './types';
-import type { Pairing } from './pairings';
 import { totalMl } from './water';
-import { plain } from './words';
 
 export const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
-
-/** Every snack that can be made with what is in the current space: pairings first, then single foods. */
-export function ideasFor({ foods, spaceId }: Pick<AppData, 'foods' | 'spaceId'>, pairings: readonly Pairing[]): SnackIdea[] {
-  const here = foods.filter((food) => food.spaceId === spaceId && food.available).map(({ name }) => name);
-  return [
-    ...pairings.flatMap(({ id, foods: needed }) => {
-      const found = needed.flatMap((names) => here.find((name) => names.includes(plain(name))) ?? []);
-      return found.length === needed.length ? [{ id, pairing: id, foods: found }] : [];
-    }),
-    ...here.map((name) => ({ id: name, foods: [name] })),
-  ];
-}
 
 /** Puts ideas that use the kept foods first, so only the missing part of a suggestion changes. */
 export function closestFirst(ideas: readonly SnackIdea[], kept: readonly string[]) {
@@ -94,7 +81,7 @@ export function extraFor(data: Omit<AppData, 'pastDays'>, snack: Snack, idea: Sn
   const used = here.filter(({ name }) => idea.foods.includes(name)).map((food) => categoryId(food, categories));
   // Something different goes first, such as milk with a banana and peanuts.
   const order = [...EXTRAS.filter((id) => !used.includes(id)), ...EXTRAS.filter((id) => used.includes(id))];
-  const possible = here.filter(({ name }) => !idea.foods.includes(name) && !hiddenIdeas.includes(name));
+  const possible = here.filter((food) => fineAlone(data, food) && !idea.foods.includes(food.name) && !hiddenIdeas.includes(food.name));
   return order.flatMap((id) => possible.filter((food) => categoryId(food, categories) === id))[0]?.name;
 }
 

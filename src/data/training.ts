@@ -1,7 +1,7 @@
 import { categoryId } from './categories';
 import { addDays } from './dates';
-import { pairings } from './pairings';
-import { MEALS, addMinutes, dueTime, ideasFor, minutesBetween, snackTime } from './rules';
+import { ideasFor } from './ideas';
+import { MEALS, addMinutes, dueTime, minutesBetween, snackTime } from './rules';
 import type { AppData, MainMeals, Snack, Workout, WorkoutPlan } from './types';
 
 /** Eating this long before a workout is early enough, and a meal in this time needs nothing more. */
@@ -37,7 +37,7 @@ export function workoutIdeas(data: Pick<AppData, 'foods' | 'spaceId' | 'categori
     return food !== undefined && GOOD[when].includes(categoryId(food, data.categories));
   };
   const score = ({ foods }: { foods: readonly string[] }) => foods.filter(suits).length;
-  return ideasFor(data, pairings).sort((a, b) => score(b) - score(a));
+  return ideasFor(data).sort((a, b) => score(b) - score(a));
 }
 
 export const firstWorkoutIdea = (data: Pick<AppData, 'foods' | 'spaceId' | 'categories' | 'hiddenIdeas'>, when: Around) =>

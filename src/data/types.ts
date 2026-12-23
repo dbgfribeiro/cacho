@@ -46,15 +46,21 @@ export interface Snack {
   eaten: boolean;
 }
 
-/** Its title is in `ideas`, in src/i18n. */
-export type PairingId = keyof typeof en.ideas;
-
 export interface SnackIdea {
-  /** The pairing, or the name of a food on its own. */
   id: string;
-  pairing?: PairingId;
+  /** How the title puts the foods together. Missing for a food on its own. */
+  join?: 'with' | 'and';
   /** Every food it needs, as the person named it. */
   foods: readonly string[];
+}
+
+/** What the AI answered about the foods in a space. */
+export interface Learned {
+  /** The foods it was asked about. */
+  asked: readonly string[];
+  /** The ones that are fine on their own. */
+  alone: readonly string[];
+  together: readonly Required<Pick<SnackIdea, 'foods' | 'join'>>[];
 }
 
 /** Something to train, such as arms or swimming. */
@@ -137,6 +143,8 @@ export interface AppData {
   /** Where the person is now. */
   spaceId: string;
   foods: readonly Food[];
+  /** By the id of the space. */
+  learned?: Readonly<Record<string, Learned>>;
   categories: readonly Category[];
   mainMeals: MainMeals;
   snacks: readonly Snack[];

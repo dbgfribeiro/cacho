@@ -1,4 +1,4 @@
-import type { AppData } from '../data/types';
+import type { AppData, Learned } from '../data/types';
 import type { Language } from '../i18n';
 import { upgrade } from '../data/upgrade';
 
@@ -49,6 +49,9 @@ export const signOut = () => call('DELETE', 'session');
 export const exportAccount = async () => (await call('GET', 'account')).json() as Promise<object>;
 export const deleteAccount = () => call('DELETE', 'account');
 export const load = async () => read(await call('GET', 'data'));
+
+/** Which of these foods make a good snack, from the AI on the server. */
+export const askForIdeas = async (foods: readonly string[]) => (await call('POST', 'ideas', { foods })).json() as Promise<Learned>;
 
 /** The key this phone needs to accept reminders from Cacho only. */
 export const phoneKey = async () => ((await (await call('GET', 'phone')).json()) as { key: string }).key;

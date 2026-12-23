@@ -3,7 +3,7 @@ import { OTHER } from '../data/categories';
 import { addDays, daysBetween } from '../data/dates';
 import { fitsAround, sameName } from '../data/rules';
 import { totalMl } from '../data/water';
-import type { AppData, Area, Category, Drink, Food, MainMeals, Settings, Snack, Space, Workout, Weight } from '../data/types';
+import type { AppData, Area, Category, Drink, Food, Learned, MainMeals, Settings, Snack, Space, Workout, Weight } from '../data/types';
 
 type Look = Pick<Food, 'icon' | 'category'>;
 
@@ -32,6 +32,8 @@ export type Action =
   /** Without a time, the snack goes back to the suggested one. */
   | { type: 'setSnackTime'; snackId: Snack['id']; time?: string }
   | { type: 'setMainMeals'; times: Partial<MainMeals> }
+  /** What the AI answered about the foods in a space. */
+  | { type: 'learnIdeas'; spaceId: string; learned: Learned }
   | { type: 'hideIdea'; id: string }
   | { type: 'showIdeas' }
   | { type: 'drink'; drink: Drink }
@@ -165,6 +167,12 @@ export function reducer(data: AppData, action: Action): AppData {
         ownTime: snack.ownTime && fitsAround(snack.id, snack.ownTime, mainMeals) ? snack.ownTime : undefined,
       }));
       return { ...data, mainMeals, snacks };
+    }
+    case 'learnIdeas': {
+      if (!data.spaces.some(({ id }) => id === action.spaceId)) return data;
+      // Forgets the spaces that are gone.
+      const kept = Object.entries(data.learned ?? {}).filter(([spaceId]) => data.spaces.some(({ id }) => id === spaceId));
+      return { ...data, learned: { ...Object.fromEntries(kept), [action.spaceId]: action.learned } };
     }
     case 'hideIdea':
       return { ...data, hiddenIdeas: [...data.hiddenIdeas, action.id] };

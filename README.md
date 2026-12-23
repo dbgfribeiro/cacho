@@ -1,84 +1,78 @@
+<p align="center">
+  <img src="docs/banner.png" alt="Cacho: eat between meals, with food you already have. Three phone screens show the day, a snack suggestion of bread with cheese and ham, and the progress page." width="100%">
+</p>
+
 # Cacho
 
-A web app for the iPhone that reminds people to eat between meals, and suggests snacks they already have where they are.
+Cacho is a web app for people who want to gain weight or eat regularly, and keep forgetting to eat between meals. It reminds them at snack time and suggests something they already have where they are.
 
-## Run it
+It runs from the iPhone Home Screen or the Mac Dock, in Portuguese and English, with a light and a dark theme.
 
-You need Node.js 22.19 or later.
+## What it does
 
-```bash
-npm install
-npm run dev
+- **Snacks:** plans a morning and an afternoon snack around breakfast, lunch and dinner. The times can be changed.
+- **Spaces:** keeps a list of the food at home, at the office or anywhere else, and suggests only what is there.
+- **Suggestions:** puts foods together, such as bread with cheese and ham. When something has run out, it gives another idea and adds the food to the shopping list.
+- **Reminders:** sends a notification when a snack or water is due. Tapping it opens the suggestion.
+- **Water, workouts and weight:** light tracking, with charts and an optional weight goal.
+- **Offline:** opens and works without a connection, and sends the changes later.
+
+## Stack
+
+| Part | Built with |
+| --- | --- |
+| App | React 19, TypeScript, React Router, Vite |
+| Interface | SCSS modules, Radix, Lucide icons, Recharts |
+| Languages | i18next |
+| Server | Cloudflare Workers |
+| Database | Cloudflare D1 (SQLite) |
+| AI | Cloudflare Workers AI, with Gemma 4 and Mistral Small as the fallback |
+| Notifications | Web Push, signed and encrypted with Web Crypto |
+| Sign-in emails | Resend |
+| Tests and checks | Vitest, ESLint |
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  app["App on the phone"] <-->|"data and sign-in"| worker["Cloudflare Worker"]
+  worker <--> db[("D1 database")]
+  worker <-->|"food names"| ai["Workers AI"]
+  worker -->|"sign-in code"| email["Resend"]
+  clock["Every minute"] --> worker
+  worker -->|"reminder"| push["Web Push"] --> app
 ```
 
-The app opens at http://localhost:5173. In development, http://localhost:5173/components shows every component in every state.
+One Worker serves the app and its API. The app keeps a copy of the data on the phone, so it opens straight away.
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Runs the app and updates it as you edit |
-| `npm run build` | Checks types and builds the app into `dist/` |
-| `npm run lint` | Checks the code with ESLint, including accessibility and React rules |
-| `npm test` | Tests the rules: suggestions, stock, snack times, shopping, progress, saving, working without internet, workouts, signing in, privacy and reminders |
-| `npm run db` | Updates the local database. `npm run dev` does this by itself |
-| `npm run key` | Creates the key for reminders in the published app, once. Add `-- --local` for the local one |
-| `npm run typecheck` | Checks types only |
+## How suggestions work
 
-`npm run dev` also starts the server, with its own database on your computer in `.wrangler/`. Nothing leaves the computer. To sign in, type any email. No email is sent, and the app fills in the code. New accounts get made-up data from `src/data/sample.ts` while developing, and the first-time setup in the published app. To see the setup while developing, open http://localhost:5173/setup.
+1. **Rules come first.** The app reads what each food is from its name, in Portuguese or English, and matches it with about 40 combinations. Cheese, bread or butter are never suggested on their own.
+2. **AI adds to them.** When a space gets a food it has never seen, the server asks a model what goes well together. The model can only answer with foods from the list, and the server checks the answer.
+3. **The answer is saved.** It works offline and in reminders. If the AI is unavailable, the rules are enough.
 
-## Server
-
-`npm run deploy` builds the app, updates the published database and publishes. It prints the address.
-
-One Cloudflare Worker serves the app and the `/api` addresses, and keeps the data in a D1 database. In the published version it needs three secrets. Set the first two with `npx wrangler secret put`:
-
-- `RESEND_API_KEY`: sends the sign-in codes
-- `ALLOWED_EMAILS`: the emails that can sign in, separated by commas. Without it, nobody can.
-- `VAPID_JWK`: the key that signs reminders. `npm run key` creates it, sends it to Cloudflare and never shows it. With a new key, every phone has to turn reminders on again.
-
-Never put any of them in a file that goes to GitHub.
+Daily limits keep the AI inside Cloudflare's free allowance.
 
 ## Reminders
 
-Every minute the server looks for snacks and water reminders that are due, with the same rules as the app (`src/data/reminders.ts`), in the time zone and language of each phone. It sends a Web Push notification, encrypted for that phone, and tries again for up to five minutes if the push service has a problem. The same reminder is never sent twice to the same phone.
+Every minute, the server looks for what is due in each phone's time zone and language, using the same rules as the app. If the push service has a problem, it tries again for up to five minutes. It never sends the same reminder twice to a phone.
 
-On the iPhone this needs iOS 16.4 and Cacho opened from the Home Screen. Tapping a reminder opens its suggestion. The `reminders` table records when each one was due, sent and received, for 30 days.
+On the iPhone, reminders need iOS 16.4 or later and Cacho added to the Home Screen.
 
-`npm run dev` does not run the check every minute. To run it once, open http://localhost:5173/cdn-cgi/handler/scheduled.
+## Privacy
 
-## Without internet
-
-In the published app, `public/sw.js` keeps the page and all its files on the phone, and replaces them when a new version has arrived whole. `src/state/local.ts` keeps the data and the changes that still have to be sent. If another device saved something in the meantime, `src/state/changes.ts` repeats the changes on top of it.
-
-`npm run dev` does not keep the page.
-
-## Security headers
-
-`public/_headers` only allows the app's own scripts, and the one inside `index.html` by its hash. After changing that script, `npm test` fails until the hash is updated.
-
-## Built with
-
-React, TypeScript, SCSS modules, Radix (Themes and Primitives), Lucide icons, React Router, i18next, Recharts, Vite and ESLint. The server uses Cloudflare Workers and D1.
-
-TypeScript stays on 6.0 and ESLint on 9, because typescript-eslint and eslint-plugin-jsx-a11y do not support newer versions yet. The Cloudflare plugin for Vite stays on version 1, because version 2 no longer reads `wrangler.jsonc`.
-
-## Styles
-
-- `src/styles/_foundations.scss`: raw colours. Only the tokens file may use them.
-- `src/styles/_tokens.scss`: semantic tokens, such as `--primary` and `--accent`. Components use these.
-- `src/styles/_radix-theme.scss`: points the Radix theme at the tokens.
-- `src/styles/radix.css`: loads Radix in its own CSS layer, so Cacho styles always win.
-
-Radix calls its main colour "accent". In Cacho that is brown. The yellow `--accent` marks what is next, on or selected.
-
-The dark theme is the second block in `_tokens.scss`. Components use the same tokens in both themes, so they need no dark styles of their own.
-
-## Texts
-
-The texts are in `src/i18n/en.ts` and `src/i18n/pt.ts`, with i18next. TypeScript reports a text that is missing in Portuguese. Reminders use them too. The texts of the sign-in email are in `worker/email.ts`.
+- Sign-in uses a code sent by email, so there are no passwords. Only emails on a private list can enter.
+- The AI gets the names of the foods, without the email, the weight or anything else.
+- Everyone can download their data or delete their account in Settings.
+- Keys are stored as Cloudflare secrets, outside the repository.
 
 ## Folders
 
-- `src/`: the app
-- `worker/`: the server, and the changes to its database in `worker/migrations`
-- `public/sw.js`: opens the app without internet, and shows reminders while it is closed
-- `scripts/`: creates the key for reminders
+| Folder | What is there |
+| --- | --- |
+| `src/screens`, `src/components` | The interface |
+| `src/data` | The rules: suggestions, snack times, reminders and progress |
+| `src/state` | Data on the phone, saving and working offline |
+| `src/i18n` | The texts in Portuguese and English |
+| `src/styles` | Colours and other design tokens, for both themes |
+| `worker` | The server, with the database changes in `worker/migrations` |

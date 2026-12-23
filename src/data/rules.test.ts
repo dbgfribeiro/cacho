@@ -1,49 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { reducer } from '../state/reducer';
 import { daysBetween, weekOf } from './dates';
-import { addMinutes, closestFirst, dayProgress, favouriteFirst, ideasFor, daysSinceTrained, extraFor, isSkipped, isUnanswered, laterTime, mealNow, nextSnack, parseWeight, recentWeights, shoppingList, snacksOver, weekLog, weightScale, snackTime, workoutsInWeek } from './rules';
+import { addMinutes, dayProgress, favouriteFirst, daysSinceTrained, extraFor, isSkipped, isUnanswered, laterTime, mealNow, nextSnack, parseWeight, recentWeights, shoppingList, snacksOver, weekLog, weightScale, snackTime, workoutsInWeek } from './rules';
 import type { AppData } from './types';
 import { upgrade } from './upgrade';
 import { offered } from './areas';
-import { pairings } from './pairings';
+import { ideasFor } from './ideas';
 import { sampleData } from './sample';
 import { starterData } from './starter';
 
 const today = '2026-12-23'; // A Wednesday.
 const data = sampleData(today);
-const ideas = (state = data) => ideasFor(state, pairings).map(({ id }) => id);
-
-describe('suggestions', () => {
-  it('only uses foods available in the current space', () => {
-    expect(ideas()[0]).toBe('bananaPeanuts');
-    expect(ideas()).not.toContain('yoghurtGranola');
-    expect(ideas(reducer(data, { type: 'chooseSpace', id: 'home' }))[0]).toBe('granolaMilk');
-  });
-
-  it('suggests a food the person added, on its own', () => {
-    const added = reducer(data, { type: 'addFood', id: 'x', spaceId: 'office', name: 'Dates' });
-    expect(ideas(added)).toContain('Dates');
-  });
-
-  it('keeps the food that is left when another is missing', () => {
-    const without = reducer(data, { type: 'markMissing', names: ['Peanuts'] });
-    expect(closestFirst(ideasFor(without, pairings), ['Bananas'])[0]?.id).toBe('bananaGranola');
-    const noBananas = reducer(data, { type: 'markMissing', names: ['Bananas'] });
-    expect(closestFirst(ideasFor(noBananas, pairings), ['Peanuts'])[0]?.id).toBe('applePeanuts');
-  });
-
-  it('pairs foods written in Portuguese, and keeps the names the person used', () => {
-    const foods = ['Banana', 'Amendoins', 'Pão', 'queijo'].map((name) => ({ id: name, name, spaceId: 'office', available: true }));
-    expect(ideasFor({ foods, spaceId: 'office' }, pairings).slice(0, 2)).toEqual([
-      { id: 'bananaPeanuts', pairing: 'bananaPeanuts', foods: ['Banana', 'Amendoins'] },
-      { id: 'cheeseSandwich', pairing: 'cheeseSandwich', foods: ['Pão', 'queijo'] },
-    ]);
-  });
-
-  it('has nothing to suggest when a space is empty', () => {
-    expect(ideas(reducer(data, { type: 'addSpace', id: 'gym', name: 'Gym' }))).toEqual([]);
-  });
-});
 
 describe('stock and shopping', () => {
   it('only changes the current space', () => {
@@ -85,7 +52,7 @@ describe('stock and shopping', () => {
 describe('a new account', () => {
   it('starts with one empty space and the suggested snack times', () => {
     const start = starterData(today);
-    expect(ideasFor(start, pairings)).toEqual([]);
+    expect(ideasFor(start)).toEqual([]);
     expect(start.snacks.map((snack) => snackTime(snack, start.mainMeals))).toEqual(['10:30', '16:30']);
     expect(weekLog(start, today).reduce((sum, { eaten }) => sum + eaten, 0)).toBe(0);
   });
@@ -206,12 +173,12 @@ describe('snack times', () => {
   it('adds one more food after a skipped snack, from the same space', () => {
     const extra = (state: AppData, now = '16:30', id = 'afternoon') => {
       const snack = state.snacks.find((one) => one.id === id);
-      return snack && extraFor(state, snack, ideasFor(state, pairings)[0], now);
+      return snack && extraFor(state, snack, ideasFor(state)[0], now);
     };
     // Bananas and peanuts are the suggestion, so something that is neither fruit nor nuts goes first.
     expect(extra(nothingEaten)).toBe('Milk');
     expect(extra(reducer(nothingEaten, { type: 'markMissing', names: ['Milk'] }))).toBe('Apples');
-    expect(extra(reducer(nothingEaten, { type: 'chooseSpace', id: 'home' }))).toBe('Yoghurt');
+    expect(extra(reducer(nothingEaten, { type: 'chooseSpace', id: 'home' }))).toBe('Milk');
     // Not before the snack is skipped, after it is logged late, for the skipped snack itself, or with the setting off.
     expect(extra(nothingEaten, '12:59')).toBeUndefined();
     expect(extra(reducer(nothingEaten, { type: 'eat', snackId: 'morning' }))).toBeUndefined();

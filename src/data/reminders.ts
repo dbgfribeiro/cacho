@@ -1,6 +1,6 @@
 import { reducer } from '../state/reducer';
-import { pairings } from './pairings';
-import { dueTime, extraFor, ideasFor, isSkipped } from './rules';
+import { ideasFor } from './ideas';
+import { dueTime, extraFor, isSkipped } from './rules';
 import { asksTomorrow, eveningTime, firstWorkoutIdea, foodBefore, planFor } from './training';
 import type { AppData, Snack, SnackIdea } from './types';
 import { totalMl, WATER_TIMES } from './water';
@@ -42,7 +42,7 @@ export function localTime(at: number, timeZone: string) {
 
 /** What Today suggests first. */
 export const firstIdea = (data: Pick<AppData, 'foods' | 'spaceId' | 'hiddenIdeas'>) =>
-  ideasFor(data, pairings).find(({ id }) => !data.hiddenIdeas.includes(id));
+  ideasFor(data).find(({ id }) => !data.hiddenIdeas.includes(id));
 
 /** What to remind about now: snacks, water while the goal of the day is not reached, and training. The server runs this every minute, with the same rules as the app. */
 export function dueReminders(saved: AppData, timeZone: string, now: number, since: number): DueReminder[] {

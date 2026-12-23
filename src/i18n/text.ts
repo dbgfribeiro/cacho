@@ -1,6 +1,7 @@
 // Dates, numbers and sentences in the current language. Components that use these also call useTranslation,
 // so they show the new language as soon as it changes.
 import { parseDay } from '../data/dates';
+import { titleOf } from '../data/ideas';
 import type { Area, Category, SnackIdea, Space } from '../data/types';
 import { currentLanguage, i18n } from './index';
 
@@ -45,5 +46,4 @@ export const categoryName = ({ name, preset }: Category) => (preset ? i18n.t(`ca
 export const placeText = (space: Space) =>
   space.preset ? i18n.t(`places.${space.preset}.at`) : i18n.t('places.other', { name: space.name });
 
-/** Foods suggested on their own keep the name the person gave them. */
-export const ideaTitle = ({ pairing, foods }: SnackIdea) => (pairing ? i18n.t(`ideas.${pairing}`) : (foods[0] ?? ''));
+export const ideaTitle = (idea: SnackIdea) => titleOf(idea, { with: i18n.t('ideas.with'), and: i18n.t('ideas.and') });

@@ -11,7 +11,7 @@ import { sendDue } from './reminders';
 
 const pair = (await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify'])) as CryptoKeyPair;
 const jwk = (await crypto.subtle.exportKey('jwk', pair.privateKey)) as JsonWebKey;
-const proxy = await getPlatformProxy<Env>({ persist: false });
+const proxy = await getPlatformProxy<Env>({ persist: false, remoteBindings: false });
 const env: Env = { DB: proxy.env.DB, ALLOWED_EMAILS: 'ana@example.com, rui@example.com', VAPID_JWK: JSON.stringify(jwk) };
 const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
 const problems = vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -91,11 +91,11 @@ describe('reminders', () => {
     await Promise.all([sendDue(env, at('10:30:01')), sendDue(env, at('10:30:02'))]);
     await sendDue(env, at('10:31:01'));
     expect(sent()).toEqual([
-      { id: expect.any(String) as string, title: 'Time for your morning snack', body: 'Banana and some peanuts', url: '/snacks/morning' },
+      { id: expect.any(String) as string, title: 'Time for your morning snack', body: 'Banana and peanuts', url: '/snacks/morning' },
     ]);
     await sendDue(env, at('16:30:00'));
     // The morning one was not logged, so this one comes with a small extra.
-    expect(sent()[1]).toMatchObject({ body: 'Banana and some peanuts. Small extra: Milk', url: '/snacks/afternoon' });
+    expect(sent()[1]).toMatchObject({ body: 'Banana and peanuts. Small extra: Milk', url: '/snacks/afternoon' });
   });
 
   it('are signed for the service of the phone', async () => {
@@ -127,7 +127,7 @@ describe('reminders', () => {
   it('start again the next day, from the favourite space, even if the app was not opened', async () => {
     await start([{ type: 'eat', snackId: 'morning' }, { type: 'chooseSpace', id: 'home' }]);
     await sendDue(env, at('10:30:00', '2026-12-24'));
-    expect(sent()[0]?.body).toBe('Banana and some peanuts');
+    expect(sent()[0]?.body).toBe('Banana and peanuts');
   });
 
   it('use the clock and language of the phone, also in summer time', async () => {
@@ -135,7 +135,7 @@ describe('reminders', () => {
     await sendDue(env, at('10:30:00', '2027-07-01'));
     expect(push).not.toHaveBeenCalled();
     await sendDue(env, at('09:30:00', '2027-07-01'));
-    expect(sent()[0]).toMatchObject({ title: 'Hora do lanche da manhã', body: 'Banana e amendoins' });
+    expect(sent()[0]).toMatchObject({ title: 'Hora do lanche da manhã', body: 'Banana e peanuts' });
   });
 
   it('suggest a shop when there is nothing left', async () => {
@@ -181,7 +181,7 @@ describe('reminders', () => {
   it('suggest food an hour before a planned workout, unless a snack is close enough', async () => {
     const cookie = await start([{ type: 'planWorkout', date: '2026-12-24', time: '19:00' }]);
     await sendDue(env, at('18:00:00', '2026-12-24'));
-    expect(sent()[0]).toMatchObject({ title: 'Eat before your workout at 19:00', body: 'Banana and a granola bar', url: '/snacks/before' });
+    expect(sent()[0]).toMatchObject({ title: 'Eat before your workout at 19:00', body: 'Banana and granola bar', url: '/snacks/before' });
     const close = reducer(sampleData(today), { type: 'planWorkout', date: '2026-12-24', time: '18:15' });
     await call('PUT', '/api/data', cookie, { data: close, version: 1 });
     await sendDue(env, at('17:15:00', '2026-12-24'));

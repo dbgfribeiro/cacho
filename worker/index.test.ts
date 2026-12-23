@@ -4,7 +4,7 @@ import { getPlatformProxy } from 'wrangler';
 import { requestCode, signIn } from './auth';
 import worker from './index';
 
-const proxy = await getPlatformProxy<Env>({ persist: false });
+const proxy = await getPlatformProxy<Env>({ persist: false, remoteBindings: false });
 const env: Env = { DB: proxy.env.DB, ALLOWED_EMAILS: 'ana@example.com, rui@example.com' };
 const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
 const lastCode = () => /\d{6}/.exec(String(log.mock.lastCall?.[0]))?.[0] ?? '';
@@ -216,5 +216,68 @@ describe('privacy', () => {
     expect(await read(rui)).toMatchObject({ email: 'rui@example.com', data: { weight: 90 } });
     // Signing in again starts from nothing.
     expect((await read(await enter('ana@example.com'))).data).toBeNull();
+  });
+});
+
+describe('snack ideas', () => {
+  const foods = ['Queijo', 'Pão', 'Pitanga'];
+  const reply = (content: unknown) => ({ choices: [{ message: { content: typeof content === 'string' ? content : JSON.stringify(content) } }] });
+  const good = { alone: [3], together: [{ foods: [2, 1], join: 'with' }] };
+  const run = vi.fn<NonNullable<Env['AI']>['run']>();
+  const problems = vi.spyOn(console, 'error');
+  beforeEach(() => {
+    env.AI = { run };
+    run.mockReset().mockResolvedValue(reply(good));
+    problems.mockReset().mockImplementation(() => undefined);
+  });
+  afterAll(() => {
+    env.AI = undefined;
+    problems.mockRestore();
+  });
+
+  it('come back with the names, and only the names were sent', async () => {
+    const cookie = await enter('ana@example.com');
+    const response = await call('POST', '/api/ideas', { cookie, body: { foods } });
+    expect(await response.json()).toEqual({ asked: foods, alone: ['Pitanga'], together: [{ foods: ['Pão', 'Queijo'], join: 'with' }] });
+    expect(JSON.stringify(run.mock.calls)).toContain('1. Queijo');
+    expect(JSON.stringify(run.mock.calls)).not.toContain('ana@');
+  });
+
+  it('are only for people who signed in, and need foods', async () => {
+    expect((await call('POST', '/api/ideas', { body: { foods } })).status).toBe(401);
+    const cookie = await enter('ana@example.com');
+    for (const wrong of [undefined, [], [1], [''], 'Pão']) expect((await call('POST', '/api/ideas', { cookie, body: { foods: wrong } })).status).toBe(400);
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('leave out what is not in the list', async () => {
+    const cookie = await enter('ana@example.com');
+    run.mockResolvedValue(reply({ alone: [0, 9, 'x', 3], together: [{ foods: [2, 9], join: 'with' }, { foods: [1, 1], join: 'and' }, { foods: [3] }, 'x', { foods: [1, 3], join: 'odd' }] }));
+    const response = await call('POST', '/api/ideas', { cookie, body: { foods } });
+    expect(await response.json()).toEqual({ asked: foods, alone: ['Pitanga'], together: [{ foods: ['Queijo', 'Pitanga'], join: 'and' }] });
+  });
+
+  it('try another model when the first one fails, and then give up', async () => {
+    const cookie = await enter('ana@example.com');
+    run.mockRejectedValueOnce(new Error('busy')).mockResolvedValueOnce({ response: good });
+    expect((await call('POST', '/api/ideas', { cookie, body: { foods } })).status).toBe(200);
+    run.mockResolvedValue(reply('Sorry, no'));
+    expect((await call('POST', '/api/ideas', { cookie, body: { foods } })).status).toBe(502);
+    expect(run).toHaveBeenCalledTimes(4);
+    env.AI = undefined;
+    expect((await call('POST', '/api/ideas', { cookie, body: { foods } })).status).toBe(502);
+  });
+
+  it('stop at the limit for the day, for one person and for everyone', async () => {
+    const cookie = await enter('ana@example.com');
+    const ask = async (who: string) => (await call('POST', '/api/ideas', { cookie: who, body: { foods } })).status;
+    expect(await ask(cookie)).toBe(200);
+    await env.DB.prepare('UPDATE idea_requests SET count = 30').run();
+    expect(await ask(cookie)).toBe(429);
+    const other = await enter('rui@example.com');
+    expect(await ask(other)).toBe(200);
+    await env.DB.prepare('UPDATE idea_requests SET count = 299').run();
+    expect(await ask(other)).toBe(429);
+    expect(run).toHaveBeenCalledTimes(2);
   });
 });

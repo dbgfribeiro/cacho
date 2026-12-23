@@ -73,17 +73,10 @@ export const pt: Translation = {
     change: 'Mudar',
     done: 'Pronto',
   },
+  /** Between foods, such as "Bread with cheese and ham". */
   ideas: {
-    bananaPeanuts: 'Banana e amendoins',
-    bananaGranola: 'Banana e barra de granola',
-    applePeanuts: 'Maçã e amendoins',
-    granolaMilk: 'Barra de granola e leite',
-    yoghurtGranola: 'Iogurte e barra de granola',
-    appleCashews: 'Maçã e cajus',
-    crackersPeanuts: 'Bolachas e amendoins',
-    crackersMilk: 'Bolachas e leite',
-    cheeseSandwich: 'Sandes de queijo',
-    eggsToast: 'Ovos com torradas',
+    with: 'com',
+    and: 'e',
   },
   signIn: {
     title: 'Entrar',
@@ -236,6 +229,8 @@ export const pt: Translation = {
     shop: 'Algo de uma loja',
     extra: 'Pequeno extra: {{food}}',
     seenAll: 'Já viste tudo o que tens {{place}}.',
+    /** There is food, but nothing that goes together. */
+    noMatch: 'O que tens {{place}} não dá para fazer um lanche.',
     outOf: 'Já não tens nada para lanchar {{place}}.',
     shopTip: 'Compra uma banana ou um iogurte numa loja.',
     whichMissing: 'O que não tens?',

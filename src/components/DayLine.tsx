@@ -1,51 +1,104 @@
-import { Banana, Check, Utensils } from 'lucide-react';
+import { Banana, Check, SkipForward, Utensils } from 'lucide-react';
 import { VisuallyHidden } from 'radix-ui';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { foodIcon } from '../data/foodIcons';
-import { dueTime, nextSnack } from '../data/rules';
-import type { AppData, Food } from '../data/types';
+import { dueTime, isSkipped, mealNow, nextSnack } from '../data/rules';
+import type { Food, MainMeals, Snack } from '../data/types';
+import { useAppState } from '../state/appState';
 import { Badge } from './Badge';
+import { Button } from './Button';
 import styles from './DayLine.module.scss';
+import { Sheet } from './Sheet';
 
-/** The day from left to right. Lunch and dinner are only there to show where the snacks fit. */
-export function DayLine({ snacks, mainMeals, food }: Pick<AppData, 'snacks' | 'mainMeals'> & {
+interface DayLineProps {
+  now: string;
   /** The first food of the next snack, for its picture. */
   food?: Pick<Food, 'name' | 'icon'>;
-}) {
+}
+
+/** The day from left to right. A snack whose time has come can be tapped, to log it late. */
+export function DayLine({ now, food }: DayLineProps) {
   const { t } = useTranslation();
-  const next = nextSnack({ snacks, mainMeals });
+  const { data, dispatch, notify } = useAppState();
+  const { snacks, mainMeals } = data;
+  const [asking, setAsking] = useState<Snack['id']>();
+  const asked = snacks.find(({ id }) => id === asking);
+  const meal = mealNow(mainMeals, now);
+  const next = meal ? undefined : nextSnack(data, now);
+  const mainMeal = (id: keyof MainMeals) => ({ time: mainMeals[id], id, snack: undefined });
   const stops = [
-    ...snacks.map((snack) => ({ time: dueTime(snack, mainMeals), name: snack.name, snack })),
-    { time: mainMeals.lunch, name: t('today.lunch'), snack: undefined },
-    { time: mainMeals.dinner, name: t('today.dinner'), snack: undefined },
+    ...snacks.map((snack) => ({ time: dueTime(snack, mainMeals), id: snack.id, snack })),
+    mainMeal('lunch'),
+    mainMeal('dinner'),
   ].sort((a, b) => a.time.localeCompare(b.time));
 
+  const snackStop = (snack: Snack, time: string) => {
+    const skipped = isSkipped(snack, mainMeals, now);
+    const status = snack.eaten ? t('today.eaten') : skipped ? t('today.skipped') : snack.movedTo && t('today.moved');
+    const content = (
+      <>
+        <Badge
+          large
+          icon={snack.eaten ? Check : skipped ? SkipForward : snack === next && food ? foodIcon(food) : Banana}
+          tone={snack.eaten ? 'done' : skipped ? 'quiet' : snack === next ? 'strong' : 'soft'}
+        />
+        <time>{time}</time>
+        <small>
+          <VisuallyHidden.Root>{snack.name} </VisuallyHidden.Root>
+          {status ?? <span aria-hidden>{t('today.snack')}</span>}
+        </small>
+      </>
+    );
+    if (snack.eaten || now < time) return content;
+    return (
+      <button
+        type="button"
+        className={styles.late}
+        onClick={() => {
+          setAsking(snack.id);
+        }}
+      >
+        {content}
+      </button>
+    );
+  };
+
   return (
-    <ol className={styles.line}>
-      {stops.map(({ time, name, snack }) => (
-        <li key={name} className={snack ? undefined : styles.meal}>
-          {snack ? (
-            <Badge
-              large
-              icon={snack.eaten ? Check : snack === next && food ? foodIcon(food) : Banana}
-              tone={snack.eaten ? 'done' : snack === next ? 'strong' : 'soft'}
-            />
-          ) : (
-            <Badge large icon={Utensils} tone="quiet" />
-          )}
-          <time>{time}</time>
-          <small>
+    <>
+      <ol className={styles.line}>
+        {stops.map(({ time, id, snack }) => (
+          <li key={id} className={snack || id === meal ? undefined : styles.meal}>
             {snack ? (
-              <>
-                <VisuallyHidden.Root>{name}, </VisuallyHidden.Root>
-                {snack.eaten ? t('today.eaten') : snack.movedTo ? t('today.moved') : <span aria-hidden>{t('today.snack')}</span>}
-              </>
+              snackStop(snack, time)
             ) : (
-              name
+              <>
+                <Badge large icon={Utensils} tone={id === meal ? 'strong' : 'quiet'} />
+                <time>{time}</time>
+                <small>{t(`today.${id}`)}</small>
+              </>
             )}
-          </small>
-        </li>
-      ))}
-    </ol>
+          </li>
+        ))}
+      </ol>
+      <Sheet
+        title={asked ? t('today.askLate', { snack: asked.name.toLowerCase() }) : ''}
+        open={asked !== undefined}
+        onOpenChange={() => {
+          setAsking(undefined);
+        }}
+      >
+        <Button
+          onClick={() => {
+            if (!asked) return;
+            dispatch({ type: 'eat', snackId: asked.id });
+            notify(t('suggestion.logged', { snack: asked.name }));
+            setAsking(undefined);
+          }}
+        >
+          {t('suggestion.ate')}
+        </Button>
+      </Sheet>
+    </>
   );
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { reducer } from '../state/reducer';
 import { daysBetween, weekOf } from './dates';
-import { addMinutes, closestFirst, favouriteFirst, ideasFor, daysSinceTrained, nextSnack, parseWeight, recentWeights, shoppingList, weekLog, snackTime, workoutsInWeek } from './rules';
+import { addMinutes, closestFirst, favouriteFirst, ideasFor, daysSinceTrained, isSkipped, laterTime, mealNow, nextSnack, parseWeight, recentWeights, shoppingList, weekLog, snackTime, workoutsInWeek } from './rules';
 import { offered } from './areas';
 import { pairings } from './pairings';
 import { sampleData } from './sample';
@@ -134,8 +134,40 @@ describe('snack times', () => {
   });
 
   it('goes to the next snack that has not been eaten', () => {
-    expect(nextSnack(data)?.id).toBe('afternoon');
-    expect(nextSnack(reducer(data, { type: 'eat', snackId: 'afternoon' }))).toBeUndefined();
+    expect(nextSnack(data, '09:00')?.id).toBe('afternoon');
+    expect(nextSnack(reducer(data, { type: 'eat', snackId: 'afternoon' }), '09:00')).toBeUndefined();
+  });
+
+  const nothingEaten = { ...data, snacks: data.snacks.map((snack) => ({ ...snack, eaten: false })) };
+  const { mainMeals, snacks } = nothingEaten;
+
+  it('skips the morning snack at lunch, and the afternoon one at dinner', () => {
+    const at = (now: string) => [nextSnack(nothingEaten, now)?.id, ...snacks.map((snack) => isSkipped(snack, mainMeals, now))];
+    expect(at('12:59')).toEqual(['morning', false, false]);
+    expect(at('13:00')).toEqual(['afternoon', true, false]);
+    expect(at('20:00')).toEqual([undefined, true, true]);
+    expect(data.snacks.map((snack) => isSkipped(snack, mainMeals, '23:00'))).toEqual([false, true]);
+  });
+
+  it('counts a skipped snack that is logged late', () => {
+    const late = reducer(nothingEaten, { type: 'eat', snackId: 'morning' });
+    expect(late.snacks.map((snack) => isSkipped(snack, mainMeals, '15:00'))).toEqual([false, false]);
+    expect(weekLog(late, today).find(({ date }) => date === today)).toMatchObject({ eaten: 1, planned: 2 });
+  });
+
+  it('is time for a meal from 30 minutes before to 30 minutes after', () => {
+    const times = ['12:29', '12:30', '13:00', '13:29', '13:30', '19:29', '19:30', '20:29', '20:30'];
+    expect(times.map((time) => mealNow(mainMeals, time))).toEqual([
+      undefined, 'lunch', 'lunch', 'lunch', undefined, undefined, 'dinner', 'dinner', undefined,
+    ]);
+  });
+
+  it('only offers a later reminder that still comes before the meal', () => {
+    const later = (now: string) => snacks.map((snack) => laterTime(snack, mainMeals, 20, now));
+    expect(later('10:00')).toEqual(['10:50', '16:50']);
+    expect(later('12:00')).toEqual(['12:20', '16:50']);
+    expect(later('12:45')).toEqual([undefined, '16:50']);
+    expect(later('23:50')).toEqual([undefined, undefined]);
   });
 
   it('adds minutes across the hour and midnight', () => {

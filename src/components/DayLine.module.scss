@@ -1,3 +1,5 @@
+@use '../styles/mixins' as *;
+
 .line {
   position: relative;
   display: grid;
@@ -34,6 +36,25 @@
   small {
     color: var(--text-muted);
     font: var(--type-caption);
+  }
+}
+
+.late {
+  @include pressable;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--corner-field);
+  background: none;
+  color: inherit;
+
+  small {
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 }
 

@@ -103,9 +103,13 @@ export const pt: Translation = {
     done: 'Hoje não há mais lanches',
     lunch: 'Almoço',
     dinner: 'Jantar',
+    lunchTime: 'Hora de almoçar',
+    dinnerTime: 'Hora de jantar',
     snack: 'Lanche',
     eaten: 'Comido',
     moved: 'Adiado',
+    skipped: 'Saltado',
+    askLate: 'Comeste o {{snack}}?',
   },
   water: {
     title: 'Água',

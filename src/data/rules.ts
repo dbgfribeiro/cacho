@@ -59,10 +59,35 @@ export const snackTime = (snack: Snack, mainMeals: MainMeals) => snack.ownTime ?
 /** When the reminder is due, counting one that was moved. */
 export const dueTime = (snack: Snack, mainMeals: MainMeals) => snack.movedTo ?? snackTime(snack, mainMeals);
 
-/** The first snack that has not been eaten. */
-export function nextSnack({ snacks, mainMeals }: Pick<AppData, 'snacks' | 'mainMeals'>) {
+/** The morning snack ends at lunch, and the afternoon one at dinner. */
+const endTime = ({ id }: Snack, { lunch, dinner }: MainMeals) => (id === 'morning' ? lunch : dinner);
+
+/** Not eaten by the next main meal. It can still be logged until the day ends. */
+export const isSkipped = (snack: Snack, mainMeals: MainMeals, now: string) => !snack.eaten && now >= endTime(snack, mainMeals);
+
+/** How long before and after lunch and dinner the app shows the meal, not a snack. */
+const AROUND_MEAL = 30;
+
+/** The main meal it is time for, if any. */
+export function mealNow(mainMeals: MainMeals, now: string) {
+  const near = (id: keyof MainMeals) => {
+    const since = toMinutes(now) - toMinutes(mainMeals[id]);
+    return since >= -AROUND_MEAL && since < AROUND_MEAL;
+  };
+  return (['lunch', 'dinner'] as const).find(near);
+}
+
+/** When "Remind me" would ask again. Nothing when that is too late for this snack. */
+export function laterTime(snack: Snack, mainMeals: MainMeals, minutes: number, now: string) {
+  const due = dueTime(snack, mainMeals);
+  const from = now > due ? now : due;
+  return toMinutes(from) + minutes < toMinutes(endTime(snack, mainMeals)) ? addMinutes(from, minutes) : undefined;
+}
+
+/** The first snack that can still be eaten in time. */
+export function nextSnack({ snacks, mainMeals }: Pick<AppData, 'snacks' | 'mainMeals'>, now: string) {
   return snacks
-    .filter((snack) => !snack.eaten)
+    .filter((snack) => !snack.eaten && !isSkipped(snack, mainMeals, now))
     .sort((a, b) => dueTime(a, mainMeals).localeCompare(dueTime(b, mainMeals)))[0];
 }
 

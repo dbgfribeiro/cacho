@@ -102,9 +102,13 @@ export const en = {
     done: 'No more snacks today',
     lunch: 'Lunch',
     dinner: 'Dinner',
+    lunchTime: 'Time for lunch',
+    dinnerTime: 'Time for dinner',
     snack: 'Snack',
     eaten: 'Eaten',
     moved: 'Moved',
+    skipped: 'Skipped',
+    askLate: 'Did you eat your {{snack}}?',
   },
   water: {
     title: 'Water',

@@ -7,17 +7,20 @@ import { SpaceMenu } from '../components/SpaceMenu';
 import { WaterWidget } from '../components/WaterWidget';
 import { WorkoutWidget } from '../components/WorkoutWidget';
 import { pairings } from '../data/pairings';
-import { dueTime, ideasFor, nextSnack } from '../data/rules';
+import { dueTime, ideasFor, mealNow, nextSnack } from '../data/rules';
 import { ideaTitle } from '../i18n/text';
 import { useAppState } from '../state/appState';
+import { useNow } from '../state/useNow';
 import styles from './TodayScreen.module.scss';
 
 export function TodayScreen() {
   const { t } = useTranslation();
   const { data } = useAppState();
-  const { snacks, mainMeals } = data;
+  const { mainMeals } = data;
+  const now = useNow();
+  const meal = mealNow(mainMeals, now);
   const navigate = useNavigate();
-  const next = nextSnack(data);
+  const next = nextSnack(data, now);
   const idea = next && ideasFor(data, pairings).find(({ id }) => !data.hiddenIdeas.includes(id));
 
   return (
@@ -25,7 +28,12 @@ export function TodayScreen() {
       title={t('tabs.today')}
       action={<SpaceMenu />}
       hero={
-        next ? (
+        meal ? (
+          <>
+            <p className={styles.when}>{t('today.next', { snack: t(`today.${meal}`), time: mainMeals[meal] })}</p>
+            <h2>{t(`today.${meal}Time`)}</h2>
+          </>
+        ) : next ? (
           <>
             <p className={styles.when}>
               {t(next.movedTo ? 'today.nextAgain' : 'today.next', { snack: next.name, time: dueTime(next, mainMeals) })}
@@ -40,7 +48,7 @@ export function TodayScreen() {
         )
       }
     >
-      <DayLine snacks={snacks} mainMeals={mainMeals} food={data.foods.find(({ name }) => name === idea?.foods[0])} />
+      <DayLine now={now} food={data.foods.find(({ name }) => name === idea?.foods[0])} />
       <div className={styles.widgets}>
         <WaterWidget />
         <WorkoutWidget />

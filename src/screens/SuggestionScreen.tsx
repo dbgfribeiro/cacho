@@ -9,11 +9,12 @@ import { MissingFoods } from '../components/MissingFoods';
 import { Peel } from '../components/Peel';
 import { Sheet } from '../components/Sheet';
 import { SpaceMenu } from '../components/SpaceMenu';
-import { addMinutes, closestFirst, dueTime, ideasFor } from '../data/rules';
+import { closestFirst, ideasFor, laterTime } from '../data/rules';
 import { pairings } from '../data/pairings';
 import type { Snack, SnackIdea } from '../data/types';
 import { ideaTitle, listText, placeText } from '../i18n/text';
 import { useAppState } from '../state/appState';
+import { useNow } from '../state/useNow';
 import styles from './SuggestionScreen.module.scss';
 
 export function SuggestionScreen() {
@@ -28,6 +29,7 @@ function Suggestion({ snack }: { snack: Snack }) {
   const { data, space, dispatch, notify } = useAppState();
   const { remindMinutes, hideFor } = data.settings;
   const navigate = useNavigate();
+  const later = laterTime(snack, data.mainMeals, remindMinutes, useNow());
   // Ideas hidden by "Show another" for this suggestion. Stock does not change.
   const [skipped, setSkipped] = useState<readonly string[]>([]);
 
@@ -79,17 +81,18 @@ function Suggestion({ snack }: { snack: Snack }) {
         >
           {t('suggestion.ate')}
         </Button>
-        <Button
-          kind="glass"
-          onClick={() => {
-            const to = addMinutes(dueTime(snack, data.mainMeals), remindMinutes);
-            dispatch({ type: 'moveSnack', snackId: snack.id, to });
-            notify(t('suggestion.moved', { time: to }));
-            void navigate('/');
-          }}
-        >
-          {t('suggestion.remind', { minutes: remindMinutes })}
-        </Button>
+        {later && (
+          <Button
+            kind="glass"
+            onClick={() => {
+              dispatch({ type: 'moveSnack', snackId: snack.id, to: later });
+              notify(t('suggestion.moved', { time: later }));
+              void navigate('/');
+            }}
+          >
+            {t('suggestion.remind', { minutes: remindMinutes })}
+          </Button>
+        )}
         {idea && (
           <div className={styles.pair}>
             <Button

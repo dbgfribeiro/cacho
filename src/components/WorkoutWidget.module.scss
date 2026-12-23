@@ -55,6 +55,6 @@ button.day {
 
 .day.trained {
   border: 0;
-  background: var(--primary);
-  color: var(--accent);
+  background: var(--done);
+  color: var(--text-on-done);
 }

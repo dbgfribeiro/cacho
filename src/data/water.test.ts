@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { reducer } from '../state/reducer';
 import { sampleData } from './sample';
 import type { AppData } from './types';
-import { drinksText, litres, parseBottle, totalMl, upgrade } from './water';
+import { upgrade } from './upgrade';
+import { parseBottle, totalMl } from './water';
 
 const data = sampleData('2026-12-23');
-const glass = { kind: 'glass', ml: 250 } as const;
 const bottle = { kind: 'bottle', ml: 750 } as const;
 
 describe('water', () => {
@@ -22,19 +22,9 @@ describe('water', () => {
     expect([tomorrow.drinks, tomorrow.settings.bottleMl]).toEqual([[], 500]);
   });
 
-  it('says what was drunk', () => {
-    expect([[], [glass], [bottle, bottle], [glass, bottle, glass]].map(drinksText)).toEqual([
-      'Nothing yet',
-      '1 glass',
-      '2 bottles',
-      '2 glasses and 1 bottle',
-    ]);
-  });
-
   it('reads millilitres and litres', () => {
     expect(['750', ' 0.5 ', '0,75', '1', '1.5'].map(parseBottle)).toEqual([750, 500, 750, 1000, 1500]);
     expect(['', '0', '20', '9000', 'big'].map(parseBottle)).toEqual(Array(5).fill(undefined));
-    expect([1500, 1250, 330, 0].map(litres)).toEqual(['1.5', '1.25', '0.33', '0']);
   });
 
   it('turns glasses saved by the published version into drinks', () => {
@@ -43,5 +33,15 @@ describe('water', () => {
     const old = { ...rest, drinks: undefined, glasses: 3, settings: oldSettings } as unknown as AppData;
     expect(upgrade(old)).toEqual(data);
     expect(upgrade(data)).toBe(data);
+  });
+
+  it('gives the starting workout types to data saved without them', () => {
+    expect(upgrade({ ...data, areas: undefined } as unknown as AppData)).toEqual(data);
+  });
+
+  it('lets spaces saved with English wording follow the language', () => {
+    const spaces = [{ id: 'home', name: 'Home', at: 'at home' }, { id: 'gym', name: 'Gym' }];
+    const old = { ...data, spaces } as unknown as AppData;
+    expect(upgrade(old)).toEqual({ ...data, spaces: [{ id: 'home', name: 'Home', preset: 'home' }, { id: 'gym', name: 'Gym' }] });
   });
 });

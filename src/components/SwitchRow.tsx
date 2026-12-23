@@ -1,6 +1,7 @@
 import { Switch } from '@radix-ui/themes';
 import type { LucideIcon } from 'lucide-react';
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Badge } from './Badge';
 import styles from './SwitchRow.module.scss';
 
@@ -17,8 +18,9 @@ interface SwitchRowProps {
 }
 
 export function SwitchRow({ label, icon, checked, onChange, note, disabled = false, failed = false }: SwitchRowProps) {
+  const { t } = useTranslation();
   const id = useId();
-  const text = failed ? "That didn't save" : note;
+  const text = failed ? t('common.didNotSave') : note;
   return (
     <div className={[styles.row, failed && styles.failed].filter(Boolean).join(' ')}>
       {icon && (

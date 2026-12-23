@@ -1,4 +1,5 @@
 import { Minus, Plus } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { IconButton } from './IconButton';
 import styles from './Stepper.module.scss';
 
@@ -14,12 +15,13 @@ interface StepperProps {
 }
 
 export function Stepper({ label, value, min, max, step = 1, format = String, onChange }: StepperProps) {
+  const { t } = useTranslation();
   return (
     <div className={styles.row} role="group" aria-label={label}>
       <span className={styles.label}>{label}</span>
       <IconButton
         icon={Minus}
-        label="Less"
+        label={t('common.less')}
         disabled={value <= min}
         onClick={() => {
           onChange(value - step);
@@ -28,7 +30,7 @@ export function Stepper({ label, value, min, max, step = 1, format = String, onC
       <output>{format(value)}</output>
       <IconButton
         icon={Plus}
-        label="More"
+        label={t('common.more')}
         disabled={value >= max}
         onClick={() => {
           onChange(value + step);

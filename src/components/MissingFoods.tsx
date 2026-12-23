@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from './Button';
 import { CheckRow } from './CheckRow';
 
@@ -9,6 +10,7 @@ interface MissingFoodsProps {
 
 /** Asks which foods in a suggestion have run out. */
 export function MissingFoods({ foods, onConfirm }: MissingFoodsProps) {
+  const { t } = useTranslation();
   const [missing, setMissing] = useState<readonly string[]>([]);
   return (
     <>
@@ -30,7 +32,7 @@ export function MissingFoods({ foods, onConfirm }: MissingFoodsProps) {
           onConfirm(missing);
         }}
       >
-        Show something else
+        {t('suggestion.somethingElse')}
       </Button>
     </>
   );

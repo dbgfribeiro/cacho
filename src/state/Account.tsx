@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '../components/Button';
 import { SignInScreen } from '../screens/SignInScreen';
 import { StartScreen } from '../screens/StartScreen';
@@ -9,6 +10,7 @@ type Status = 'loading' | 'failed' | 'signed-out' | Saved;
 
 /** Loads the person's data, or asks them to sign in. */
 export function Account({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
   const [status, setStatus] = useState<Status>('loading');
 
   const open = useCallback(async () => {
@@ -29,9 +31,9 @@ export function Account({ children }: { children: ReactNode }) {
   if (status === 'signed-out') return <SignInScreen onDone={open} />;
   if (status === 'failed')
     return (
-      <StartScreen title="Cacho can't load your data">
-        <p>Check your connection and try again.</p>
-        <Button onClick={() => void open()}>Try again</Button>
+      <StartScreen title={t('errors.cannotLoad')}>
+        <p>{t('errors.checkConnection')}</p>
+        <Button onClick={() => void open()}>{t('common.tryAgain')}</Button>
       </StartScreen>
     );
   return (

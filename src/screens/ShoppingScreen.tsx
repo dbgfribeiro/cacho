@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '../components/Button';
 import { CheckRow } from '../components/CheckRow';
 import { ChipGroup } from '../components/ChipGroup';
@@ -13,10 +14,12 @@ import { useAppState } from '../state/appState';
 const ALL = 'all';
 
 export function ShoppingScreen() {
+  const { t } = useTranslation();
   const { data, dispatch, notify } = useAppState();
   const [tab, setTab] = useState(ALL);
   const [ticked, setTicked] = useState<readonly string[]>([]);
   const [putting, setPutting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const items = shoppingList(data.foods);
   const bought = items.filter(({ name }) => ticked.includes(name));
@@ -30,28 +33,26 @@ export function ShoppingScreen() {
   const note = (spaceIds: readonly string[]) => {
     if (tab === ALL) return names(spaceIds);
     const others = spaceIds.filter((id) => id !== tab);
-    return others.length > 0 ? `Also for ${names(others)}` : undefined;
+    return others.length > 0 ? t('shopping.alsoFor', { names: names(others) }) : undefined;
   };
 
   return (
     <Page
-      title="Shopping list"
+      title={t('shopping.title')}
       back="/spaces"
       hero={
         items.length === 0 ? (
-          <h2>Nothing to buy</h2>
+          <h2>{t('shopping.nothing')}</h2>
         ) : (
           <>
-            <h2>
-              {shown.length || 'No'} {shown.length === 1 ? 'food' : 'foods'} to buy
-            </h2>
-            <ChipGroup label="Space" options={[{ id: ALL, name: 'All' }, ...spaces]} value={tab} onChange={setTab} floating />
+            <h2>{t('shopping.toBuy', { count: shown.length })}</h2>
+            <ChipGroup label={t('common.space')} options={[{ id: ALL, name: t('shopping.all') }, ...spaces]} value={tab} onChange={setTab} floating />
           </>
         )
       }
     >
-      {items.length === 0 && <p>Foods you run out of show up here.</p>}
-      {items.length > 0 && shown.length === 0 && <p>Nothing to buy for {names([tab])}.</p>}
+      {items.length === 0 && <p>{t('shopping.about')}</p>}
+      {items.length > 0 && shown.length === 0 && <p>{t('shopping.nothingFor', { name: names([tab]) })}</p>}
       {shown.length > 0 && (
         <div>
           {shown.map(({ name, spaceIds }) => (
@@ -69,18 +70,26 @@ export function ShoppingScreen() {
         </div>
       )}
       {bought.length > 0 && (
-        <FloatingAction>
+        <FloatingAction row>
           <Button
             floating
             onClick={() => {
               setPutting(true);
             }}
           >
-            Put away {bought.length} {bought.length === 1 ? 'food' : 'foods'}
+            {t('shopping.putAway', { count: bought.length })}
+          </Button>
+          <Button
+            kind="glass"
+            onClick={() => {
+              setDeleting(true);
+            }}
+          >
+            {t('shopping.delete')}
           </Button>
         </FloatingAction>
       )}
-      <Sheet title="Where do they go?" open={putting} onOpenChange={setPutting}>
+      <Sheet title={t('shopping.where')} open={putting} onOpenChange={setPutting}>
         <PutAway
           items={bought}
           spaces={spaces}
@@ -88,9 +97,36 @@ export function ShoppingScreen() {
             dispatch({ type: 'putAway', items: chosen });
             setTicked([]);
             setPutting(false);
-            notify(chosen.length === 1 ? 'Food put away.' : `${String(chosen.length)} foods put away.`);
+            notify(t('shopping.done', { count: chosen.length }));
           }}
         />
+      </Sheet>
+      <Sheet title={t('shopping.deleteQuestion', { count: bought.length, name: bought[0]?.name })} open={deleting} onOpenChange={setDeleting}>
+        <div>
+          {bought.map(({ name, spaceIds }) => (
+            <p key={name}>{t('shopping.deleteFrom', { name, spaces: names(spaceIds) })}</p>
+          ))}
+        </div>
+        <p>{t('shopping.deleteAbout', { count: bought.length })}</p>
+        <Button
+          kind="danger"
+          onClick={() => {
+            dispatch({ type: 'removeMissing', names: bought.map(({ name }) => name) });
+            setTicked([]);
+            setDeleting(false);
+            notify(t('shopping.deleted', { count: bought.length }));
+          }}
+        >
+          {t('shopping.delete')}
+        </Button>
+        <Button
+          kind="soft"
+          onClick={() => {
+            setDeleting(false);
+          }}
+        >
+          {t('editSpace.keep')}
+        </Button>
       </Sheet>
     </Page>
   );

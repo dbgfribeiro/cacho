@@ -6,8 +6,8 @@
   // The panel covers the last part with its round corners.
   padding: var(--screen-top) var(--margin-screen) calc(var(--space-4) + var(--corner-sheet));
   overflow: hidden;
-  background: var(--accent);
-  color: var(--text-on-accent);
+  background: var(--cover);
+  color: var(--text-on-cover);
   isolation: isolate;
 
   h2 {
@@ -29,6 +29,16 @@
     font: var(--type-title);
     letter-spacing: -0.01em;
     overflow-wrap: anywhere;
+  }
+}
+
+.wide {
+  @media (max-width: 374px) {
+    flex-wrap: wrap;
+
+    h1 {
+      flex-basis: 100%;
+    }
   }
 }
 

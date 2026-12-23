@@ -1,6 +1,8 @@
+import { offered } from '../data/areas';
 import { addDays, daysBetween } from '../data/dates';
 import { fitsAround, sameName } from '../data/rules';
-import type { AppData, Drink, Food, MainMeals, Settings, Snack, Space, Workout, Weight } from '../data/types';
+import { totalMl } from '../data/water';
+import type { AppData, Area, Drink, Food, MainMeals, Settings, Snack, Space, Workout, Weight } from '../data/types';
 
 export type Action =
   /** Does nothing when the day has not changed. */
@@ -18,16 +20,21 @@ export type Action =
   | { type: 'setAvailable'; id: string; available: boolean }
   /** Takes foods out of the current space. */
   | { type: 'markMissing'; names: readonly string[] }
+  /** Takes foods off the shopping list, and out of the spaces where they ran out. */
+  | { type: 'removeMissing'; names: readonly string[] }
   | { type: 'putAway'; items: readonly { name: string; spaceIds: readonly string[] }[] }
   | { type: 'eat'; snackId: Snack['id'] }
   | { type: 'moveSnack'; snackId: Snack['id']; to: string }
   /** Without a time, the snack goes back to the suggested one. */
   | { type: 'setSnackTime'; snackId: Snack['id']; time?: string }
   | { type: 'setMainMeals'; times: Partial<MainMeals> }
-  | { type: 'hideIdea'; title: string }
+  | { type: 'hideIdea'; id: string }
   | { type: 'showIdeas' }
   | { type: 'drink'; drink: Drink }
   | { type: 'undoDrink' }
+  /** With the id of a removed area, brings that one back. */
+  | { type: 'addArea'; id: string; name: string }
+  | { type: 'removeArea'; id: string }
   | { type: 'logWorkout'; workout: Workout }
   | { type: 'logWeight'; weight: Weight }
   | { type: 'changeSettings'; settings: Partial<Settings> };
@@ -52,6 +59,7 @@ export function reducer(data: AppData, action: Action): AppData {
         date: addDays(data.day, i),
         eaten: i === 0 ? eaten : 0,
         planned: data.snacks.length,
+        waterMl: i === 0 ? totalMl(data.drinks) : 0,
       }));
       return {
         ...data,
@@ -68,8 +76,8 @@ export function reducer(data: AppData, action: Action): AppData {
     case 'addSpace':
       return { ...data, spaces: [...data.spaces, { id: action.id, name: action.name }], spaceId: action.id };
     case 'renameSpace':
-      // The old wording, such as "at the office", no longer fits the new name.
-      return { ...data, spaces: edit<Space>(data.spaces, action.id, { name: action.name, at: undefined }) };
+      // From now on it keeps this name in every language.
+      return { ...data, spaces: edit<Space>(data.spaces, action.id, { name: action.name, preset: undefined }) };
     case 'removeSpace': {
       const spaces = data.spaces.filter(({ id }) => id !== action.id);
       const [first] = spaces;
@@ -106,6 +114,11 @@ export function reducer(data: AppData, action: Action): AppData {
             : food,
         ),
       };
+    case 'removeMissing':
+      return {
+        ...data,
+        foods: data.foods.filter((food) => food.available || !action.names.some((name) => sameName(name, food.name))),
+      };
     case 'putAway':
       return {
         ...data,
@@ -131,13 +144,20 @@ export function reducer(data: AppData, action: Action): AppData {
       return { ...data, mainMeals, snacks };
     }
     case 'hideIdea':
-      return { ...data, hiddenIdeas: [...data.hiddenIdeas, action.title] };
+      return { ...data, hiddenIdeas: [...data.hiddenIdeas, action.id] };
     case 'showIdeas':
       return { ...data, hiddenIdeas: [] };
     case 'drink':
       return { ...data, drinks: [...data.drinks, action.drink] };
     case 'undoDrink':
       return { ...data, drinks: data.drinks.slice(0, -1) };
+    case 'addArea': {
+      const { id, name } = action;
+      if (data.areas.some((area) => area.id === id)) return { ...data, areas: edit<Area>(data.areas, id, { removed: undefined }) };
+      return { ...data, areas: [...data.areas, { id, name }] };
+    }
+    case 'removeArea':
+      return offered(data.areas).length > 1 ? { ...data, areas: edit<Area>(data.areas, action.id, { removed: true }) } : data;
     case 'logWorkout':
       return { ...data, workouts: [...data.workouts, action.workout] };
     case 'logWeight':

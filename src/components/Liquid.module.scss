@@ -11,7 +11,7 @@
   &::after {
     position: absolute;
     inset: 14px 0 -32px;
-    background: var(--accent);
+    background: var(--water);
     content: '';
   }
 
@@ -26,11 +26,11 @@
 }
 
 .back {
-  fill: var(--accent-light);
+  fill: var(--water-light);
 }
 
 .front {
-  fill: var(--accent);
+  fill: var(--water);
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -1,10 +1,11 @@
 import { toDay } from './dates';
+import { startAreas } from './areas';
 import type { AppData } from './types';
 
 /** What a new account starts with. */
 export const starterData = (today = toDay(new Date())): AppData => ({
   day: today,
-  spaces: [{ id: 'home', name: 'Home', at: 'at home' }],
+  spaces: [{ id: 'home', name: 'Home', preset: 'home' }],
   favouriteId: 'home',
   spaceId: 'home',
   foods: [],
@@ -16,6 +17,7 @@ export const starterData = (today = toDay(new Date())): AppData => ({
   hiddenIdeas: [],
   drinks: [],
   pastDays: [],
+  areas: startAreas,
   workouts: [],
   weights: [],
   settings: {

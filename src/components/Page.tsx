@@ -1,7 +1,9 @@
 import { ArrowLeft, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { Badge } from './Badge';
+import { CoverColour } from './CoverColour';
 import { IconButton } from './IconButton';
 import styles from './Page.module.scss';
 import { Peel } from './Peel';
@@ -12,22 +14,25 @@ interface PageProps {
   back?: string;
   /** A button on the right of the title. */
   action?: ReactNode;
+  /** The action goes under the title on the narrowest iPhones. */
+  wideAction?: boolean;
   /** What matters most on this screen, on the yellow. */
   hero?: ReactNode;
   children: ReactNode;
 }
 
 /** Every tab: a yellow top with the title, and a white panel with the rest. */
-export function Page({ title, back, action, hero, children }: PageProps) {
+export function Page({ title, back, action, wideAction = false, hero, children }: PageProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   return (
     <>
       <title>{`${title} · Cacho`}</title>
-      <meta name="theme-color" content="#ffd60a" />
+      <CoverColour />
       <header className={styles.cover}>
         <Peel shape="short" />
-        <div className={styles.bar}>
-          {back && <IconButton icon={ArrowLeft} label="Back" floating onClick={() => void navigate(back)} />}
+        <div className={[styles.bar, wideAction && styles.wide].filter(Boolean).join(' ')}>
+          {back && <IconButton icon={ArrowLeft} label={t('common.back')} floating onClick={() => void navigate(back)} />}
           <h1>{title}</h1>
           {action}
         </div>

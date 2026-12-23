@@ -2,6 +2,7 @@ import {
   Apple, Banana, Bean, Beef, Candy, Carrot, Cherry, Citrus, Coffee, Cookie, Croissant, CupSoda, Drumstick, Egg, Fish,
   Grape, IceCreamBowl, Milk, Nut, Package, Popcorn, Salad, Sandwich, Soup, Wheat, type LucideIcon,
 } from 'lucide-react';
+import { plain } from './words';
 
 // The first match wins, so "peanut butter" is a nut and "rice cakes" are not cake. Words are in English and Portuguese.
 const icons: readonly [RegExp, LucideIcon][] = [
@@ -33,6 +34,5 @@ const icons: readonly [RegExp, LucideIcon][] = [
 
 /** A picture for a food, from the words in its name. Foods it does not know get a box. */
 export function foodIcon(name: string): LucideIcon {
-  const plain = name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-  return icons.find(([words]) => words.test(plain))?.[1] ?? Package;
+  return icons.find(([words]) => words.test(plain(name)))?.[1] ?? Package;
 }

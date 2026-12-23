@@ -4,13 +4,14 @@
   touch-action: pan-y;
   user-select: none;
 
+  // Recharts writes its own grey on each text, so these need !important.
   text {
-    fill: var(--text-muted);
+    fill: var(--text-muted) !important;
     font: var(--type-tab);
   }
 
   &.onAccent text {
-    fill: var(--text-on-accent);
+    fill: var(--text-on-cover) !important;
   }
 
   svg,

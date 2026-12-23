@@ -1,26 +1,28 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { offered } from '../data/areas';
 import { timeNow } from '../data/dates';
-import { areas, type Area } from '../data/types';
+import { useAppState } from '../state/appState';
 import { Button } from './Button';
 import { ChipGroupMany } from './ChipGroup';
 import { Field } from './Field';
 
-const options = areas.map((area) => ({ id: area, name: area }));
-
-export function LogWorkout({ onLog }: { onLog: (time: string, trained: readonly Area[]) => void }) {
+export function LogWorkout({ onLog }: { onLog: (time: string, trained: readonly string[]) => void }) {
+  const { t } = useTranslation();
+  const { data } = useAppState();
   const [time, setTime] = useState(timeNow);
-  const [trained, setTrained] = useState<readonly Area[]>([]);
+  const [trained, setTrained] = useState<readonly string[]>([]);
   return (
     <>
-      <ChipGroupMany<Area> label="Areas trained" options={options} value={trained} onChange={setTrained} />
-      <Field label="Time" type="time" value={time} onChange={setTime} error={time ? undefined : 'Choose a time'} />
+      <ChipGroupMany label={t('workouts.areas')} options={offered(data.areas)} value={trained} onChange={setTrained} />
+      <Field label={t('common.time')} type="time" value={time} onChange={setTime} error={time ? undefined : t('common.chooseTime')} />
       <Button
         disabled={trained.length === 0 || !time}
         onClick={() => {
           onLog(time, trained);
         }}
       >
-        Log workout
+        {t('workouts.log')}
       </Button>
     </>
   );

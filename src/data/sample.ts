@@ -1,4 +1,5 @@
 // Made-up data for the tests, and for new accounts while developing.
+import { startAreas } from './areas';
 import { addDays, toDay } from './dates';
 import type { AppData, Food } from './types';
 
@@ -12,12 +13,13 @@ const stock = (spaceId: string, available: readonly string[], missing: readonly 
 
 export function sampleData(today = toDay(new Date())): AppData {
   const eaten = [2, 1, 2, 2, 0, 1, 2];
+  const water = [1500, 1250, 1000, 1750, 500, 1250, 1750];
   return {
     day: today,
     spaces: [
-      { id: 'office', name: 'Office', at: 'at the office' },
-      { id: 'home', name: 'Home', at: 'at home' },
-      { id: 'parents', name: "Parents' house", at: "at your parents' house" },
+      { id: 'office', name: 'Office', preset: 'office' },
+      { id: 'home', name: 'Home', preset: 'home' },
+      { id: 'parents', name: "Parents' house", preset: 'parents' },
     ],
     favouriteId: 'office',
     spaceId: 'office',
@@ -37,7 +39,8 @@ export function sampleData(today = toDay(new Date())): AppData {
     ],
     hiddenIdeas: [],
     drinks: Array.from({ length: 3 }, () => ({ kind: 'glass', ml: 250 })),
-    pastDays: eaten.map((count, i) => ({ date: addDays(today, i - eaten.length), eaten: count, planned: 2 })),
+    pastDays: eaten.map((count, i) => ({ date: addDays(today, i - eaten.length), eaten: count, planned: 2, waterMl: water[i] })),
+    areas: startAreas,
     workouts: [
       { id: 'w1', date: addDays(today, -9), time: '18:30', areas: ['Legs', 'Core'] },
       { id: 'w2', date: addDays(today, -4), time: '19:00', areas: ['Back', 'Arms'] },

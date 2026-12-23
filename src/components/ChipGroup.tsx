@@ -1,6 +1,7 @@
 import { Star } from 'lucide-react';
 import { ToggleGroup } from 'radix-ui';
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import styles from './ChipGroup.module.scss';
 
 interface Option<T extends string> {
@@ -81,9 +82,10 @@ export function ChipGroupMany<T extends string>({ label, showLabel, options, dis
 }
 
 function Chips({ options }: { options: readonly Option<string>[] }) {
+  const { t } = useTranslation();
   return options.map(({ id, name, favourite }) => (
     <ToggleGroup.Item key={id} value={id} className={styles.chip}>
-      {favourite && <Star size={16} fill="currentColor" role="img" aria-label="Favourite" />}
+      {favourite && <Star size={16} fill="currentColor" role="img" aria-label={t('common.favourite')} />}
       {name}
     </ToggleGroup.Item>
   ));

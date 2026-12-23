@@ -12,6 +12,7 @@
 
 .explain {
   color: var(--text-muted);
+  font: var(--type-caption);
 }
 
 .snack {
@@ -32,5 +33,25 @@
     display: block;
     color: var(--text-muted);
     font: var(--type-caption);
+  }
+}
+
+.areas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: var(--control);
+    font: var(--type-body);
+  }
+
+  span {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 }

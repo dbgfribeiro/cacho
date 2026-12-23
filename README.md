@@ -37,7 +37,7 @@ Never put either of them in a file that goes to GitHub.
 
 ## Built with
 
-React, TypeScript, SCSS modules, Radix (Themes and Primitives), Lucide icons, React Router, Recharts, Vite and ESLint. The server uses Cloudflare Workers and D1.
+React, TypeScript, SCSS modules, Radix (Themes and Primitives), Lucide icons, React Router, i18next, Recharts, Vite and ESLint. The server uses Cloudflare Workers and D1.
 
 TypeScript stays on 6.0 and ESLint on 9, because typescript-eslint and eslint-plugin-jsx-a11y do not support newer versions yet. The Cloudflare plugin for Vite stays on version 1, because version 2 no longer reads `wrangler.jsonc`.
 
@@ -48,7 +48,13 @@ TypeScript stays on 6.0 and ESLint on 9, because typescript-eslint and eslint-pl
 - `src/styles/_radix-theme.scss`: points the Radix theme at the tokens.
 - `src/styles/radix.css`: loads Radix in its own CSS layer, so Cacho styles always win.
 
-Radix calls its main colour "accent". In Cacho that is brown. The yellow `--accent` marks what to eat next and nothing else.
+Radix calls its main colour "accent". In Cacho that is brown. The yellow `--accent` marks what is next, on or selected.
+
+The dark theme is the second block in `_tokens.scss`. Components use the same tokens in both themes, so they need no dark styles of their own.
+
+## Texts
+
+The texts are in `src/i18n/en.ts` and `src/i18n/pt.ts`, with i18next. TypeScript reports a text that is missing in Portuguese. The texts of the sign-in email are in `worker/email.ts`.
 
 ## Folders
 

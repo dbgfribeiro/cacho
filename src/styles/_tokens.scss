@@ -10,6 +10,8 @@
   // Behind the widgets.
   --bg-warm: #{$yellow-50};
   --surface: #{$gray-0};
+  // Sheets and menus.
+  --surface-raised: #{$gray-0};
 
   --text-default: #{$brown-900};
   --text-muted: #{$gray-700};
@@ -20,16 +22,29 @@
   --border-subtle: #{$gray-100};
   --border-focus: #{$brown-600};
 
-  // Yellow opens every screen, and marks what is on, selected or done.
+  // Marks what is next, on or selected.
   --accent: #{$yellow-300};
-  --accent-light: #{$yellow-200};
-  --accent-lighter: #{$yellow-100};
   --accent-deep: #{$yellow-400};
-  --accent-deeper: #{$yellow-500};
-  // The empty part of a bar on yellow.
-  --track-on-accent: rgb(255 255 255 / 0.6);
   --text-on-accent: #{$brown-900};
-  --text-on-accent-muted: #{$yellow-900};
+
+  // The top of every screen, with its curves.
+  --cover: #{$yellow-300};
+  --cover-light: #{$yellow-200};
+  --cover-lighter: #{$yellow-100};
+  --cover-deep: #{$yellow-400};
+  --text-on-cover: #{$brown-900};
+  // Also for small text in widgets.
+  --text-on-cover-muted: #{$yellow-900};
+  // The empty part of a bar on the cover.
+  --track-on-cover: rgb(255 255 255 / 0.6);
+
+  --water: #{$yellow-300};
+  --water-light: #{$yellow-200};
+
+  // An eaten snack or a day with a workout.
+  --done: #{$brown-800};
+  --text-on-done: #{$yellow-300};
+  --switch-thumb: #{$gray-0};
 
   --primary: #{$brown-800};
   --primary-pressed: #{$brown-600};
@@ -50,9 +65,11 @@
   --glass-alpha: 0.5;
   --glass-pressed-alpha: 0.72;
   --glass-ink-alpha: 0.86;
-  --glass: rgb(255 255 255 / var(--glass-alpha));
-  --glass-pressed: rgb(255 255 255 / var(--glass-pressed-alpha));
-  --glass-ink: rgb(34 21 18 / var(--glass-ink-alpha));
+  --glass-colour: 255 255 255;
+  --glass-ink-colour: 34 21 18;
+  --glass: rgb(var(--glass-colour) / var(--glass-alpha));
+  --glass-pressed: rgb(var(--glass-colour) / var(--glass-pressed-alpha));
+  --glass-ink: rgb(var(--glass-ink-colour) / var(--glass-ink-alpha));
   --glass-filter: blur(14px) saturate(1.8);
   --glass-edge: inset 1px 1px 1px rgb(255 255 255 / 0.95), inset -1px -1px 1px rgb(255 255 255 / 0.55),
     inset 0 -6px 10px rgb(255 255 255 / 0.3), inset 0 0 0 0.5px rgb(0 0 0 / 0.08);
@@ -84,6 +101,65 @@
   --type-caption: 400 14px/20px var(--font-text);
 }
 
+// Bright yellow only marks what is next, on or selected, so the screen does not glare at night.
+// `:where` keeps it as specific as :root, so the transparency settings below still win.
+:root:where([data-theme='dark']) {
+  color-scheme: dark;
+
+  --bg-default: #{$night-900};
+  --bg-subtle: #{$night-700};
+  --bg-warm: #{$amber-900};
+  --surface: #{$night-900};
+  --surface-raised: #{$night-800};
+
+  --text-default: #{$gray-50};
+  --text-muted: #{$night-200};
+  --text-on-primary: #{$brown-900};
+  --text-danger: #{$red-300};
+
+  --border-default: #{$night-400};
+  --border-subtle: #{$night-600};
+  --border-focus: #{$yellow-200};
+
+  --cover: #{$amber-800};
+  --cover-light: #{$amber-700};
+  --cover-lighter: #{$amber-500};
+  --cover-deep: #{$amber-900};
+  --text-on-cover: #{$yellow-50};
+  --text-on-cover-muted: #{$amber-100};
+  --track-on-cover: rgb(255 255 255 / 0.16);
+
+  --water: #{$amber-600};
+  --water-light: #{$amber-700};
+
+  --done: #{$gray-50};
+  --text-on-done: #{$brown-900};
+
+  --primary: #{$yellow-300};
+  --primary-pressed: #{$yellow-200};
+  --primary-soft: #{$amber-700};
+  --primary-soft-pressed: #{$amber-600};
+  --primary-soft-text: #{$yellow-100};
+
+  --overlay: rgb(0 0 0 / 0.64);
+
+  --success: #{$green-300};
+  --danger: #{$red-300};
+  --danger-soft: #{$red-900};
+  --disabled-bg: #{$night-600};
+  --disabled-text: #{$night-400};
+
+  // Denser than in light, so words stay readable over something yellow.
+  --glass-alpha: 0.82;
+  --glass-pressed-alpha: 0.94;
+  --glass-colour: 92 72 40;
+  --glass-ink-colour: 255 214 10;
+  --glass-edge: inset 1px 1px 1px rgb(255 255 255 / 0.22), inset -1px -1px 1px rgb(255 255 255 / 0.1),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.08);
+  --glass-ink-edge: inset 1px 1px 1px rgb(255 255 255 / 0.5);
+  --glass-shadow: 0 6px 20px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
+}
+
 @media (prefers-reduced-transparency: reduce) {
   :root {
     --glass-alpha: 1;
@@ -98,4 +174,10 @@
     --glass-pressed-alpha: 1;
     --glass-ink-alpha: 1;
   }
+}
+
+[data-changing-theme] *,
+[data-changing-theme] *::before,
+[data-changing-theme] *::after {
+  transition: none !important;
 }

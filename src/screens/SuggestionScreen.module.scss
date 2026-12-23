@@ -8,8 +8,8 @@
   margin: 0 auto;
   padding: var(--screen-top) var(--margin-screen) var(--screen-bottom);
   overflow: hidden;
-  background: var(--accent);
-  color: var(--text-on-accent);
+  background: var(--cover);
+  color: var(--text-on-cover);
   isolation: isolate;
 
   h1 {
@@ -27,7 +27,7 @@
 }
 
 .snack {
-  color: var(--text-on-accent-muted);
+  color: var(--text-on-cover-muted);
 }
 
 .shop {

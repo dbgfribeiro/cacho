@@ -1,6 +1,7 @@
 import { Pencil, Plus, ShoppingBasket } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { Button } from '../components/Button';
 import { ChipGroup } from '../components/ChipGroup';
 import { FloatingAction } from '../components/FloatingAction';
@@ -10,11 +11,13 @@ import { Page } from '../components/Page';
 import { Sheet } from '../components/Sheet';
 import { SwitchRow } from '../components/SwitchRow';
 import { foodIcon } from '../data/foodIcons';
-import { favouriteFirst, placeText } from '../data/rules';
+import { favouriteFirst } from '../data/rules';
+import { placeText } from '../i18n/text';
 import { newId, useAppState } from '../state/appState';
 import styles from './SpacesScreen.module.scss';
 
 export function SpacesScreen() {
+  const { t } = useTranslation();
   const { data, space, dispatch, notify } = useAppState();
   const navigate = useNavigate();
   const [adding, setAdding] = useState<'space' | 'food'>();
@@ -28,11 +31,11 @@ export function SpacesScreen() {
 
   return (
     <Page
-      title="Spaces"
+      title={t('tabs.spaces')}
       action={
         <IconButton
           icon={Plus}
-          label="Add a space"
+          label={t('spaces.add')}
           floating
           onClick={() => {
             setAdding('space');
@@ -42,10 +45,10 @@ export function SpacesScreen() {
       hero={
         <>
           <h2>
-            {left || 'No'} {left === 1 ? 'food' : 'foods'} {place}
+            {t('spaces.foodsHere', { count: left, place })}
           </h2>
           <ChipGroup
-            label="Space"
+            label={t('common.space')}
             options={favouriteFirst(data)}
             value={space.id}
             floating
@@ -59,7 +62,7 @@ export function SpacesScreen() {
       <div className={styles.tools}>
         <Button kind="soft" small onClick={() => void navigate(`/spaces/${space.id}/edit`)}>
           <Pencil size={20} aria-hidden />
-          Edit space
+          {t('spaces.edit')}
         </Button>
         <Button
           kind="soft"
@@ -69,18 +72,18 @@ export function SpacesScreen() {
           }}
         >
           <Plus size={20} aria-hidden />
-          Add a food
+          {t('spaces.addFood')}
         </Button>
       </div>
-      <section aria-label={`Foods ${place}`}>
-        {foods.length === 0 && <p>No foods here yet. Add what you usually keep {place}.</p>}
+      <section aria-label={t('spaces.foodsLabel', { place })}>
+        {foods.length === 0 && <p>{t('spaces.empty', { place })}</p>}
         {foods.map((food) => (
           <SwitchRow
             key={food.id}
             label={food.name}
             icon={foodIcon(food.name)}
             checked={food.available}
-            note={food.available ? undefined : 'On your shopping list'}
+            note={food.available ? undefined : t('spaces.onList')}
             onChange={(available) => {
               dispatch({ type: 'setAvailable', id: food.id, available });
             }}
@@ -90,31 +93,31 @@ export function SpacesScreen() {
       <FloatingAction>
         <Button floating onClick={() => void navigate('/spaces/shopping')}>
           <ShoppingBasket aria-hidden />
-          Open shopping list
+          {t('spaces.openList')}
         </Button>
       </FloatingAction>
 
-      <Sheet title="Add a space" open={adding === 'space'} onOpenChange={close}>
+      <Sheet title={t('spaces.add')} open={adding === 'space'} onOpenChange={close}>
         <NameForm
-          label="Name"
-          submitLabel="Add space"
+          label={t('common.name')}
+          submitLabel={t('spaces.addSubmit')}
           taken={data.spaces.map(({ name }) => name)}
           onSubmit={(name) => {
             dispatch({ type: 'addSpace', id: newId(), name });
             close();
-            notify(`${name} added.`);
+            notify(t('common.added', { name }));
           }}
         />
       </Sheet>
-      <Sheet title="Add a food" open={adding === 'food'} onOpenChange={close}>
+      <Sheet title={t('spaces.addFood')} open={adding === 'food'} onOpenChange={close}>
         <NameForm
-          label="Food"
-          submitLabel="Add food"
+          label={t('spaces.food')}
+          submitLabel={t('spaces.addFoodSubmit')}
           taken={foods.map(({ name }) => name)}
           onSubmit={(name) => {
             dispatch({ type: 'addFood', id: newId(), spaceId: space.id, name });
             close();
-            notify(`${name} added.`);
+            notify(t('common.added', { name }));
           }}
         />
       </Sheet>

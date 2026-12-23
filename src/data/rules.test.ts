@@ -1,36 +1,45 @@
 import { describe, expect, it } from 'vitest';
 import { reducer } from '../state/reducer';
 import { daysBetween, weekOf } from './dates';
-import { addMinutes, closestFirst, favouriteFirst, ideasFor, longestWait, nextSnack, parseWeight, shoppingList, snacksThisWeek, snackTime, workoutsThisWeek } from './rules';
+import { addMinutes, closestFirst, favouriteFirst, ideasFor, daysSinceTrained, nextSnack, parseWeight, recentWeights, shoppingList, weekLog, snackTime, workoutsInWeek } from './rules';
+import { offered } from './areas';
 import { pairings } from './pairings';
 import { sampleData } from './sample';
 import { starterData } from './starter';
 
 const today = '2026-12-23'; // A Wednesday.
 const data = sampleData(today);
-const titles = (state = data) => ideasFor(state, pairings).map(({ title }) => title);
+const ideas = (state = data) => ideasFor(state, pairings).map(({ id }) => id);
 
 describe('suggestions', () => {
   it('only uses foods available in the current space', () => {
-    expect(titles()[0]).toBe('Banana and some peanuts');
-    expect(titles()).not.toContain('Yoghurt and a granola bar');
-    expect(titles(reducer(data, { type: 'chooseSpace', id: 'home' }))[0]).toBe('Granola bar and milk');
+    expect(ideas()[0]).toBe('bananaPeanuts');
+    expect(ideas()).not.toContain('yoghurtGranola');
+    expect(ideas(reducer(data, { type: 'chooseSpace', id: 'home' }))[0]).toBe('granolaMilk');
   });
 
   it('suggests a food the person added, on its own', () => {
     const added = reducer(data, { type: 'addFood', id: 'x', spaceId: 'office', name: 'Dates' });
-    expect(titles(added)).toContain('Dates');
+    expect(ideas(added)).toContain('Dates');
   });
 
   it('keeps the food that is left when another is missing', () => {
     const without = reducer(data, { type: 'markMissing', names: ['Peanuts'] });
-    expect(closestFirst(ideasFor(without, pairings), ['Bananas'])[0]?.title).toBe('Banana and a granola bar');
+    expect(closestFirst(ideasFor(without, pairings), ['Bananas'])[0]?.id).toBe('bananaGranola');
     const noBananas = reducer(data, { type: 'markMissing', names: ['Bananas'] });
-    expect(closestFirst(ideasFor(noBananas, pairings), ['Peanuts'])[0]?.title).toBe('Apple and some peanuts');
+    expect(closestFirst(ideasFor(noBananas, pairings), ['Peanuts'])[0]?.id).toBe('applePeanuts');
+  });
+
+  it('pairs foods written in Portuguese, and keeps the names the person used', () => {
+    const foods = ['Banana', 'Amendoins', 'Pão', 'queijo'].map((name) => ({ id: name, name, spaceId: 'office', available: true }));
+    expect(ideasFor({ foods, spaceId: 'office' }, pairings).slice(0, 2)).toEqual([
+      { id: 'bananaPeanuts', pairing: 'bananaPeanuts', foods: ['Banana', 'Amendoins'] },
+      { id: 'cheeseSandwich', pairing: 'cheeseSandwich', foods: ['Pão', 'queijo'] },
+    ]);
   });
 
   it('has nothing to suggest when a space is empty', () => {
-    expect(titles(reducer(data, { type: 'addSpace', id: 'gym', name: 'Gym' }))).toEqual([]);
+    expect(ideas(reducer(data, { type: 'addSpace', id: 'gym', name: 'Gym' }))).toEqual([]);
   });
 });
 
@@ -48,6 +57,13 @@ describe('stock and shopping', () => {
   it('puts food back only in the chosen spaces', () => {
     const after = reducer(data, { type: 'putAway', items: [{ name: 'Cashews', spaceIds: ['home'] }] });
     expect(shoppingList(after.foods)).toContainEqual({ name: 'Cashews', spaceIds: ['office'] });
+  });
+
+  it('deletes a food from the list, but not where there is still some', () => {
+    const after = reducer(data, { type: 'removeMissing', names: ['bananas', 'Cashews'] });
+    expect(shoppingList(after.foods).map(({ name }) => name)).toEqual(['Yoghurt', 'Milk']);
+    expect(after.foods.filter(({ name }) => name === 'Bananas')).toEqual([expect.objectContaining({ spaceId: 'office', available: true })]);
+    expect(after.foods.some(({ name }) => name === 'Cashews')).toBe(false);
   });
 
   it('adds food to a space that never had it', () => {
@@ -69,7 +85,7 @@ describe('a new account', () => {
     const start = starterData(today);
     expect(ideasFor(start, pairings)).toEqual([]);
     expect(start.snacks.map((snack) => snackTime(snack, start.mainMeals))).toEqual(['10:30', '16:30']);
-    expect(snacksThisWeek(start, today).reduce((sum, { eaten }) => sum + eaten, 0)).toBe(0);
+    expect(weekLog(start, today).reduce((sum, { eaten }) => sum + eaten, 0)).toBe(0);
   });
 });
 
@@ -87,13 +103,13 @@ describe('favourite space and new days', () => {
     const tomorrow = reducer(favourite, { type: 'startDay', day: '2026-12-24' });
     expect(tomorrow).toMatchObject({ spaceId: 'parents', drinks: [] });
     expect(tomorrow.snacks.some(({ eaten }) => eaten)).toBe(false);
-    expect(tomorrow.pastDays.at(-1)).toEqual({ date: today, eaten: 1, planned: 2 });
+    expect(tomorrow.pastDays.at(-1)).toEqual({ date: today, eaten: 1, planned: 2, waterMl: 750 });
     expect(reducer(favourite, { type: 'startDay', day: today })).toBe(favourite);
   });
 
   it('counts days when the app was not opened', () => {
     const later = reducer(data, { type: 'startDay', day: '2026-12-26' });
-    expect(snacksThisWeek(later, '2026-12-26').map(({ planned }) => planned)).toEqual([2, 2, 2, 2, 2, 2, 0]);
+    expect(weekLog(later, '2026-12-26').map(({ planned }) => planned)).toEqual([2, 2, 2, 2, 2, 2, 0]);
   });
 
   it('picks another favourite when it is removed', () => {
@@ -136,13 +152,45 @@ describe('week and progress', () => {
   });
 
   it('counts snacks and workouts for this week only', () => {
-    expect(snacksThisWeek(data, today).map(({ eaten }) => eaten)).toEqual([1, 2, 1, 0, 0, 0, 0]);
-    expect(workoutsThisWeek(data.workouts, today)).toHaveLength(1);
+    expect(weekLog(data, today).map(({ eaten }) => eaten)).toEqual([1, 2, 1, 0, 0, 0, 0]);
+    expect(workoutsInWeek(data.workouts, today)).toHaveLength(1);
   });
 
-  it('points out the area that has waited longest', () => {
-    expect(longestWait(data.workouts, today)).toEqual({ area: 'Legs', days: 9 });
-    expect(longestWait([], today)).toBeUndefined();
+  it('goes back to earlier weeks', () => {
+    expect(weekLog(data, today, '2026-12-20').map(({ eaten }) => eaten)).toEqual([0, 0, 2, 1, 2, 2, 0]);
+    expect(workoutsInWeek(data.workouts, '2026-12-20')).toHaveLength(2);
+  });
+
+  it('keeps the water of each day', () => {
+    const tomorrow = reducer(data, { type: 'startDay', day: '2026-12-24' });
+    expect(weekLog(tomorrow, '2026-12-24').map(({ waterMl }) => waterMl)).toEqual([1250, 1750, 750, 0, undefined, undefined, undefined]);
+  });
+
+  it('puts the area that has waited longest first', () => {
+    expect(daysSinceTrained(data, today)[0]).toMatchObject({ area: { id: 'Legs' }, days: 9 });
+    expect(daysSinceTrained(data, today).map(({ area }) => area.id)).not.toContain('Cardio');
+    expect(daysSinceTrained({ ...data, workouts: [] }, today)).toEqual([]);
+  });
+
+  it('adds and removes things to train, and keeps past workouts', () => {
+    const added = reducer(data, { type: 'addArea', id: 'swim', name: 'Swimming' });
+    expect(offered(added.areas).at(-1)).toEqual({ id: 'swim', name: 'Swimming' });
+    const without = reducer(added, { type: 'removeArea', id: 'Legs' });
+    expect(offered(without.areas).map(({ id }) => id)).not.toContain('Legs');
+    expect(daysSinceTrained(without, today).map(({ area }) => area.id)).not.toContain('Legs');
+    expect([without.workouts, without.areas.length]).toEqual([data.workouts, 8]);
+    const back = reducer(without, { type: 'addArea', id: 'Legs', name: 'Legs' });
+    expect(daysSinceTrained(back, today)[0]?.area.id).toBe('Legs');
+  });
+
+  it('always keeps one thing to train', () => {
+    const none = data.areas.reduce((state, { id }) => reducer(state, { type: 'removeArea', id }), data);
+    expect(offered(none.areas).map(({ id }) => id)).toEqual(['Cardio']);
+  });
+
+  it('shows weights from the chosen period', () => {
+    expect(recentWeights(data.weights, today, 30)).toHaveLength(4);
+    expect(recentWeights(data.weights, today)).toHaveLength(6);
   });
 
   it('reads weights with a point or a comma', () => {

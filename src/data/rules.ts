@@ -1,17 +1,21 @@
 import { daysBetween, weekOf } from './dates';
-import { areas, type AppData, type Area, type Food, type MainMeals, type Snack, type SnackIdea, type Space, type Workout } from './types';
+import { offered } from './areas';
+import type { AppData, Area, Food, MainMeals, PastDay, Snack, SnackIdea, Weight, Workout } from './types';
+import type { Pairing } from './pairings';
+import { totalMl } from './water';
+import { plain } from './words';
 
 export const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-export const placeText = (space: Space) => space.at ?? `at ${space.name}`;
-
 /** Every snack that can be made with what is in the current space: pairings first, then single foods. */
-export function ideasFor({ foods, spaceId }: Pick<AppData, 'foods' | 'spaceId'>, pairings: readonly SnackIdea[]): SnackIdea[] {
-  const here = foods.filter((food) => food.spaceId === spaceId && food.available);
-  const has = (name: string) => here.some((food) => sameName(food.name, name));
+export function ideasFor({ foods, spaceId }: Pick<AppData, 'foods' | 'spaceId'>, pairings: readonly Pairing[]): SnackIdea[] {
+  const here = foods.filter((food) => food.spaceId === spaceId && food.available).map(({ name }) => name);
   return [
-    ...pairings.filter((idea) => idea.foods.every(has)),
-    ...here.map(({ name }) => ({ title: name, foods: [name] })),
+    ...pairings.flatMap(({ id, foods: needed }) => {
+      const found = needed.flatMap((names) => here.find((name) => names.includes(plain(name))) ?? []);
+      return found.length === needed.length ? [{ id, pairing: id, foods: found }] : [];
+    }),
+    ...here.map((name) => ({ id: name, foods: [name] })),
   ];
 }
 
@@ -87,29 +91,32 @@ export function shoppingList(foods: readonly Food[]) {
   return items;
 }
 
-export function workoutsThisWeek(workouts: readonly Workout[], today: string) {
-  const week = weekOf(today);
+export function workoutsInWeek(workouts: readonly Workout[], day: string) {
+  const week = weekOf(day);
   return workouts.filter(({ date }) => week.includes(date));
 }
 
-/** The trained area that has waited longest, once it has been a week. Areas never trained do not count. */
-export function longestWait(workouts: readonly Workout[], today: string): { area: Area; days: number } | undefined {
-  return areas
+/** Days since each area on offer was last trained, longest first. Areas never trained are left out. */
+export function daysSinceTrained({ areas, workouts }: Pick<AppData, 'areas' | 'workouts'>, today: string): { area: Area; days: number }[] {
+  return offered(areas)
     .flatMap((area) => {
-      const last = workouts.filter((workout) => workout.areas.includes(area)).map(({ date }) => date).sort().at(-1);
+      const last = workouts.filter((workout) => workout.areas.includes(area.id)).map(({ date }) => date).sort().at(-1);
       return last ? [{ area, days: daysBetween(last, today) }] : [];
     })
-    .filter(({ days }) => days >= 7)
-    .sort((a, b) => b.days - a.days)[0];
+    .sort((a, b) => b.days - a.days);
 }
 
-/** Snacks eaten and planned for each day of this week. Days still to come have no numbers. */
-export function snacksThisWeek({ pastDays, snacks }: Pick<AppData, 'pastDays' | 'snacks'>, today: string) {
-  return weekOf(today).map((date) => {
-    if (date === today) return { date, eaten: snacks.filter((snack) => snack.eaten).length, planned: snacks.length };
-    return pastDays.find((day) => day.date === date) ?? { date, eaten: 0, planned: 0 };
+/** What was eaten and drunk in the week that holds `day`. Days still to come, and days before the app, have no numbers. */
+export function weekLog({ pastDays, snacks, drinks }: Pick<AppData, 'pastDays' | 'snacks' | 'drinks'>, today: string, day = today): PastDay[] {
+  return weekOf(day).map((date) => {
+    if (date === today) return { date, eaten: snacks.filter((snack) => snack.eaten).length, planned: snacks.length, waterMl: totalMl(drinks) };
+    return pastDays.find((past) => past.date === date) ?? { date, eaten: 0, planned: 0 };
   });
 }
+
+/** Weights from the last `days`, or all of them. */
+export const recentWeights = (weights: readonly Weight[], today: string, days?: number) =>
+  days === undefined ? weights : weights.filter(({ date }) => daysBetween(date, today) <= days);
 
 /** Reads "60.4" or "60,4". Returns undefined when it cannot be a body weight. */
 export function parseWeight(text: string) {

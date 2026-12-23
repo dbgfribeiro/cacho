@@ -57,6 +57,16 @@ describe('signing in', () => {
     vi.unstubAllEnvs();
   });
 
+  it('writes the email in the language of the app', async () => {
+    const send = vi.spyOn(globalThis, 'fetch').mockImplementation(() => Promise.resolve(new Response('{}')));
+    const withResend = { ...env, RESEND_API_KEY: 'test' };
+    await requestCode(withResend, 'ana@example.com', Date.now(), 'pt');
+    await requestCode(withResend, 'rui@example.com');
+    const subjects = send.mock.calls.map(([, init]) => (JSON.parse(init?.body as string) as { subject: string }).subject.slice(7));
+    send.mockRestore();
+    expect(subjects).toEqual(['é o teu código do Cacho', 'is your Cacho code']);
+  });
+
   it('stops after 5 wrong codes', async () => {
     await requestCode(env, 'ana@example.com');
     const right = lastCode();

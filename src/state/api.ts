@@ -1,5 +1,6 @@
 import type { AppData } from '../data/types';
-import { upgrade } from '../data/water';
+import type { Language } from '../i18n';
+import { upgrade } from '../data/upgrade';
 
 export interface Saved {
   email: string;
@@ -38,8 +39,8 @@ async function call(method: string, path: string, body?: unknown, keepalive = fa
 }
 
 /** Only the server on your computer returns the code. The published one emails it and returns nothing. */
-export async function requestCode(email: string) {
-  const response = await call('POST', 'session/code', { email });
+export async function requestCode(email: string, language: Language) {
+  const response = await call('POST', 'session/code', { email, language });
   return response.status === 200 ? ((await response.json()) as { localCode: string }).localCode : undefined;
 }
 export const signIn = (email: string, code: string) => call('POST', 'session', { email, code });

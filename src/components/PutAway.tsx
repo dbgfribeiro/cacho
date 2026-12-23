@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { ShoppingItem } from '../data/rules';
 import type { Space } from '../data/types';
 import { Button } from './Button';
@@ -12,6 +13,7 @@ interface PutAwayProps {
 
 /** Asks where each bought food goes. Starts with the spaces where it had run out. */
 export function PutAway({ items, spaces, onConfirm }: PutAwayProps) {
+  const { t } = useTranslation();
   const [chosen, setChosen] = useState(items);
   return (
     <>
@@ -33,7 +35,7 @@ export function PutAway({ items, spaces, onConfirm }: PutAwayProps) {
           onConfirm([...chosen]);
         }}
       >
-        Put away
+        {t('shopping.confirm')}
       </Button>
     </>
   );

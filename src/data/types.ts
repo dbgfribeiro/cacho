@@ -1,8 +1,10 @@
+import type { en } from '../i18n/en';
+
 export interface Space {
   id: string;
   name: string;
-  /** How the space reads in a sentence, for example "at the office". Without it, the app uses "at" and the name. */
-  at?: string;
+  /** Set while a space has the name the app gave it. That name follows the language. */
+  preset?: 'home' | 'office' | 'parents';
 }
 
 export interface Food {
@@ -21,6 +23,7 @@ export interface MainMeals {
 
 export interface Snack {
   id: 'morning' | 'afternoon';
+  /** Saved in English. The app shows the name for the current language. */
   name: string;
   /** Set when the person picked a time. Without it, the time follows lunch and dinner. */
   ownTime?: string;
@@ -29,21 +32,34 @@ export interface Snack {
   eaten: boolean;
 }
 
+/** Its title is in `ideas`, in src/i18n. */
+export type PairingId = keyof typeof en.ideas;
+
 export interface SnackIdea {
-  title: string;
-  /** Names of every food it needs. */
+  /** The pairing, or the name of a food on its own. */
+  id: string;
+  pairing?: PairingId;
+  /** Every food it needs, as the person named it. */
   foods: readonly string[];
 }
 
-export const areas = ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Cardio'] as const;
-export type Area = (typeof areas)[number];
+/** Something to train, such as arms or swimming. */
+export interface Area {
+  id: string;
+  name: string;
+  /** Set for the ones the app starts with. Their names follow the language. */
+  preset?: keyof typeof en.areas;
+  /** No longer offered, but kept so past workouts still have a name. */
+  removed?: boolean;
+}
 
 /** Dates are local days, such as "2026-12-23". */
 export interface Workout {
   id: string;
   date: string;
   time: string;
-  areas: readonly Area[];
+  /** Ids. */
+  areas: readonly string[];
 }
 
 export interface Weight {
@@ -51,11 +67,13 @@ export interface Weight {
   kg: number;
 }
 
-/** Snacks eaten on a day before today. */
+/** What was eaten and drunk on a day before today. */
 export interface PastDay {
   date: string;
   eaten: number;
   planned: number;
+  /** Missing on days saved before the app kept it. */
+  waterMl?: number;
 }
 
 export interface Drink {
@@ -90,11 +108,12 @@ export interface AppData {
   foods: readonly Food[];
   mainMeals: MainMeals;
   snacks: readonly Snack[];
-  /** Titles hidden for the rest of the day. */
+  /** Ids of ideas hidden for the rest of the day. */
   hiddenIdeas: readonly string[];
   /** Water since the day began, in the order it was added. */
   drinks: readonly Drink[];
   pastDays: readonly PastDay[];
+  areas: readonly Area[];
   workouts: readonly Workout[];
   weights: readonly Weight[];
   settings: Settings;

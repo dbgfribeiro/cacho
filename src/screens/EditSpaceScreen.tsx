@@ -1,6 +1,7 @@
 import { Pencil, ShoppingBasket, Star } from 'lucide-react';
 import { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { Button } from '../components/Button';
 import { Badge } from '../components/Badge';
 import { NameForm } from '../components/NameForm';
@@ -19,6 +20,7 @@ export function EditSpaceScreen() {
 }
 
 function EditSpace({ space }: { space: Space }) {
+  const { t } = useTranslation();
   const { data, dispatch, notify } = useAppState();
   const navigate = useNavigate();
   const [foodId, setFoodId] = useState<string>();
@@ -32,42 +34,42 @@ function EditSpace({ space }: { space: Space }) {
   };
 
   return (
-    <Page title={`Edit ${space.name}`} back="/spaces">
+    <Page title={t('editSpace.title', { name: space.name })} back="/spaces">
       <NameForm
         soft
-        label="Name"
-        submitLabel="Save name"
+        label={t('common.name')}
+        submitLabel={t('editSpace.saveName')}
         initial={space.name}
         taken={data.spaces.filter(({ id }) => id !== space.id).map(({ name }) => name)}
         onSubmit={(name) => {
           if (name !== space.name) dispatch({ type: 'renameSpace', id: space.id, name });
-          notify('Name saved.');
+          notify(t('editSpace.nameSaved'));
         }}
       />
-      <PageSection title="Favourite" icon={Star}>
+      <PageSection title={t('common.favourite')} icon={Star}>
         {space.id === data.favouriteId ? (
           <p className={styles.favourite}>
             <Star size={20} fill="currentColor" aria-hidden />
-            {space.name} comes first, and each day starts here.
+            {t('editSpace.isFavourite', { name: space.name })}
           </p>
         ) : (
           <>
-            <p>Your favourite comes first, and each day starts there.</p>
+            <p>{t('editSpace.aboutFavourite')}</p>
             <Button
               kind="soft"
               onClick={() => {
                 dispatch({ type: 'setFavourite', id: space.id });
-                notify(`${space.name} is your favourite.`);
+                notify(t('editSpace.nowFavourite', { name: space.name }));
               }}
             >
               <Star aria-hidden />
-              Make it my favourite
+              {t('editSpace.makeFavourite')}
             </Button>
           </>
         )}
       </PageSection>
-      <PageSection title="Foods" icon={ShoppingBasket}>
-        {foods.length === 0 && <p>No foods here yet.</p>}
+      <PageSection title={t('editSpace.foods')} icon={ShoppingBasket}>
+        {foods.length === 0 && <p>{t('editSpace.noFoods')}</p>}
         <ul className={styles.foods}>
           {foods.map(({ id, name }) => (
             <li key={id}>
@@ -79,7 +81,7 @@ function EditSpace({ space }: { space: Space }) {
               >
                 <Badge icon={foodIcon(name)} />
                 <span>{name}</span>
-                <Pencil size={20} aria-label="Edit" />
+                <Pencil size={20} aria-label={t('common.edit')} />
               </button>
             </li>
           ))}
@@ -93,27 +95,27 @@ function EditSpace({ space }: { space: Space }) {
             setRemoving(true);
           }}
         >
-          Remove this space
+          {t('editSpace.remove')}
         </Button>
-        {onlySpace && <small>You need at least one space.</small>}
+        {onlySpace && <small>{t('editSpace.lastOne')}</small>}
       </div>
 
       <Sheet
-        title="Edit food"
+        title={t('editSpace.editFood')}
         open={food !== undefined}
         onOpenChange={closeFood}
       >
         {food && (
           <>
             <NameForm
-              label="Food"
-              submitLabel="Save"
+              label={t('spaces.food')}
+              submitLabel={t('common.save')}
               initial={food.name}
               taken={foods.filter(({ id }) => id !== food.id).map(({ name }) => name)}
               onSubmit={(name) => {
                 dispatch({ type: 'editFood', id: food.id, name });
                 closeFood();
-                notify(`${name} saved.`);
+                notify(t('common.saved', { name }));
               }}
             />
             <Button
@@ -121,25 +123,25 @@ function EditSpace({ space }: { space: Space }) {
               onClick={() => {
                 dispatch({ type: 'removeFood', id: food.id });
                 closeFood();
-                notify(`${food.name} removed.`);
+                notify(t('common.removed', { name: food.name }));
               }}
             >
-              Remove from {space.name}
+              {t('editSpace.removeFrom', { name: space.name })}
             </Button>
           </>
         )}
       </Sheet>
-      <Sheet title={`Remove ${space.name}?`} open={removing} onOpenChange={setRemoving}>
-        <p>{foods.length === 0 ? "You can't undo this." : "Its foods are removed too. You can't undo this."}</p>
+      <Sheet title={t('editSpace.removeQuestion', { name: space.name })} open={removing} onOpenChange={setRemoving}>
+        <p>{foods.length === 0 ? t('editSpace.noUndo') : t('editSpace.noUndoFoods')}</p>
         <Button
           kind="danger"
           onClick={() => {
-            notify(`${space.name} removed.`);
+            notify(t('common.removed', { name: space.name }));
             void navigate('/spaces', { replace: true });
             dispatch({ type: 'removeSpace', id: space.id });
           }}
         >
-          Remove {space.name}
+          {t('editSpace.confirmRemove', { name: space.name })}
         </Button>
         <Button
           kind="soft"
@@ -147,7 +149,7 @@ function EditSpace({ space }: { space: Space }) {
             setRemoving(false);
           }}
         >
-          Keep it
+          {t('editSpace.keep')}
         </Button>
       </Sheet>
     </Page>

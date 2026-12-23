@@ -1,13 +1,14 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '../components/Button';
 import { Field } from '../components/Field';
 import { ApiError, requestCode, signIn } from '../state/api';
+import { currentLanguage } from '../i18n';
 import { StartScreen } from './StartScreen';
-
-const OFFLINE = "That didn't work. Check your connection and try again.";
 
 /** Two steps: the email, then the code that was sent to it. */
 export function SignInScreen({ onDone }: { onDone: () => Promise<void> }) {
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [step, setStep] = useState<'email' | 'code'>('email');
@@ -23,7 +24,7 @@ export function SignInScreen({ onDone }: { onDone: () => Promise<void> }) {
     try {
       await action();
     } catch (problem) {
-      setError((problem instanceof ApiError ? messages[problem.status] : undefined) ?? OFFLINE);
+      setError((problem instanceof ApiError ? messages[problem.status] : undefined) ?? t('common.offline'));
     }
     setBusy(false);
   };
@@ -31,18 +32,18 @@ export function SignInScreen({ onDone }: { onDone: () => Promise<void> }) {
   const send = (again: boolean) =>
     attempt(
       async () => {
-        const localCode = await requestCode(email.trim());
+        const localCode = await requestCode(email.trim(), currentLanguage());
         setStep('code');
         setCode(localCode ?? '');
-        if (again) setNote('If a minute has passed, a new code is on its way.');
+        if (again) setNote(t('signIn.onItsWay'));
       },
-      { 400: 'Type your full email, such as ana@example.com', 429: 'You asked for 5 codes. Try again in an hour.' },
+      { 400: t('signIn.badEmail'), 429: t('signIn.tooMany') },
     );
 
   if (step === 'email')
     return (
-      <StartScreen title="Sign in">
-        <p>Type your email and Cacho sends you a code.</p>
+      <StartScreen title={t('signIn.title')}>
+        <p>{t('signIn.intro')}</p>
         <form
           noValidate
           onSubmit={(event) => {
@@ -50,17 +51,17 @@ export function SignInScreen({ onDone }: { onDone: () => Promise<void> }) {
             void send(false);
           }}
         >
-          <Field type="email" label="Email" value={email} onChange={setEmail} error={error} />
+          <Field type="email" label={t('signIn.email')} value={email} onChange={setEmail} error={error} />
           <Button type="submit" disabled={busy}>
-            Send me a code
+            {t('signIn.send')}
           </Button>
         </form>
       </StartScreen>
     );
 
   return (
-    <StartScreen title="Type your code">
-      <p>If {email.trim()} can use Cacho, a code arrives in the next minute. It works for 10 minutes.</p>
+    <StartScreen title={t('signIn.codeTitle')}>
+      <p>{t('signIn.codeIntro', { email: email.trim() })}</p>
       <form
         noValidate
         onSubmit={(event) => {
@@ -70,16 +71,16 @@ export function SignInScreen({ onDone }: { onDone: () => Promise<void> }) {
               await signIn(email.trim(), code);
               await onDone();
             },
-            { 400: 'The code has 6 numbers', 401: "That code didn't work. Check it, or ask for a new one." },
+            { 400: t('signIn.badCode'), 401: t('signIn.wrongCode') },
           );
         }}
       >
-        <Field type="code" label="Code" value={code} onChange={setCode} error={error} hint={note} />
+        <Field type="code" label={t('signIn.code')} value={code} onChange={setCode} error={error} hint={note} />
         <Button type="submit" disabled={busy}>
-          Sign in
+          {t('signIn.submit')}
         </Button>
         <Button kind="soft" disabled={busy} onClick={() => void send(true)}>
-          Send a new code
+          {t('signIn.sendAgain')}
         </Button>
         <Button
           kind="soft"
@@ -90,7 +91,7 @@ export function SignInScreen({ onDone }: { onDone: () => Promise<void> }) {
             setNote(undefined);
           }}
         >
-          Use another email
+          {t('signIn.otherEmail')}
         </Button>
       </form>
     </StartScreen>

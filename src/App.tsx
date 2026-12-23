@@ -1,10 +1,12 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { AppShell } from './components/AppShell';
 import { ComponentsScreen } from './screens/ComponentsScreen';
 import { EditSpaceScreen } from './screens/EditSpaceScreen';
 import { EmptyScreen } from './screens/EmptyScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
+import { SettingsPage } from './screens/SettingsPage';
 import { ShoppingScreen } from './screens/ShoppingScreen';
 import { SpacesScreen } from './screens/SpacesScreen';
 import { SuggestionScreen } from './screens/SuggestionScreen';
@@ -14,6 +16,7 @@ import { TodayScreen } from './screens/TodayScreen';
 const ProgressScreen = lazy(() => import('./screens/ProgressScreen').then((module) => ({ default: module.ProgressScreen })));
 
 export function App() {
+  const { t } = useTranslation();
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -27,7 +30,7 @@ export function App() {
         <Route path="spaces" element={<SpacesScreen />} />
         <Route path="spaces/shopping" element={<ShoppingScreen />} />
         <Route path="spaces/:spaceId/edit" element={<EditSpaceScreen />} />
-        <Route path="progress" 
+        <Route path="progress"
           element={
             <Suspense fallback={null}>
               <ProgressScreen />
@@ -35,8 +38,9 @@ export function App() {
           }
         />
         <Route path="settings" element={<SettingsScreen />} />
+        <Route path="settings/:page" element={<SettingsPage />} />
         {import.meta.env.DEV && <Route path="components" element={<ComponentsScreen />} />}
-        <Route path="*" element={<EmptyScreen title="Page not found" text="Use the tabs below to go back." />} />
+        <Route path="*" element={<EmptyScreen title={t('errors.notFound')} text={t('errors.useTabs')} />} />
       </Route>
     </Routes>
   );

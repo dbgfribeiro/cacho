@@ -94,12 +94,12 @@
     width: 36px;
     height: 24px;
     border-radius: var(--corner-full);
-    background: var(--surface);
+    background: var(--switch-thumb);
     box-shadow: var(--glass-shadow);
     transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
 
     &[data-state='checked'] {
-      background: var(--primary);
+      background: var(--text-on-accent);
       transform: translateX(20px);
     }
 

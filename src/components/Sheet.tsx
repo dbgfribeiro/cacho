@@ -2,6 +2,7 @@ import { Theme } from '@radix-ui/themes';
 import { X } from 'lucide-react';
 import { Dialog } from 'radix-ui';
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { IconButton } from './IconButton';
 import styles from './Sheet.module.scss';
 
@@ -15,6 +16,7 @@ interface SheetProps {
 
 /** A panel that slides up from the bottom for one quick choice. */
 export function Sheet({ title, open, onOpenChange, children }: SheetProps) {
+  const { t } = useTranslation();
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -35,7 +37,7 @@ export function Sheet({ title, open, onOpenChange, children }: SheetProps) {
             <div className={styles.top}>
               <Dialog.Title className={styles.title}>{title}</Dialog.Title>
               <Dialog.Close asChild>
-                <IconButton icon={X} label="Close" />
+                <IconButton icon={X} label={t('common.close')} />
               </Dialog.Close>
             </div>
             {children}

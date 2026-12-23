@@ -1,0 +1,39 @@
+@use '../styles/mixins' as *;
+
+.segments {
+  @include glass;
+
+  display: flex;
+  flex: none;
+  border-radius: var(--corner-full);
+}
+
+.segment {
+  @include pressable;
+
+  position: relative;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--corner-full);
+  background: none;
+  color: var(--text-default);
+  font: var(--type-caption);
+  white-space: nowrap;
+  isolation: isolate;
+
+  // The selected shape is smaller than the button, so each one can still be 44px high.
+  &[data-state='on'] {
+    color: var(--text-on-primary);
+
+    &::before {
+      position: absolute;
+      z-index: -1;
+      inset: var(--space-1);
+      border-radius: var(--corner-full);
+      background: var(--primary);
+      content: '';
+    }
+  }
+}

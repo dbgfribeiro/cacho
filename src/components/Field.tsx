@@ -1,6 +1,7 @@
 import { TextField } from '@radix-ui/themes';
 import { CircleAlert } from 'lucide-react';
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import styles from './Field.module.scss';
 
 const inputs = {
@@ -29,8 +30,9 @@ interface FieldProps {
 }
 
 export function Field({ label, value, onChange, type = 'text', hint, error, changed = false, disabled = false }: FieldProps) {
+  const { t } = useTranslation();
   const id = useId();
-  const note = error ?? (changed ? 'Not saved yet' : hint);
+  const note = error ?? (changed ? t('common.notSaved') : hint);
   return (
     <div className={styles.field}>
       <label htmlFor={id}>{label}</label>

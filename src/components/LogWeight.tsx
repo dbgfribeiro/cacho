@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { parseWeight } from '../data/rules';
 import { Button } from './Button';
 import { Field } from './Field';
 import styles from './NameForm.module.scss';
 
 export function LogWeight({ onLog }: { onLog: (kg: number) => void }) {
+  const { t } = useTranslation();
   const [text, setText] = useState('');
   const [error, setError] = useState<string>();
   return (
@@ -14,12 +16,12 @@ export function LogWeight({ onLog }: { onLog: (kg: number) => void }) {
       onSubmit={(event) => {
         event.preventDefault();
         const kg = parseWeight(text);
-        if (kg === undefined) setError('Type a weight in kilos, such as 70.5');
+        if (kg === undefined) setError(t('progress.weightError'));
         else onLog(kg);
       }}
     >
       <Field
-        label="Weight in kg"
+        label={t('progress.weightLabel')}
         type="decimal"
         value={text}
         error={error}
@@ -28,7 +30,7 @@ export function LogWeight({ onLog }: { onLog: (kg: number) => void }) {
           setError(undefined);
         }}
       />
-      <Button type="submit">Log weight</Button>
+      <Button type="submit">{t('progress.logWeight')}</Button>
     </form>
   );
 }

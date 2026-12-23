@@ -1,5 +1,6 @@
 import { Banana, Check, Utensils } from 'lucide-react';
 import { VisuallyHidden } from 'radix-ui';
+import { useTranslation } from 'react-i18next';
 import { foodIcon } from '../data/foodIcons';
 import { dueTime, nextSnack } from '../data/rules';
 import type { AppData } from '../data/types';
@@ -11,11 +12,12 @@ export function DayLine({ snacks, mainMeals, food }: Pick<AppData, 'snacks' | 'm
   /** The first food of the next snack, for its picture. */
   food?: string;
 }) {
+  const { t } = useTranslation();
   const next = nextSnack({ snacks, mainMeals });
   const stops = [
     ...snacks.map((snack) => ({ time: dueTime(snack, mainMeals), name: snack.name, snack })),
-    { time: mainMeals.lunch, name: 'Lunch', snack: undefined },
-    { time: mainMeals.dinner, name: 'Dinner', snack: undefined },
+    { time: mainMeals.lunch, name: t('today.lunch'), snack: undefined },
+    { time: mainMeals.dinner, name: t('today.dinner'), snack: undefined },
   ].sort((a, b) => a.time.localeCompare(b.time));
 
   return (
@@ -36,7 +38,7 @@ export function DayLine({ snacks, mainMeals, food }: Pick<AppData, 'snacks' | 'm
             {snack ? (
               <>
                 <VisuallyHidden.Root>{name}, </VisuallyHidden.Root>
-                {snack.eaten ? 'Eaten' : snack.movedTo ? 'Moved' : <span aria-hidden>Snack</span>}
+                {snack.eaten ? t('today.eaten') : snack.movedTo ? t('today.moved') : <span aria-hidden>{t('today.snack')}</span>}
               </>
             ) : (
               name

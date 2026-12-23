@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { sameName } from '../data/rules';
 import { Button } from './Button';
 import { Field } from './Field';
@@ -16,6 +17,7 @@ interface NameFormProps {
 }
 
 export function NameForm({ label, submitLabel, initial = '', taken, onSubmit, soft = false }: NameFormProps) {
+  const { t } = useTranslation();
   const [name, setName] = useState(initial);
   const [error, setError] = useState<string>();
   return (
@@ -26,8 +28,8 @@ export function NameForm({ label, submitLabel, initial = '', taken, onSubmit, so
         event.preventDefault();
         const clean = name.trim();
         const existing = taken.find((other) => sameName(other, clean));
-        if (!clean) setError('Type a name');
-        else if (existing) setError(`You already have ${existing}`);
+        if (!clean) setError(t('common.typeName'));
+        else if (existing) setError(t('common.nameTaken', { name: existing }));
         else onSubmit(clean);
       }}
     >

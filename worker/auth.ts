@@ -1,4 +1,4 @@
-import { sendCode } from './email';
+import { sendCode, type Language } from './email';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -37,7 +37,7 @@ function newCode() {
 }
 
 /** Emails a code. Does nothing for emails that cannot use the app, so the answer does not reveal who can. */
-export async function requestCode(env: Env, email: string, now = Date.now()): Promise<'ok' | 'too-many' | { localCode: string }> {
+export async function requestCode(env: Env, email: string, now = Date.now(), language: Language = 'en'): Promise<'ok' | 'too-many' | { localCode: string }> {
   if (!mayUse(env, email)) return 'ok';
   const last = await env.DB.prepare('SELECT sent_at, hour_start, hour_count FROM codes WHERE email = ?')
     .bind(email)
@@ -48,7 +48,7 @@ export async function requestCode(env: Env, email: string, now = Date.now()): Pr
   if (sameHour && last.hour_count >= CODES_AN_HOUR && !isLocal(env)) return 'too-many';
 
   const code = newCode();
-  await sendCode(env, email, code);
+  await sendCode(env, email, code, language);
   await env.DB.prepare(
     `INSERT INTO codes (email, code_hash, expires_at, tries, sent_at, hour_start, hour_count) VALUES (?1, ?2, ?3, 0, ?4, ?5, ?6)
      ON CONFLICT (email) DO UPDATE SET code_hash = ?2, expires_at = ?3, tries = 0, sent_at = ?4, hour_start = ?5, hour_count = ?6`,

@@ -1,8 +1,12 @@
 import { Toast } from 'radix-ui';
 import { useEffect, useReducer, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { i18n } from '../i18n';
+import { areaName, spaceName } from '../i18n/text';
 import { toDay } from '../data/dates';
 import { sampleData } from '../data/sample';
 import { starterData } from '../data/starter';
+import type { AppData } from '../data/types';
 import { load, save, signOut, type Saved } from './api';
 import { AppStateContext } from './appState';
 import styles from './AppStateProvider.module.scss';
@@ -19,6 +23,7 @@ interface AppStateProviderProps {
 }
 
 export function AppStateProvider({ saved, onSignedOut, children }: AppStateProviderProps) {
+  const { t } = useTranslation();
   const [data, dispatch] = useReducer(reducer, undefined, () =>
     // While developing, new accounts get made-up data, so there is something to see.
     reducer(saved.data ?? (import.meta.env.DEV ? sampleData() : starterData()), newDay()),
@@ -39,7 +44,7 @@ export function AppStateProvider({ saved, onSignedOut, children }: AppStateProvi
         dispatch(newDay());
       },
       onFailed: () => {
-        notify("That didn't save. Cacho keeps trying while it is open.");
+        notify(i18n.t('errors.keepsTrying'));
       },
       onSignedOut,
     }),
@@ -74,7 +79,14 @@ export function AppStateProvider({ saved, onSignedOut, children }: AppStateProvi
     };
   }, [saver]);
 
-  const space = data.spaces.find(({ id }) => id === data.spaceId);
+  // What is saved does not change with the language, only what the screens get.
+  const shown: AppData = {
+    ...data,
+    spaces: data.spaces.map((one) => ({ ...one, name: spaceName(one) })),
+    areas: data.areas.map((area) => ({ ...area, name: areaName(area) })),
+    snacks: data.snacks.map((snack) => ({ ...snack, name: t(`snacks.${snack.id}`) })),
+  };
+  const space = shown.spaces.find(({ id }) => id === data.spaceId);
   if (!space) throw new Error(`Unknown space: ${data.spaceId}`);
 
   const leave = async () => {
@@ -85,7 +97,7 @@ export function AppStateProvider({ saved, onSignedOut, children }: AppStateProvi
   };
 
   return (
-    <AppStateContext value={{ data, space, email: saved.email, dispatch, notify, signOut: leave }}>
+    <AppStateContext value={{ data: shown, space, email: saved.email, dispatch, notify, signOut: leave }}>
       <Toast.Provider duration={4000} swipeDirection="up">
         {children}
         {notice.text && (

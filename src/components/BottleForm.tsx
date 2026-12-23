@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { GLASS, parseBottle } from '../data/water';
 import { Button } from './Button';
 import { Field } from './Field';
 import styles from './NameForm.module.scss';
 
 export function BottleForm({ initial, onSave }: { initial?: number; onSave: (ml: number) => void }) {
+  const { t } = useTranslation();
   const [text, setText] = useState(initial ? String(initial) : '');
   const [error, setError] = useState<string>();
   return (
@@ -14,23 +16,23 @@ export function BottleForm({ initial, onSave }: { initial?: number; onSave: (ml:
       onSubmit={(event) => {
         event.preventDefault();
         const ml = parseBottle(text);
-        if (ml === undefined) setError('Type a size from 100 to 5000 ml');
+        if (ml === undefined) setError(t('water.bottleError'));
         else onSave(ml);
       }}
     >
-      <p>Drink a whole one and add it with one tap. A glass counts as {GLASS} ml.</p>
+      <p>{t('water.bottleIntro', { ml: GLASS })}</p>
       <Field
-        label="How much it holds, in ml"
+        label={t('water.bottleLabel')}
         type="decimal"
         value={text}
         error={error}
-        hint="A 0.5 L bottle holds 500 ml."
+        hint={t('water.bottleHint')}
         onChange={(value) => {
           setText(value);
           setError(undefined);
         }}
       />
-      <Button type="submit">Save bottle</Button>
+      <Button type="submit">{t('water.saveBottle')}</Button>
     </form>
   );
 }

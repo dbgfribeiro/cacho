@@ -1,0 +1,50 @@
+@use '../styles/mixins' as *;
+
+.tile {
+  @include pressable;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 176px;
+  padding: var(--space-4);
+  border: 0;
+  border-radius: var(--corner-widget);
+  overflow: hidden;
+  background: var(--bg-warm);
+  color: var(--text-default);
+  text-align: left;
+  // Names people typed can be long.
+  overflow-wrap: anywhere;
+  isolation: isolate;
+
+  strong {
+    display: block;
+    font: var(--type-food-md);
+    letter-spacing: -0.025em;
+
+    span {
+      font: var(--type-body);
+      letter-spacing: normal;
+    }
+  }
+
+  small {
+    color: var(--text-on-cover-muted);
+    font: var(--type-caption);
+  }
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font: var(--type-strong);
+}
+
+.picture {
+  margin-top: auto;
+}

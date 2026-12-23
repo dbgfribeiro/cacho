@@ -32,9 +32,10 @@ async function handle(request: Request, env: Env): Promise<Response> {
   if (request.method !== 'GET' && origin !== null && origin !== url.origin) return answer(403);
 
   if (route === 'POST /api/session/code') {
-    const email = cleanEmail((await readBody(request))?.email);
+    const body = await readBody(request);
+    const email = cleanEmail(body?.email);
     if (!email) return answer(400);
-    const result = await requestCode(env, email);
+    const result = await requestCode(env, email, Date.now(), body?.language === 'pt' ? 'pt' : 'en');
     if (typeof result === 'object') return answer(200, result);
     return answer(result === 'ok' ? 204 : 429);
   }

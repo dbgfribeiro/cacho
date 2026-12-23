@@ -10,6 +10,7 @@ export function EmptyScreen({ title, text = "This screen isn't built yet." }: Em
   return (
     <div className={styles.screen}>
       <title>{`${title} · Cacho`}</title>
+      <meta name="theme-color" content="#ffffff" />
       <h1>{title}</h1>
       <p>{text}</p>
     </div>

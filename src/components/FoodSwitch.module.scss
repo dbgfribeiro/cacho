@@ -12,6 +12,11 @@
 
 .name {
   grid-column: 1;
+
+  // Without a note, the name is centred next to the switch.
+  &:not(:has(+ small)) {
+    grid-row: 1 / span 2;
+  }
 }
 
 .note {

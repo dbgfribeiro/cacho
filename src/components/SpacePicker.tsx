@@ -1,13 +1,9 @@
 import { ToggleGroup } from 'radix-ui';
+import type { Space } from '../data/types';
 import styles from './SpacePicker.module.scss';
 
-export interface Space {
-  id: string;
-  name: string;
-}
-
 interface SpacePickerProps {
-  spaces: readonly Space[];
+  spaces: readonly Pick<Space, 'id' | 'name'>[];
   value: string;
   onChange: (id: string) => void;
   floating?: boolean;

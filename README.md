@@ -20,6 +20,8 @@ The app opens at http://localhost:5173. In development, http://localhost:5173/co
 | `npm run lint` | Checks the code with ESLint, including accessibility and React rules |
 | `npm run typecheck` | Checks types only |
 
+The screens use made-up data from `src/data/sample.ts`. Changes are lost when the page reloads, because there is no server yet.
+
 ## Built with
 
 React, TypeScript, SCSS modules, Radix (Themes and Primitives), Lucide icons, React Router, Vite and ESLint.

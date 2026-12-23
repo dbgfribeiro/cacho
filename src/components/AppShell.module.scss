@@ -1,24 +1,26 @@
-// One phone-width column, also on a computer.
-$width: 480px;
-
 .shell {
-  max-width: $width;
+  max-width: var(--screen-width);
   min-height: 100dvh;
   margin: 0 auto;
 }
 
+// Leaves room to scroll the last row above the tab bar.
 .content {
-  padding-top: env(safe-area-inset-top);
-  // Leaves room to scroll the last row above the tab bar.
-  padding-bottom: calc(var(--space-6) + var(--space-5) + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--screen-bottom) + var(--tab-bar) + var(--space-4));
 }
 
 .bottom {
   position: fixed;
+  z-index: 2;
   right: 0;
-  bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  bottom: var(--screen-bottom);
   left: 0;
-  max-width: $width;
+  max-width: var(--screen-width);
   margin: 0 auto;
   padding: 0 var(--margin-screen);
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
 }

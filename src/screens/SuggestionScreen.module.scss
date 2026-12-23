@@ -1,0 +1,55 @@
+.screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: var(--screen-width);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: var(--screen-top) var(--margin-screen) var(--screen-bottom);
+  overflow: hidden;
+  background: var(--accent);
+  color: var(--text-on-accent);
+  isolation: isolate;
+
+  h1 {
+    font: var(--type-food-lg);
+    letter-spacing: -0.035em;
+    overflow-wrap: break-word;
+  }
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+
+.meal {
+  color: var(--text-on-accent-muted);
+}
+
+.shop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  h1 {
+    font: var(--type-food-md);
+    letter-spacing: -0.025em;
+  }
+}
+
+// Stays at the bottom, and moves down instead of covering a long food name.
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: auto;
+}
+
+.pair {
+  display: flex;
+  gap: var(--space-2);
+}

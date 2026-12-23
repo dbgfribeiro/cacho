@@ -55,6 +55,11 @@
   --glass-shadow: 0 6px 20px rgb(0 0 0 / 0.14), 0 1px 3px rgb(0 0 0 / 0.1);
 
   --margin-screen: 16px;
+  // One phone-width column, also on a computer.
+  --screen-width: 480px;
+  --screen-top: max(16px, env(safe-area-inset-top));
+  --screen-bottom: max(16px, env(safe-area-inset-bottom));
+  --tab-bar: 64px;
   --gap-tiles: 16px;
   --tap-min: 44px;
   --control: 56px;

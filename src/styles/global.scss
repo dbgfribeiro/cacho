@@ -21,9 +21,13 @@ body {
 }
 
 .radix-themes {
-  min-height: 100dvh;
   color: var(--text-default);
   font: var(--type-body);
+}
+
+// Menus are Radix themes too, so only the page itself fills the screen.
+.radix-themes[data-is-root-theme='true'] {
+  min-height: 100dvh;
 }
 
 h1,

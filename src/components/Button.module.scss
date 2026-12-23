@@ -16,6 +16,14 @@
   letter-spacing: normal;
 }
 
+.button.small {
+  flex-shrink: 0;
+  width: auto;
+  min-height: var(--tap-min);
+  padding: var(--space-2) var(--space-4);
+  font: var(--type-body);
+}
+
 .primary:not(:disabled) {
   background: var(--primary);
   color: var(--text-on-primary);

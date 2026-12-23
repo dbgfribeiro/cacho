@@ -1,0 +1,22 @@
+// The parent needs `position: relative` and `isolation: isolate`.
+.peel {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.light {
+  stroke: var(--accent-light);
+}
+
+.lighter {
+  stroke: var(--accent-lighter);
+}
+
+.deep {
+  stroke: var(--accent-deep);
+}

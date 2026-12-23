@@ -1,0 +1,33 @@
+.viewport {
+  position: fixed;
+  z-index: 3;
+  top: var(--screen-top);
+  right: 0;
+  left: 0;
+  max-width: var(--screen-width);
+  margin: 0 auto;
+  padding: 0 var(--margin-screen);
+  list-style: none;
+  pointer-events: none;
+}
+
+.notice {
+  padding: var(--space-4);
+  border-radius: var(--corner-full);
+  background: var(--primary);
+  color: var(--text-on-primary);
+  font: var(--type-body);
+  text-align: center;
+  pointer-events: auto;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: arrive 0.25s ease-out;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}

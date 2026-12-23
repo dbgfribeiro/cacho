@@ -1,0 +1,31 @@
+@use '../styles/mixins' as *;
+
+.trigger {
+  @include pressable;
+  @include glass;
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap-min);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--corner-full);
+  font: var(--type-body);
+  white-space: nowrap;
+
+  &:active {
+    background: var(--glass-pressed);
+  }
+}
+
+.menu {
+  min-width: 192px;
+  border-radius: var(--corner-field);
+}
+
+.item {
+  height: var(--tap-min);
+  border-radius: var(--space-2);
+  font: var(--type-body);
+}

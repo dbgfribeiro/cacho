@@ -39,7 +39,6 @@ Radix calls its main colour "accent". In Cacho that is brown. The yellow `--acce
 
 - `src/`: the app
 - `design-system/`: the approved design, logo and icons
-- `reminder-test/`: the separate app that tests reminders on the iPhone
 - `wireframes/`: the first clickable wireframes
 
 ## Documents

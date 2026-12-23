@@ -6,7 +6,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'design-system', 'wireframes', 'reminder-test'] },
+  { ignores: ['dist', 'design-system', 'wireframes'] },
   js.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],

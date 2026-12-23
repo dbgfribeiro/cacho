@@ -94,7 +94,8 @@ describe('reminders', () => {
       { id: expect.any(String) as string, title: 'Time for your morning snack', body: 'Banana and some peanuts', url: '/snacks/morning' },
     ]);
     await sendDue(env, at('16:30:00'));
-    expect(sent()[1]?.url).toBe('/snacks/afternoon');
+    // The morning one was not logged, so this one comes with a small extra.
+    expect(sent()[1]).toMatchObject({ body: 'Banana and some peanuts. Small extra: Milk', url: '/snacks/afternoon' });
   });
 
   it('are signed for the service of the phone', async () => {

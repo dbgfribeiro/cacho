@@ -9,7 +9,7 @@ import { MissingFoods } from '../components/MissingFoods';
 import { Peel } from '../components/Peel';
 import { Sheet } from '../components/Sheet';
 import { SpaceMenu } from '../components/SpaceMenu';
-import { closestFirst, ideasFor, laterTime } from '../data/rules';
+import { closestFirst, extraFor, ideasFor, laterTime } from '../data/rules';
 import { pairings } from '../data/pairings';
 import type { Snack, SnackIdea } from '../data/types';
 import { ideaTitle, listText, placeText } from '../i18n/text';
@@ -30,7 +30,8 @@ function Suggestion({ snack }: { snack: Snack }) {
   const { data, space, dispatch, notify } = useAppState();
   const { remindMinutes, hideFor } = data.settings;
   const navigate = useNavigate();
-  const later = laterTime(snack, data.mainMeals, remindMinutes, useNow());
+  const now = useNow();
+  const later = laterTime(snack, data.mainMeals, remindMinutes, now);
   // Ideas hidden by "Show another" for this suggestion. Stock does not change.
   const [skipped, setSkipped] = useState<readonly string[]>([]);
 
@@ -40,6 +41,8 @@ function Suggestion({ snack }: { snack: Snack }) {
 
   const possible = closestFirst(ideasFor(data, pairings), kept);
   const idea = possible.find(({ id }) => !skipped.includes(id) && !data.hiddenIdeas.includes(id));
+  const extra = extraFor(data, snack, idea, now);
+  const foods = idea ? [...idea.foods, ...(extra ? [extra] : [])] : [];
 
   const replaceMissing = ({ foods: wanted }: SnackIdea, missing: readonly string[]) => {
     dispatch({ type: 'markMissing', names: missing });
@@ -60,7 +63,10 @@ function Suggestion({ snack }: { snack: Snack }) {
       <p className={styles.snack}>{snack.name}</p>
       <div aria-live="polite">
         {idea ? (
-          <h1>{ideaTitle(idea)}</h1>
+          <>
+            <h1>{ideaTitle(idea)}</h1>
+            {extra && <p className={styles.extra}>{t('suggestion.extra', { food: extra })}</p>}
+          </>
         ) : (
           <div className={styles.shop}>
             <h1>{t('suggestion.shop')}</h1>
@@ -100,7 +106,7 @@ function Suggestion({ snack }: { snack: Snack }) {
               kind="glass"
               onClick={() => {
                 // With one food there is nothing to pick.
-                if (idea.foods.length === 1) replaceMissing(idea, idea.foods);
+                if (foods.length === 1) replaceMissing(idea, foods);
                 else setPicking(true);
               }}
             >
@@ -132,7 +138,7 @@ function Suggestion({ snack }: { snack: Snack }) {
       {idea && (
         <Sheet title={t('suggestion.whichMissing')} open={picking} onOpenChange={setPicking}>
           <MissingFoods
-            foods={idea.foods}
+            foods={foods}
             onConfirm={(missing) => {
               replaceMissing(idea, missing);
             }}

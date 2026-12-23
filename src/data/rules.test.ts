@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { reducer } from '../state/reducer';
 import { daysBetween, weekOf } from './dates';
-import { addMinutes, closestFirst, favouriteFirst, ideasFor, daysSinceTrained, isSkipped, isUnanswered, laterTime, mealNow, nextSnack, parseWeight, recentWeights, shoppingList, weekLog, snackTime, workoutsInWeek } from './rules';
+import { addMinutes, closestFirst, favouriteFirst, ideasFor, daysSinceTrained, extraFor, isSkipped, isUnanswered, laterTime, mealNow, nextSnack, parseWeight, recentWeights, shoppingList, weekLog, snackTime, workoutsInWeek } from './rules';
 import type { AppData } from './types';
 import { upgrade } from './upgrade';
 import { offered } from './areas';
@@ -175,6 +175,23 @@ describe('snack times', () => {
     const moved = reducer(nothingEaten, { type: 'moveSnack', snackId: 'morning', to: '11:50' });
     expect([morning('12:49', 60, moved), morning('12:50', 60, moved)]).toEqual([false, true]);
     expect(morning('12:00', 60, reducer(nothingEaten, { type: 'eat', snackId: 'morning' }))).toBe(false);
+  });
+
+  it('adds one more food after a skipped snack, from the same space', () => {
+    const extra = (state: AppData, now = '16:30', id = 'afternoon') => {
+      const snack = state.snacks.find((one) => one.id === id);
+      return snack && extraFor(state, snack, ideasFor(state, pairings)[0], now);
+    };
+    // Bananas and peanuts are the suggestion, so something that is neither fruit nor nuts goes first.
+    expect(extra(nothingEaten)).toBe('Milk');
+    expect(extra(reducer(nothingEaten, { type: 'markMissing', names: ['Milk'] }))).toBe('Apples');
+    expect(extra(reducer(nothingEaten, { type: 'chooseSpace', id: 'home' }))).toBe('Yoghurt');
+    // Not before the snack is skipped, after it is logged late, for the skipped snack itself, or with the setting off.
+    expect(extra(nothingEaten, '12:59')).toBeUndefined();
+    expect(extra(reducer(nothingEaten, { type: 'eat', snackId: 'morning' }))).toBeUndefined();
+    expect(extra(nothingEaten, '21:00', 'morning')).toBeUndefined();
+    expect(extra(reducer(nothingEaten, { type: 'changeSettings', settings: { extraAfterMissed: false } }))).toBeUndefined();
+    expect(extra({ ...nothingEaten, foods: [] })).toBeUndefined();
   });
 
   it('counts a skipped snack that is logged late', () => {

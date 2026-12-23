@@ -1,5 +1,6 @@
 import { daysBetween, weekOf } from './dates';
 import { offered } from './areas';
+import { categoryId } from './categories';
 import type { AppData, Area, Food, MainMeals, PastDay, Snack, SnackIdea, Weight, Workout } from './types';
 import type { Pairing } from './pairings';
 import { totalMl } from './water';
@@ -74,6 +75,24 @@ export const isSkipped = (snack: Snack, mainMeals: MainMeals, now: string) => !s
 export function isUnanswered(snack: Snack, mainMeals: MainMeals, minutes: number, now: string) {
   const since = toMinutes(now) - toMinutes(dueTime(snack, mainMeals));
   return !snack.eaten && since >= minutes && !isSkipped(snack, mainMeals, now);
+}
+
+/** Ready to eat, and easy to add to anything. */
+const EXTRAS = ['nuts', 'dairy', 'fruit'];
+
+/** One more food for the snack after a skipped one, on the same day. Never the whole snack that was skipped. */
+export function extraFor(data: Omit<AppData, 'pastDays'>, snack: Snack, idea: SnackIdea | undefined, now: string) {
+  const { snacks, mainMeals, settings, foods, spaceId, hiddenIdeas, categories } = data;
+  const end = endTime(snack, mainMeals);
+  const skippedBefore = snacks.some((other) => endTime(other, mainMeals) < end && isSkipped(other, mainMeals, now));
+  if (!idea || !settings.extraAfterMissed || !skippedBefore) return undefined;
+
+  const here = foods.filter((food) => food.spaceId === spaceId && food.available);
+  const used = here.filter(({ name }) => idea.foods.includes(name)).map((food) => categoryId(food, categories));
+  // Something different goes first, such as milk with a banana and peanuts.
+  const order = [...EXTRAS.filter((id) => !used.includes(id)), ...EXTRAS.filter((id) => used.includes(id))];
+  const possible = here.filter(({ name }) => !idea.foods.includes(name) && !hiddenIdeas.includes(name));
+  return order.flatMap((id) => possible.filter((food) => categoryId(food, categories) === id))[0]?.name;
 }
 
 /** How long before and after a main meal the app shows the meal, not a snack. */

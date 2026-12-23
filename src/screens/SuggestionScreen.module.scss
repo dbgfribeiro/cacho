@@ -16,6 +16,11 @@
     font: var(--type-food-lg);
     letter-spacing: -0.035em;
     overflow-wrap: break-word;
+
+    // Keeps long words whole on the narrowest phones.
+    @media (width < 360px) {
+      font: var(--type-food-md);
+    }
   }
 }
 
@@ -28,6 +33,11 @@
 
 .snack {
   color: var(--text-on-cover-muted);
+}
+
+.extra {
+  margin-top: var(--space-4);
+  font: var(--type-strong);
 }
 
 .shop {

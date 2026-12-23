@@ -66,7 +66,7 @@ async function send(env: Env, phone: Phone, message: object) {
   return status;
 }
 
-async function remind(env: Env, phone: Phone, { snackId, dueAt, idea }: DueReminder) {
+async function remind(env: Env, phone: Phone, { snackId, dueAt, idea, extra }: DueReminder) {
   // Two checks at the same time cannot both get past this. Only a failed try can be repeated.
   const reminder = await env.DB.prepare(
     `INSERT INTO reminders (id, phone_id, snack, due_at) VALUES (?, ?, ?, ?)
@@ -78,7 +78,8 @@ async function remind(env: Env, phone: Phone, { snackId, dueAt, idea }: DueRemin
   if (!reminder) return;
 
   const { ideas, reminders, suggestion } = texts[phone.language];
-  const body = idea ? (idea.pairing ? ideas[idea.pairing] : idea.foods[0]) : suggestion.shop;
+  const food = idea ? (idea.pairing ? ideas[idea.pairing] : idea.foods[0]) : suggestion.shop;
+  const body = extra ? `${food ?? ''}. ${suggestion.extra.replace('{{food}}', () => extra)}` : food;
   const message = { id: reminder.id, title: reminders[snackId], body, url: `/snacks/${snackId}` };
   const status = await send(env, phone, message);
   if (!isGone(status)) await env.DB.prepare('UPDATE reminders SET status = ? WHERE id = ?').bind(status, reminder.id).run();

@@ -8,7 +8,7 @@ import { SpaceMenu } from '../components/SpaceMenu';
 import { WaterWidget } from '../components/WaterWidget';
 import { WorkoutWidget } from '../components/WorkoutWidget';
 import { firstIdea } from '../data/reminders';
-import { dueTime, isUnanswered, mealNow, nextSnack } from '../data/rules';
+import { dueTime, extraFor, isUnanswered, mealNow, nextSnack } from '../data/rules';
 import { ideaTitle } from '../i18n/text';
 import { useAppState } from '../state/appState';
 import { useNow } from '../state/useNow';
@@ -23,6 +23,7 @@ export function TodayScreen() {
   const navigate = useNavigate();
   const next = nextSnack(data, now);
   const idea = next && firstIdea(data);
+  const extra = next && extraFor(data, next, idea, now);
   const unanswered = next && isUnanswered(next, mainMeals, settings.missedAfter, now);
 
   return (
@@ -41,6 +42,7 @@ export function TodayScreen() {
               {t(next.movedTo ? 'today.nextAgain' : 'today.next', { snack: next.name, time: dueTime(next, mainMeals) })}
             </p>
             <h2>{unanswered ? t('today.askLate', { snack: next.name.toLowerCase() }) : idea ? ideaTitle(idea) : t('suggestion.shop')}</h2>
+            {extra && !unanswered && <p>{t('suggestion.extra', { food: extra })}</p>}
             <Button onClick={() => void navigate(`/snacks/${next.id}`)} floating>
               {t('today.open', { snack: next.name.toLowerCase() })}
             </Button>

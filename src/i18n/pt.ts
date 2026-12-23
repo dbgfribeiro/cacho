@@ -168,6 +168,7 @@ export const pt: Translation = {
     logged: '{{snack}}: registado.',
     moved: 'Lembrete adiado para as {{time}}.',
     shop: 'Algo de uma loja',
+    extra: 'Pequeno extra: {{food}}',
     seenAll: 'Já viste tudo o que tens {{place}}.',
     outOf: 'Já não tens nada para lanchar {{place}}.',
     shopTip: 'Compra uma banana ou um iogurte numa loja.',

@@ -1,6 +1,6 @@
 import { reducer } from '../state/reducer';
 import { pairings } from './pairings';
-import { dueTime, ideasFor, isSkipped } from './rules';
+import { dueTime, extraFor, ideasFor, isSkipped } from './rules';
 import type { AppData, Snack, SnackIdea } from './types';
 
 export const MINUTE = 60_000;
@@ -14,6 +14,8 @@ export interface DueReminder {
   dueAt: number;
   /** Nothing when the space has nothing to eat. */
   idea?: SnackIdea;
+  /** One more food, after a skipped snack. */
+  extra?: string;
 }
 
 /** Such as "2026-12-23" and "10:30". Throws when the time zone does not exist. */
@@ -35,8 +37,9 @@ export function dueReminders(saved: AppData, timeZone: string, now: number, sinc
       const { day, time } = localTime(dueAt, timeZone);
       // The app may not have been opened yet today.
       const data = reducer(saved, { type: 'startDay', day });
+      const idea = firstIdea(data);
       return data.snacks
         .filter((snack) => !snack.eaten && dueTime(snack, data.mainMeals) === time && !isSkipped(snack, data.mainMeals, time))
-        .map(({ id }) => ({ snackId: id, dueAt, idea: firstIdea(data) }));
+        .map((snack) => ({ snackId: snack.id, dueAt, idea, extra: extraFor(data, snack, idea, time) }));
     });
 }

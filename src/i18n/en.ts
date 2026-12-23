@@ -168,6 +168,8 @@ export const en = {
     logged: '{{snack}} logged.',
     moved: 'Reminder moved to {{time}}.',
     shop: 'Something from a shop',
+    /** After a skipped snack. */
+    extra: 'Small extra: {{food}}',
     seenAll: "That's everything you have {{place}}.",
     outOf: "You're out of snacks {{place}}.",
     shopTip: 'A banana or a yoghurt from a shop will do.',

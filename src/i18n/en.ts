@@ -105,7 +105,12 @@ export const en = {
     next: '{{snack}} at {{time}}',
     nextAgain: '{{snack}} again at {{time}}',
     open: 'Open {{snack}}',
-    done: 'No more snacks today',
+    /** After the last snack, while a main meal is still to come. */
+    snacksDone: 'Snacks done',
+    /** The end of the day, with all snacks eaten or not. */
+    restAll: 'All set, rest well',
+    rest: 'Rest well',
+    tomorrow: 'Next snack tomorrow at {{time}}',
     breakfast: 'Breakfast',
     lunch: 'Lunch',
     dinner: 'Dinner',

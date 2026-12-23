@@ -133,6 +133,11 @@ export function nextSnack({ snacks, mainMeals }: Pick<AppData, 'snacks' | 'mainM
     .sort((a, b) => dueTime(a, mainMeals).localeCompare(dueTime(b, mainMeals)))[0];
 }
 
+/** What the day looks like once no snack is left: the next main meal, or the end of the day. */
+export function snacksOver({ snacks, mainMeals }: Pick<AppData, 'snacks' | 'mainMeals'>, now: string) {
+  return { meal: MEALS.find((id) => mainMeals[id] > now), ateAll: snacks.every(({ eaten }) => eaten) };
+}
+
 export interface ShoppingItem extends Pick<Food, 'name' | 'icon' | 'category'> {
   /** Every space where it has run out. */
   spaceIds: string[];

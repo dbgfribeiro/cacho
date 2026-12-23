@@ -34,6 +34,7 @@
   --text-on-cover: #{$brown-900};
   // Also for small text in widgets.
   --text-on-cover-muted: #{$yellow-900};
+  --icon-on-cover: #{$brown-900};
   // The empty part of a bar on the cover.
   --track-on-cover: rgb(255 255 255 / 0.6);
 
@@ -130,6 +131,7 @@
   --cover-deep: #{$amber-900};
   --text-on-cover: #{$yellow-50};
   --text-on-cover-muted: #{$amber-100};
+  --icon-on-cover: #{$yellow-300};
   --track-on-cover: rgb(255 255 255 / 0.16);
 
   --water: #{$amber-600};

@@ -106,7 +106,12 @@ export const pt: Translation = {
     next: '{{snack}} às {{time}}',
     nextAgain: '{{snack}}, de novo às {{time}}',
     open: 'Abrir {{snack}}',
-    done: 'Hoje não há mais lanches',
+    /** After the last snack, while a main meal is still to come. */
+    snacksDone: 'Lanches feitos',
+    /** The end of the day, with all snacks eaten or not. */
+    restAll: 'Bom descanso',
+    rest: 'Bom descanso',
+    tomorrow: 'Próximo lanche amanhã às {{time}}',
     breakfast: 'Pequeno-almoço',
     lunch: 'Almoço',
     dinner: 'Jantar',

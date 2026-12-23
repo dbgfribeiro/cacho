@@ -1,10 +1,12 @@
 <p align="center">
-  <img src="docs/banner.png" alt="Cacho: eat between meals, with food you already have. Three phone screens show the day, a snack suggestion of bread with cheese and ham, and the progress page." width="100%">
+  <img src="docs/banner.png" alt="Cacho. Want to gain weight, but can’t? What matters most is eating consistently. Three phone screens show the day, a snack suggestion of bread with cheese and ham, and the progress page." width="100%">
 </p>
 
 # Cacho
 
-Cacho is a web app for people who want to gain weight or eat regularly, and keep forgetting to eat between meals. It reminds them at snack time and suggests something they already have where they are.
+I want to gain weight and I can't. I don't go to the gym as often as I should, but what fails most is eating consistently: I skip the snacks between meals.
+
+Cacho is a web app that helps with that. It reminds you at snack time and suggests something you already have where you are.
 
 It runs from the iPhone Home Screen or the Mac Dock, in Portuguese and English, with a light and a dark theme.
 

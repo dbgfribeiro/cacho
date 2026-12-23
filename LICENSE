@@ -1,0 +1,16 @@
+Copyright (c) 2026 Diogo Ribeiro. All rights reserved.
+
+This repository is public so that people can read it. It is a personal
+prototype and it is not open source.
+
+You may view this code, and fork it on GitHub as GitHub's Terms of Service
+allow. You may not use, copy, change, publish, distribute or sell it, or any
+part of it, without written permission from the author.
+
+The software is provided "as is", without warranty of any kind. The author is
+not liable for any claim or damage that comes from it.
+
+Some parts belong to other people and keep their own licences:
+- The Familjen Grotesk font, under the SIL Open Font License 1.1. See
+  src/styles/fonts/OFL.txt.
+- The packages listed in package.json, each under its own licence.

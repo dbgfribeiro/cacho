@@ -76,3 +76,9 @@ On the iPhone, reminders need iOS 16.4 or later and Cacho added to the Home Scre
 | `src/i18n` | The texts in Portuguese and English |
 | `src/styles` | Colours and other design tokens, for both themes |
 | `worker` | The server, with the database changes in `worker/migrations` |
+
+## Licence
+
+Cacho is a personal prototype. The code is here to read, but it is not open source: all rights are reserved. See [LICENSE](LICENSE).
+
+The Familjen Grotesk font has its own licence, in [OFL.txt](src/styles/fonts/OFL.txt).

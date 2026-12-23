@@ -9,6 +9,10 @@
     font: var(--type-tab);
   }
 
+  &.onAccent text {
+    fill: var(--text-on-accent);
+  }
+
   svg,
   svg * {
     outline: none;

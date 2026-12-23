@@ -6,8 +6,10 @@ import { ChipGroup } from '../components/ChipGroup';
 import { FloatingAction } from '../components/FloatingAction';
 import { IconButton } from '../components/IconButton';
 import { NameForm } from '../components/NameForm';
+import { Page } from '../components/Page';
 import { Sheet } from '../components/Sheet';
 import { SwitchRow } from '../components/SwitchRow';
+import { foodIcon } from '../data/foodIcons';
 import { favouriteFirst, placeText } from '../data/rules';
 import { newId, useAppState } from '../state/appState';
 import styles from './SpacesScreen.module.scss';
@@ -22,54 +24,61 @@ export function SpacesScreen() {
 
   const place = placeText(space);
   const foods = data.foods.filter((food) => food.spaceId === space.id);
+  const left = foods.filter(({ available }) => available).length;
 
   return (
-    <>
-      <title>Spaces · Cacho</title>
-      <meta name="theme-color" content="#ffffff" />
-      <header className={styles.top}>
-        <div className={styles.line}>
-          <h1>Spaces</h1>
-          <IconButton
-            icon={Plus}
-            label="Add a space"
-            floating
-            onClick={() => {
-              setAdding('space');
-            }}
-          />
-        </div>
-        <ChipGroup
-          label="Space"
-          options={favouriteFirst(data)}
-          value={space.id}
+    <Page
+      title="Spaces"
+      action={
+        <IconButton
+          icon={Plus}
+          label="Add a space"
           floating
-          onChange={(id) => {
-            dispatch({ type: 'chooseSpace', id });
+          onClick={() => {
+            setAdding('space');
           }}
         />
-      </header>
-      <section className={styles.foods}>
-        <div className={styles.line}>
-          <h2>{place.charAt(0).toUpperCase() + place.slice(1)}</h2>
-          <div className={styles.tools}>
-            <IconButton icon={Pencil} label={`Edit ${space.name}`} onClick={() => void navigate(`/spaces/${space.id}/edit`)} />
-            <Button
-              kind="soft"
-              small
-              onClick={() => {
-                setAdding('food');
-              }}
-            >
-              Add a food
-            </Button>
-          </div>
-        </div>
+      }
+      hero={
+        <>
+          <h2>
+            {left || 'No'} {left === 1 ? 'food' : 'foods'} {place}
+          </h2>
+          <ChipGroup
+            label="Space"
+            options={favouriteFirst(data)}
+            value={space.id}
+            floating
+            onChange={(id) => {
+              dispatch({ type: 'chooseSpace', id });
+            }}
+          />
+        </>
+      }
+    >
+      <div className={styles.tools}>
+        <Button kind="soft" small onClick={() => void navigate(`/spaces/${space.id}/edit`)}>
+          <Pencil size={20} aria-hidden />
+          Edit space
+        </Button>
+        <Button
+          kind="soft"
+          small
+          onClick={() => {
+            setAdding('food');
+          }}
+        >
+          <Plus size={20} aria-hidden />
+          Add a food
+        </Button>
+      </div>
+      <section aria-label={`Foods ${place}`}>
         {foods.length === 0 && <p>No foods here yet. Add what you usually keep {place}.</p>}
         {foods.map((food) => (
           <SwitchRow
             key={food.id}
             label={food.name}
+            icon={foodIcon(food.name)}
             checked={food.available}
             note={food.available ? undefined : 'On your shopping list'}
             onChange={(available) => {
@@ -109,6 +118,6 @@ export function SpacesScreen() {
           }}
         />
       </Sheet>
-    </>
+    </Page>
   );
 }

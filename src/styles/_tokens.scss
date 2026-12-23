@@ -7,6 +7,8 @@
 
   --bg-default: #{$gray-0};
   --bg-subtle: #{$gray-50};
+  // Behind the widgets.
+  --bg-warm: #{$yellow-50};
   --surface: #{$gray-0};
 
   --text-default: #{$brown-900};
@@ -18,19 +20,21 @@
   --border-subtle: #{$gray-100};
   --border-focus: #{$brown-600};
 
-  // Yellow marks what to eat next and nothing else.
+  // Yellow opens every screen, and marks what is on, selected or done.
   --accent: #{$yellow-300};
   --accent-light: #{$yellow-200};
   --accent-lighter: #{$yellow-100};
   --accent-deep: #{$yellow-400};
   --accent-deeper: #{$yellow-500};
+  // The empty part of a bar on yellow.
+  --track-on-accent: rgb(255 255 255 / 0.6);
   --text-on-accent: #{$brown-900};
   --text-on-accent-muted: #{$yellow-900};
 
   --primary: #{$brown-800};
   --primary-pressed: #{$brown-600};
-  --primary-soft: #{$gray-100};
-  --primary-soft-pressed: #{$gray-200};
+  --primary-soft: #{$yellow-100};
+  --primary-soft-pressed: #{$yellow-200};
   --primary-soft-text: #{$brown-800};
 
   // Darkens the screen behind a sheet.
@@ -46,11 +50,9 @@
   --glass-alpha: 0.5;
   --glass-pressed-alpha: 0.72;
   --glass-ink-alpha: 0.86;
-  --glass-selected-alpha: 0.1;
   --glass: rgb(255 255 255 / var(--glass-alpha));
   --glass-pressed: rgb(255 255 255 / var(--glass-pressed-alpha));
   --glass-ink: rgb(34 21 18 / var(--glass-ink-alpha));
-  --glass-selected: rgb(34 21 18 / var(--glass-selected-alpha));
   --glass-filter: blur(14px) saturate(1.8);
   --glass-edge: inset 1px 1px 1px rgb(255 255 255 / 0.95), inset -1px -1px 1px rgb(255 255 255 / 0.55),
     inset 0 -6px 10px rgb(255 255 255 / 0.3), inset 0 0 0 0.5px rgb(0 0 0 / 0.08);
@@ -67,6 +69,7 @@
   --tap-min: 44px;
   --control: 56px;
   --corner-field: 16px;
+  --corner-widget: 24px;
   --corner-sheet: 32px;
   --corner-full: 9999px;
 

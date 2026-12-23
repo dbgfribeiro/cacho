@@ -1,0 +1,58 @@
+.liquid {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 0.7s cubic-bezier(0.3, 1.2, 0.5, 1);
+  }
+
+  // The water under the waves. It overlaps them a little, so no line shows between the two.
+  &::after {
+    position: absolute;
+    inset: 14px 0 -32px;
+    background: var(--accent);
+    content: '';
+  }
+
+  // Wider than the widget, so the ends stay hidden while it sways.
+  svg {
+    position: absolute;
+    top: -16px;
+    left: -10%;
+    width: 120%;
+    height: 32px;
+  }
+}
+
+.back {
+  fill: var(--accent-light);
+}
+
+.front {
+  fill: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .moving .back {
+    animation: sway 1.6s ease-in-out;
+  }
+
+  .moving .front {
+    animation: sway 1.6s ease-in-out reverse;
+  }
+}
+
+@keyframes sway {
+  25% {
+    transform: translateX(-6%);
+  }
+
+  60% {
+    transform: translateX(4%);
+  }
+
+  85% {
+    transform: translateX(-1%);
+  }
+}

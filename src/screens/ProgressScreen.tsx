@@ -1,3 +1,4 @@
+import { Dumbbell, Scale } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '../components/Button';
 import { LogWeight } from '../components/LogWeight';
@@ -36,14 +37,21 @@ export function ProgressScreen() {
   const last = data.weights.at(-1);
 
   return (
-    <Page title="Progress">
-      <PageSection title="Snacks this week">
-        <p className={styles.number}>
-          {eaten} <span>of {planned} eaten</span>
-        </p>
-        <SnackWeek days={days} today={today} />
-      </PageSection>
-      <PageSection title="Workouts this week">
+    <Page
+      title="Progress"
+      hero={
+        <>
+          <div>
+            <p className={styles.over}>Snacks this week</p>
+            <h2>
+              {eaten} of {planned} eaten
+            </h2>
+          </div>
+          <SnackWeek days={days} today={today} />
+        </>
+      }
+    >
+      <PageSection title="Workouts this week" icon={Dumbbell}>
         <p className={styles.number}>
           {workouts.length} <span>{left > 0 ? `done, ${String(left)} to go` : 'done, goal reached'}</span>
         </p>
@@ -58,7 +66,7 @@ export function ProgressScreen() {
           </div>
         )}
       </PageSection>
-      <PageSection title="Weight">
+      <PageSection title="Weight" icon={Scale}>
         {first && last ? (
           <>
             <p className={styles.number}>

@@ -7,28 +7,31 @@ interface StepperProps {
   value: number;
   min: number;
   max: number;
+  step?: number;
+  /** How to show the value, for example with a unit. */
+  format?: (value: number) => string;
   onChange: (value: number) => void;
 }
 
-export function Stepper({ label, value, min, max, onChange }: StepperProps) {
+export function Stepper({ label, value, min, max, step = 1, format = String, onChange }: StepperProps) {
   return (
     <div className={styles.row} role="group" aria-label={label}>
       <span className={styles.label}>{label}</span>
       <IconButton
         icon={Minus}
-        label="One less"
+        label="Less"
         disabled={value <= min}
         onClick={() => {
-          onChange(value - 1);
+          onChange(value - step);
         }}
       />
-      <output>{value}</output>
+      <output>{format(value)}</output>
       <IconButton
         icon={Plus}
-        label="One more"
+        label="More"
         disabled={value >= max}
         onClick={() => {
-          onChange(value + 1);
+          onChange(value + step);
         }}
       />
     </div>

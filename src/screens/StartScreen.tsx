@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Peel } from '../components/Peel';
 import logo from '../logo.svg';
 import styles from './StartScreen.module.scss';
 
@@ -7,8 +8,11 @@ export function StartScreen({ title, children }: { title: string; children?: Rea
   return (
     <main className={styles.screen}>
       <title>{title === 'Cacho' ? title : `${title} · Cacho`}</title>
-      <meta name="theme-color" content="#ffffff" />
-      <img src={logo} alt="Cacho" className={styles.logo} />
+      <meta name="theme-color" content="#ffd60a" />
+      <div className={styles.cover}>
+        <Peel shape="short" />
+        <img src={logo} alt="Cacho" className={styles.logo} />
+      </div>
       {children && (
         <div className={styles.content}>
           <h1>{title}</h1>

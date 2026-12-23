@@ -1,9 +1,13 @@
 import { Switch } from '@radix-ui/themes';
+import type { LucideIcon } from 'lucide-react';
 import { useId } from 'react';
+import { Badge } from './Badge';
 import styles from './SwitchRow.module.scss';
 
 interface SwitchRowProps {
   label: string;
+  /** A picture before the label. Turns grey when the switch is off. */
+  icon?: LucideIcon;
   checked: boolean;
   onChange: (checked: boolean) => void;
   /** Small text under the label, for example "On your shopping list". */
@@ -12,11 +16,16 @@ interface SwitchRowProps {
   failed?: boolean;
 }
 
-export function SwitchRow({ label, checked, onChange, note, disabled = false, failed = false }: SwitchRowProps) {
+export function SwitchRow({ label, icon, checked, onChange, note, disabled = false, failed = false }: SwitchRowProps) {
   const id = useId();
   const text = failed ? "That didn't save" : note;
   return (
     <div className={[styles.row, failed && styles.failed].filter(Boolean).join(' ')}>
+      {icon && (
+        <span className={styles.icon}>
+          <Badge icon={icon} tone={checked ? 'soft' : 'quiet'} />
+        </span>
+      )}
       <label htmlFor={id} className={styles.name}>
         {label}
       </label>

@@ -1,0 +1,60 @@
+@use '../styles/mixins' as *;
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  small {
+    font: var(--type-tab);
+  }
+}
+
+.week .now {
+  font-weight: 700;
+}
+
+.day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  // Seven of them also fit on the narrowest iPhone.
+  width: min(40px, 100% - 4px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px dashed var(--border-default);
+  border-radius: var(--corner-full);
+  background: none;
+}
+
+button.day {
+  @include pressable;
+
+  // Makes the tap area at least 44px.
+  &::after {
+    position: absolute;
+    inset: -8px;
+    content: '';
+  }
+}
+
+.today {
+  border: 2px solid var(--primary);
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.day.trained {
+  border: 0;
+  background: var(--primary);
+  color: var(--accent);
+}

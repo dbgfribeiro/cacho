@@ -1,4 +1,4 @@
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { daysBetween, formatDay } from '../data/dates';
 import type { Weight } from '../data/types';
 import { ChartFrame, ChartNote } from './ChartFrame';
@@ -22,7 +22,7 @@ export function WeightChart({ weights }: { weights: readonly Weight[] }) {
       description={`Weight from ${first.kg.toFixed(1)} kg on ${formatDay(first.date)} to ${last.kg.toFixed(1)} kg on ${formatDay(last.date)}`}
     >
       <ResponsiveContainer width="100%" height={192}>
-        <LineChart data={points} margin={{ top: 16, right: 0, bottom: 0, left: 0 }}>
+        <AreaChart data={points} margin={{ top: 16, right: 0, bottom: 0, left: 0 }}>
           <CartesianGrid vertical={false} stroke="var(--border-subtle)" />
           <XAxis
             dataKey="day"
@@ -44,16 +44,18 @@ export function WeightChart({ weights }: { weights: readonly Weight[] }) {
               return active && point ? <ChartNote>{`${point.kg.toFixed(1)} kg, ${formatDay(point.date)}`}</ChartNote> : null;
             }}
           />
-          <Line
+          <Area
             dataKey="kg"
             type="linear"
+            fill="var(--accent-lighter)"
+            fillOpacity={1}
             stroke="var(--primary)"
             strokeWidth={2}
-            dot={{ r: 4, fill: 'var(--primary)', stroke: 'var(--surface)', strokeWidth: 2 }}
-            activeDot={{ r: 6, fill: 'var(--primary)', stroke: 'var(--surface)', strokeWidth: 2 }}
+            dot={{ r: 5, fill: 'var(--accent)', fillOpacity: 1, stroke: 'var(--primary)', strokeWidth: 2 }}
+            activeDot={{ r: 7, fill: 'var(--accent)', stroke: 'var(--primary)', strokeWidth: 2 }}
             isAnimationActive={false}
           />
-        </LineChart>
+        </AreaChart>
       </ResponsiveContainer>
     </ChartFrame>
   );

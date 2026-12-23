@@ -58,6 +58,11 @@ export interface PastDay {
   planned: number;
 }
 
+export interface Drink {
+  kind: 'glass' | 'bottle';
+  ml: number;
+}
+
 export interface Settings {
   /** Minutes before "Remind me" asks again. */
   remindMinutes: number;
@@ -68,6 +73,10 @@ export interface Settings {
   hideFor: 'suggestion' | 'day';
   askEvening: boolean;
   workoutGoal: number;
+  /** Millilitres a day. */
+  waterGoal: number;
+  /** What the person's own bottle holds. */
+  bottleMl?: number;
 }
 
 export interface AppData {
@@ -83,7 +92,8 @@ export interface AppData {
   snacks: readonly Snack[];
   /** Titles hidden for the rest of the day. */
   hiddenIdeas: readonly string[];
-  glasses: number;
+  /** Water since the day began, in the order it was added. */
+  drinks: readonly Drink[];
   pastDays: readonly PastDay[];
   workouts: readonly Workout[];
   weights: readonly Weight[];

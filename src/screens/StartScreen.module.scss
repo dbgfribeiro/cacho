@@ -1,21 +1,40 @@
 .screen {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
-  max-width: 480px;
+  max-width: var(--screen-width);
+  min-height: 100dvh;
   margin: 0 auto;
-  padding: var(--space-6) var(--margin-screen) var(--space-4);
+  background: var(--accent);
+}
+
+.cover {
+  position: relative;
+  display: flex;
+  // Without content, the logo sits in the middle of a yellow screen.
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 192px;
+  padding: var(--screen-top) var(--margin-screen) var(--space-5);
+  overflow: hidden;
+  isolation: isolate;
 }
 
 .logo {
-  align-self: flex-start;
-  height: 48px;
+  height: 64px;
 }
 
 .content {
   display: flex;
+  position: relative;
+  // Fills most of the screen, so the fields stay above the keyboard.
+  flex: 3;
   flex-direction: column;
   gap: var(--space-4);
+  margin-top: calc(-1 * var(--corner-sheet));
+  padding: var(--space-5) var(--margin-screen) var(--screen-bottom);
+  border-radius: var(--corner-sheet) var(--corner-sheet) 0 0;
+  background: var(--surface);
   overflow-wrap: anywhere;
 
   h1 {

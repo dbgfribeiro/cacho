@@ -1,11 +1,11 @@
-import { Plus, X } from 'lucide-react';
+import { Banana, Check, Nut, Plus, Utensils, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
+import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { ChipGroup } from '../components/ChipGroup';
 import { Field } from '../components/Field';
 import { IconButton } from '../components/IconButton';
 import { Message } from '../components/Message';
-import { SnackStatus } from '../components/SnackStatus';
 import { SwitchRow } from '../components/SwitchRow';
 import styles from './ComponentsScreen.module.scss';
 
@@ -63,7 +63,7 @@ export function ComponentsScreen() {
       </Section>
       <Section title="Foods">
         <div>
-          <SwitchRow label="Peanuts" checked={peanuts} onChange={setPeanuts} />
+          <SwitchRow label="Peanuts" icon={Nut} checked={peanuts} onChange={setPeanuts} />
           <SwitchRow
             label="Yoghurt"
             checked={yoghurt}
@@ -79,11 +79,12 @@ export function ComponentsScreen() {
         <Field type="time" label="Dinner" value="20:00" onChange={ignore} disabled />
         <Field type="time" label="Snack" value="" onChange={ignore} error="Choose a time" />
       </Section>
-      <Section title="Snacks and messages">
+      <Section title="Badges and messages">
         <div className={styles.line}>
-          <SnackStatus status="eaten" />
-          <SnackStatus status="moved" time="10:50" />
-          <SnackStatus status="no-answer" />
+          <Badge icon={Banana} />
+          <Badge icon={Banana} tone="strong" />
+          <Badge icon={Check} tone="done" />
+          <Badge icon={Utensils} tone="quiet" />
         </div>
         <Message>Peanuts are on your shopping list.</Message>
         <Message failed>That didn't save. Check your connection and try again.</Message>

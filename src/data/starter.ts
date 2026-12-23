@@ -14,7 +14,7 @@ export const starterData = (today = toDay(new Date())): AppData => ({
     { id: 'afternoon', name: 'Afternoon snack', eaten: false },
   ],
   hiddenIdeas: [],
-  glasses: 0,
+  drinks: [],
   pastDays: [],
   workouts: [],
   weights: [],
@@ -25,5 +25,6 @@ export const starterData = (today = toDay(new Date())): AppData => ({
     hideFor: 'suggestion',
     askEvening: true,
     workoutGoal: 3,
+    waterGoal: 1500,
   },
 });

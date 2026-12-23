@@ -1,11 +1,15 @@
+import { Banana, Bell, Dumbbell, GlassWater, Lightbulb, User, Utensils } from 'lucide-react';
 import { useState } from 'react';
+import { BottleForm } from '../components/BottleForm';
 import { Button } from '../components/Button';
 import { ChipGroup } from '../components/ChipGroup';
 import { Field } from '../components/Field';
 import { Page, PageSection } from '../components/Page';
+import { Sheet } from '../components/Sheet';
 import { Stepper } from '../components/Stepper';
 import { SwitchRow } from '../components/SwitchRow';
 import { fitsAround, snackTime, suggestedTime } from '../data/rules';
+import { GLASS, litres } from '../data/water';
 import type { MainMeals, Settings, Snack } from '../data/types';
 import { useAppState } from '../state/appState';
 import styles from './SettingsScreen.module.scss';
@@ -79,27 +83,29 @@ function SnackTime({ snack }: { snack: Snack }) {
 export function SettingsScreen() {
   const { data, email, dispatch, notify, signOut } = useAppState();
   const { settings } = data;
+  const { bottleMl } = settings;
+  const [editingBottle, setEditingBottle] = useState(false);
   const change = (part: Partial<Settings>) => {
     dispatch({ type: 'changeSettings', settings: part });
   };
 
   return (
     <Page title="Settings">
-      <PageSection title="Lunch and dinner">
+      <PageSection title="Lunch and dinner" icon={Utensils}>
         <p className={styles.explain}>Cacho plans your snacks around these times.</p>
         <div className={styles.times}>
           <MainMealTime meal="lunch" label="Lunch" />
           <MainMealTime meal="dinner" label="Dinner" />
         </div>
       </PageSection>
-      <PageSection title="Snacks">
+      <PageSection title="Snacks" icon={Banana}>
         <div className={styles.times}>
           {data.snacks.map((snack) => (
             <SnackTime key={snack.id} snack={snack} />
           ))}
         </div>
       </PageSection>
-      <PageSection title="Reminders">
+      <PageSection title="Reminders" icon={Bell}>
         <Choice
           label="When I ask for later, remind me after"
           value={settings.remindMinutes}
@@ -117,7 +123,7 @@ export function SettingsScreen() {
           }}
         />
       </PageSection>
-      <PageSection title="Suggestions">
+      <PageSection title="Suggestions" icon={Lightbulb}>
         <SwitchRow
           label="Add a little extra after a missed snack"
           checked={settings.extraAfterMissed}
@@ -140,7 +146,55 @@ export function SettingsScreen() {
           />
         </div>
       </PageSection>
-      <PageSection title="Workouts">
+      <PageSection title="Water" icon={GlassWater}>
+        <Stepper
+          label="Water a day"
+          value={settings.waterGoal}
+          min={4 * GLASS}
+          max={16 * GLASS}
+          step={GLASS}
+          format={(ml) => `${litres(ml)} L`}
+          onChange={(waterGoal) => {
+            change({ waterGoal });
+          }}
+        />
+        <div className={styles.bottle}>
+          <p>
+            My bottle
+            <small>{bottleMl ? `Holds ${litres(bottleMl)} L` : 'Add it with one tap on Today'}</small>
+          </p>
+          <Button
+            kind="soft"
+            small
+            onClick={() => {
+              setEditingBottle(true);
+            }}
+          >
+            {bottleMl ? 'Change' : 'Set size'}
+          </Button>
+        </div>
+        <Sheet title="My bottle" open={editingBottle} onOpenChange={setEditingBottle}>
+          <BottleForm
+            initial={bottleMl}
+            onSave={(ml) => {
+              change({ bottleMl: ml });
+              setEditingBottle(false);
+            }}
+          />
+          {bottleMl && (
+            <Button
+              kind="soft"
+              onClick={() => {
+                change({ bottleMl: undefined });
+                setEditingBottle(false);
+              }}
+            >
+              I don't use a bottle
+            </Button>
+          )}
+        </Sheet>
+      </PageSection>
+      <PageSection title="Workouts" icon={Dumbbell}>
         <Stepper
           label="Workouts a week"
           value={settings.workoutGoal}
@@ -158,7 +212,7 @@ export function SettingsScreen() {
           }}
         />
       </PageSection>
-      <PageSection title="Account">
+      <PageSection title="Account" icon={User}>
         <p>You are signed in as {email}.</p>
         <Button
           kind="soft"

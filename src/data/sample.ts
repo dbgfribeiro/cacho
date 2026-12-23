@@ -36,7 +36,7 @@ export function sampleData(today = toDay(new Date())): AppData {
       { id: 'afternoon', name: 'Afternoon snack', eaten: false },
     ],
     hiddenIdeas: [],
-    glasses: 3,
+    drinks: Array.from({ length: 3 }, () => ({ kind: 'glass', ml: 250 })),
     pastDays: eaten.map((count, i) => ({ date: addDays(today, i - eaten.length), eaten: count, planned: 2 })),
     workouts: [
       { id: 'w1', date: addDays(today, -9), time: '18:30', areas: ['Legs', 'Core'] },
@@ -51,6 +51,7 @@ export function sampleData(today = toDay(new Date())): AppData {
       hideFor: 'suggestion',
       askEvening: true,
       workoutGoal: 3,
+      waterGoal: 1500,
     },
   };
 }

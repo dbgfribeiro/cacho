@@ -1,0 +1,42 @@
+.line {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  // Runs behind the pictures, from the middle of the first to the middle of the last.
+  &::before {
+    position: absolute;
+    top: calc(var(--control) / 2 - 1px);
+    right: 12.5%;
+    left: 12.5%;
+    height: 2px;
+    background: var(--border-subtle);
+    content: '';
+  }
+
+  li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  time {
+    margin-top: var(--space-2);
+    font: var(--type-strong);
+    font-variant-numeric: tabular-nums;
+  }
+
+  small {
+    color: var(--text-muted);
+    font: var(--type-caption);
+  }
+}
+
+.line .meal {
+  color: var(--text-muted);
+}

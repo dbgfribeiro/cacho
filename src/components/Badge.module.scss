@@ -1,0 +1,33 @@
+.badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border-radius: var(--corner-full);
+}
+
+.large {
+  width: var(--control);
+  height: var(--control);
+}
+
+.soft {
+  background: var(--accent-lighter);
+  color: var(--text-on-accent);
+}
+
+.strong {
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.done {
+  background: var(--primary);
+  color: var(--accent);
+}
+
+.quiet {
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}

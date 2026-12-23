@@ -1,17 +1,30 @@
-.page {
+.cover {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
-  padding: var(--screen-top) var(--margin-screen) var(--space-4);
+  gap: var(--space-4);
+  // The panel covers the last part with its round corners.
+  padding: var(--screen-top) var(--margin-screen) calc(var(--space-4) + var(--corner-sheet));
+  overflow: hidden;
+  background: var(--accent);
+  color: var(--text-on-accent);
+  isolation: isolate;
 
-  header {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    min-height: var(--tap-min);
+  h2 {
+    font: var(--type-food-md);
+    letter-spacing: -0.025em;
+    overflow-wrap: break-word;
   }
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap-min);
 
   h1 {
+    flex: 1;
     min-width: 0;
     font: var(--type-title);
     letter-spacing: -0.01em;
@@ -19,15 +32,27 @@
   }
 }
 
-.tabs {
-  // Sits 16 under the title, like on Spaces.
-  margin-top: calc(-1 * var(--space-4));
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-top: calc(-1 * var(--corner-sheet));
+  padding: var(--space-5) var(--margin-screen) var(--space-4);
+  border-radius: var(--corner-sheet) var(--corner-sheet) 0 0;
+  background: var(--surface);
 }
 
 .section {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
 
   h2 {
     font: var(--type-strong);

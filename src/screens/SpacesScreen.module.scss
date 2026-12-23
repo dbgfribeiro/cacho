@@ -1,46 +1,8 @@
-.top {
-  position: sticky;
-  z-index: 1;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--screen-top) var(--margin-screen) var(--space-5);
-  // Fades the list out before it reaches the space buttons.
-  background: linear-gradient(var(--bg-default) 80%, transparent);
-  pointer-events: none;
-
-  > * {
-    pointer-events: auto;
-  }
-
-  h1 {
-    font: var(--type-title);
-    letter-spacing: -0.01em;
-  }
-}
-
-.line {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.foods {
-  padding: 0 var(--margin-screen);
-
-  .line {
-    min-height: var(--control);
-  }
-
-  h2 {
-    font: var(--type-strong);
-  }
-}
-
 .tools {
   display: flex;
-  flex: none;
   gap: var(--space-2);
+
+  > :last-child {
+    flex: 1;
+  }
 }

@@ -21,7 +21,7 @@
   text-decoration: none;
 
   &[aria-current='page'] {
-    background: var(--glass-selected);
+    background: var(--accent);
     font-weight: 700;
   }
 

@@ -85,7 +85,7 @@ describe('favourite space and new days', () => {
 
   it('starts each day in the favourite', () => {
     const tomorrow = reducer(favourite, { type: 'startDay', day: '2026-12-24' });
-    expect(tomorrow).toMatchObject({ spaceId: 'parents', glasses: 0 });
+    expect(tomorrow).toMatchObject({ spaceId: 'parents', drinks: [] });
     expect(tomorrow.snacks.some(({ eaten }) => eaten)).toBe(false);
     expect(tomorrow.pastDays.at(-1)).toEqual({ date: today, eaten: 1, planned: 2 });
     expect(reducer(favourite, { type: 'startDay', day: today })).toBe(favourite);

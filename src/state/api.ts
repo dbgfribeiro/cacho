@@ -1,4 +1,5 @@
 import type { AppData } from '../data/types';
+import { upgrade } from '../data/water';
 
 export interface Saved {
   email: string;
@@ -20,6 +21,11 @@ export class ApiError extends Error {
   }
 }
 
+const read = async (response: Response) => {
+  const saved = (await response.json()) as Saved;
+  return { ...saved, data: saved.data && upgrade(saved.data) };
+};
+
 async function call(method: string, path: string, body?: unknown, keepalive = false) {
   const response = await fetch(`/api/${path}`, {
     method,
@@ -27,7 +33,7 @@ async function call(method: string, path: string, body?: unknown, keepalive = fa
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (!response.ok) throw new ApiError(response.status, response.status === 409 ? ((await response.json()) as Saved) : undefined);
+  if (!response.ok) throw new ApiError(response.status, response.status === 409 ? await read(response) : undefined);
   return response;
 }
 
@@ -38,7 +44,7 @@ export async function requestCode(email: string) {
 }
 export const signIn = (email: string, code: string) => call('POST', 'session', { email, code });
 export const signOut = () => call('DELETE', 'session');
-export const load = async () => (await call('GET', 'data')).json() as Promise<Saved>;
+export const load = async () => read(await call('GET', 'data'));
 
 /** Returns the new version. With `leaving`, the request goes on after the app closes. */
 export async function save(data: AppData, version: number, leaving = false) {

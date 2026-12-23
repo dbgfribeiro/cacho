@@ -1,0 +1,28 @@
+.widget {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--corner-widget);
+  overflow: hidden;
+  background: var(--bg-warm);
+  isolation: isolate;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--tap-min);
+
+  h3 {
+    font: var(--type-strong);
+  }
+
+  p {
+    color: var(--text-on-accent-muted);
+    font: var(--type-caption);
+  }
+}

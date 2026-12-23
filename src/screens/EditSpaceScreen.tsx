@@ -1,10 +1,12 @@
-import { Pencil, Star } from 'lucide-react';
+import { Pencil, ShoppingBasket, Star } from 'lucide-react';
 import { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { Button } from '../components/Button';
+import { Badge } from '../components/Badge';
 import { NameForm } from '../components/NameForm';
 import { Page, PageSection } from '../components/Page';
 import { Sheet } from '../components/Sheet';
+import { foodIcon } from '../data/foodIcons';
 import type { Space } from '../data/types';
 import { useAppState } from '../state/appState';
 import styles from './EditSpaceScreen.module.scss';
@@ -42,7 +44,7 @@ function EditSpace({ space }: { space: Space }) {
           notify('Name saved.');
         }}
       />
-      <PageSection title="Favourite">
+      <PageSection title="Favourite" icon={Star}>
         {space.id === data.favouriteId ? (
           <p className={styles.favourite}>
             <Star size={20} fill="currentColor" aria-hidden />
@@ -64,7 +66,7 @@ function EditSpace({ space }: { space: Space }) {
           </>
         )}
       </PageSection>
-      <PageSection title="Foods">
+      <PageSection title="Foods" icon={ShoppingBasket}>
         {foods.length === 0 && <p>No foods here yet.</p>}
         <ul className={styles.foods}>
           {foods.map(({ id, name }) => (
@@ -75,7 +77,8 @@ function EditSpace({ space }: { space: Space }) {
                   setFoodId(id);
                 }}
               >
-                {name}
+                <Badge icon={foodIcon(name)} />
+                <span>{name}</span>
                 <Pencil size={20} aria-label="Edit" />
               </button>
             </li>

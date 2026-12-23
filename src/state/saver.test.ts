@@ -5,7 +5,7 @@ import { ApiError, type Saved } from './api';
 import { createSaver } from './saver';
 
 const start = starterData('2026-12-23');
-const glasses = (count: number): AppData => ({ ...start, glasses: count });
+const water = (ml: number): AppData => ({ ...start, drinks: [{ kind: 'glass', ml }] });
 
 /** A pretend server that keeps one version, like the real one. */
 function setUp() {
@@ -35,56 +35,56 @@ describe('saving', () => {
     saver.change(start);
     await vi.advanceTimersByTimeAsync(1000);
     expect(save).not.toHaveBeenCalled();
-    saver.change(glasses(1));
-    saver.change(glasses(2));
+    saver.change(water(1));
+    saver.change(water(2));
     await vi.advanceTimersByTimeAsync(1000);
     expect(save).toHaveBeenCalledTimes(1);
-    expect(server.data?.glasses).toBe(2);
+    expect(server.data?.drinks[0]?.ml).toBe(2);
   });
 
   it('keeps trying without a connection, says so once, and saves the latest', async () => {
     const { server, saver, onFailed } = setUp();
     server.offline = true;
-    saver.change(glasses(1));
+    saver.change(water(1));
     await vi.advanceTimersByTimeAsync(25_000);
-    saver.change(glasses(2));
+    saver.change(water(2));
     expect(onFailed).toHaveBeenCalledTimes(1);
     expect(saver.isSaved()).toBe(false);
     server.offline = false;
     await vi.advanceTimersByTimeAsync(10_000);
-    expect(server.data?.glasses).toBe(2);
+    expect(server.data?.drinks[0]?.ml).toBe(2);
     expect(saver.isSaved()).toBe(true);
   });
 
   it('carries on when only the answer got lost', async () => {
     const { server, saver, onReplace } = setUp();
     server.loseAnswer = true;
-    saver.change(glasses(1));
+    saver.change(water(1));
     await vi.advanceTimersByTimeAsync(15_000);
-    saver.change(glasses(2));
+    saver.change(water(2));
     await vi.advanceTimersByTimeAsync(1000);
-    expect(server.data?.glasses).toBe(2);
+    expect(server.data?.drinks[0]?.ml).toBe(2);
     expect(onReplace).not.toHaveBeenCalled();
   });
 
   it('takes the newer version from another phone', async () => {
     const { server, saver, onReplace } = setUp();
-    server.data = glasses(7);
+    server.data = water(7);
     server.version = 5;
     await saver.refresh();
-    expect(onReplace).toHaveBeenCalledWith(glasses(7));
-    server.data = glasses(8);
+    expect(onReplace).toHaveBeenCalledWith(water(7));
+    server.data = water(8);
     server.version = 6;
-    saver.change(glasses(1));
+    saver.change(water(1));
     await vi.advanceTimersByTimeAsync(1000);
-    expect(onReplace).toHaveBeenLastCalledWith(glasses(8));
-    expect(server.data.glasses).toBe(8);
+    expect(onReplace).toHaveBeenLastCalledWith(water(8));
+    expect(server.data.drinks[0]?.ml).toBe(8);
   });
 
   it('asks to sign in again when the session ended', async () => {
     const { save, saver, onSignedOut } = setUp();
     save.mockRejectedValueOnce(new ApiError(401));
-    saver.change(glasses(1));
+    saver.change(water(1));
     await vi.advanceTimersByTimeAsync(1000);
     expect(onSignedOut).toHaveBeenCalledTimes(1);
   });

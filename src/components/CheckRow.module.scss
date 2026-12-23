@@ -26,6 +26,11 @@
   }
 }
 
+.name {
+  flex: 1;
+  min-width: 0;
+}
+
 .box {
   display: grid;
   flex: none;

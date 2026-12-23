@@ -11,6 +11,7 @@ export function SpaceMenu() {
     <DropdownMenu.Root>
       <DropdownMenu.Trigger>
         <button type="button" className={styles.trigger} aria-label={`You are at: ${space.name}. Change`}>
+          {space.id === data.favouriteId && <Star size={16} fill="currentColor" aria-hidden />}
           {space.name}
           <ChevronDown size={16} aria-hidden />
         </button>

@@ -1,78 +1,11 @@
-.place {
-  position: fixed;
-  z-index: 1;
-  top: var(--screen-top);
-  // Lines up with the right edge of the column, also on a computer.
-  right: max(var(--margin-screen), calc(50vw - var(--screen-width) / 2 + var(--margin-screen)));
-}
-
-.next {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--screen-top) var(--margin-screen) var(--space-4);
-  overflow: hidden;
-  background: var(--accent);
-  color: var(--text-on-accent);
-  isolation: isolate;
-
-  h1 {
-    margin-bottom: var(--space-4);
-    font: var(--type-title);
-    line-height: var(--tap-min);
-    letter-spacing: -0.01em;
-  }
-
-  h2 {
-    font: var(--type-food-md);
-    letter-spacing: -0.025em;
-    overflow-wrap: break-word;
-  }
-}
-
 .when {
   color: var(--text-on-accent-muted);
 }
 
-.rest {
+.widgets {
   display: flex;
   flex-direction: column;
   gap: var(--gap-tiles);
-  padding: var(--space-4) var(--margin-screen);
-
-  ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--control);
-
-  time {
-    width: 48px;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  small {
-    display: block;
-    color: var(--text-muted);
-    font: var(--type-caption);
-  }
-}
-
-.grow,
-.mainMeal {
-  flex: 1;
-  min-width: 0;
-}
-
-.mainMeal {
-  color: var(--text-muted);
+  // The day line belongs with the widgets, so they sit closer than two sections do.
+  margin-top: calc(-1 * var(--space-4));
 }

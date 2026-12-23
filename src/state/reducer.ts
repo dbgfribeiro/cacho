@@ -1,6 +1,6 @@
 import { addDays, daysBetween } from '../data/dates';
 import { fitsAround, sameName } from '../data/rules';
-import type { AppData, Food, MainMeals, Settings, Snack, Space, Workout, Weight } from '../data/types';
+import type { AppData, Drink, Food, MainMeals, Settings, Snack, Space, Workout, Weight } from '../data/types';
 
 export type Action =
   /** Does nothing when the day has not changed. */
@@ -26,7 +26,8 @@ export type Action =
   | { type: 'setMainMeals'; times: Partial<MainMeals> }
   | { type: 'hideIdea'; title: string }
   | { type: 'showIdeas' }
-  | { type: 'addGlass' }
+  | { type: 'drink'; drink: Drink }
+  | { type: 'undoDrink' }
   | { type: 'logWorkout'; workout: Workout }
   | { type: 'logWeight'; weight: Weight }
   | { type: 'changeSettings'; settings: Partial<Settings> };
@@ -58,7 +59,7 @@ export function reducer(data: AppData, action: Action): AppData {
         spaceId: data.favouriteId,
         snacks: data.snacks.map((snack) => ({ ...snack, eaten: false, movedTo: undefined })),
         hiddenIdeas: [],
-        glasses: 0,
+        drinks: [],
         pastDays: [...data.pastDays, ...past],
       };
     }
@@ -133,8 +134,10 @@ export function reducer(data: AppData, action: Action): AppData {
       return { ...data, hiddenIdeas: [...data.hiddenIdeas, action.title] };
     case 'showIdeas':
       return { ...data, hiddenIdeas: [] };
-    case 'addGlass':
-      return { ...data, glasses: data.glasses + 1 };
+    case 'drink':
+      return { ...data, drinks: [...data.drinks, action.drink] };
+    case 'undoDrink':
+      return { ...data, drinks: data.drinks.slice(0, -1) };
     case 'logWorkout':
       return { ...data, workouts: [...data.workouts, action.workout] };
     case 'logWeight':

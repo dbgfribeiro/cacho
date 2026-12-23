@@ -29,7 +29,11 @@
     }
   }
 
-  svg {
+  button > span:not([aria-hidden]) {
+    flex: 1;
+  }
+
+  button > svg {
     flex: none;
     color: var(--text-muted);
   }

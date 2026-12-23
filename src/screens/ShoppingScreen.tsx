@@ -6,6 +6,7 @@ import { FloatingAction } from '../components/FloatingAction';
 import { Page } from '../components/Page';
 import { PutAway } from '../components/PutAway';
 import { Sheet } from '../components/Sheet';
+import { foodIcon } from '../data/foodIcons';
 import { favouriteFirst, shoppingList } from '../data/rules';
 import { useAppState } from '../state/appState';
 
@@ -36,13 +37,20 @@ export function ShoppingScreen() {
     <Page
       title="Shopping list"
       back="/spaces"
-      tabs={
-        items.length > 0 && (
-          <ChipGroup label="Space" options={[{ id: ALL, name: 'All' }, ...spaces]} value={tab} onChange={setTab} floating />
+      hero={
+        items.length === 0 ? (
+          <h2>Nothing to buy</h2>
+        ) : (
+          <>
+            <h2>
+              {shown.length || 'No'} {shown.length === 1 ? 'food' : 'foods'} to buy
+            </h2>
+            <ChipGroup label="Space" options={[{ id: ALL, name: 'All' }, ...spaces]} value={tab} onChange={setTab} floating />
+          </>
         )
       }
     >
-      {items.length === 0 && <p>Nothing to buy. Foods you run out of show up here.</p>}
+      {items.length === 0 && <p>Foods you run out of show up here.</p>}
       {items.length > 0 && shown.length === 0 && <p>Nothing to buy for {names([tab])}.</p>}
       {shown.length > 0 && (
         <div>
@@ -50,6 +58,7 @@ export function ShoppingScreen() {
             <CheckRow
               key={name}
               label={name}
+              icon={foodIcon(name)}
               note={note(spaceIds)}
               checked={ticked.includes(name)}
               onChange={(checked) => {

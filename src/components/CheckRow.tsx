@@ -1,16 +1,18 @@
-import { Check } from 'lucide-react';
+import { Check, type LucideIcon } from 'lucide-react';
 import { Checkbox } from 'radix-ui';
+import { Badge } from './Badge';
 import styles from './CheckRow.module.scss';
 
 interface CheckRowProps {
   label: string;
+  icon?: LucideIcon;
   note?: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
 }
 
 /** A row that can be ticked anywhere along its width. */
-export function CheckRow({ label, note, checked, onChange }: CheckRowProps) {
+export function CheckRow({ label, icon, note, checked, onChange }: CheckRowProps) {
   return (
     <Checkbox.Root
       className={styles.row}
@@ -19,7 +21,8 @@ export function CheckRow({ label, note, checked, onChange }: CheckRowProps) {
         onChange(state === true);
       }}
     >
-      <span>
+      {icon && <Badge icon={icon} />}
+      <span className={styles.name}>
         {label}
         {note && <small>{note}</small>}
       </span>

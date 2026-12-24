@@ -378,6 +378,8 @@ export const pt: Translation = {
     sinceTrained: 'Dias desde o último treino',
     notYet: 'Ainda não treinaste: {{areas}}.',
   },
+  /** In the iPhone widget. */
+  widget: { start: 'Abre o Cacho para começar' },
   settings: {
     title: 'Definições',
     groups: { food: 'Refeições e lanches', goals: 'Objetivos', app: 'App', account: 'Conta' },
@@ -498,6 +500,37 @@ export const pt: Translation = {
       saved: 'Meta guardada.',
       remove: 'Tirar meta',
       removed: 'Já não tens meta de peso.',
+    },
+    widget: {
+      title: 'Widget do iPhone',
+      about: 'O próximo lanche no ecrã principal',
+      intro: 'O widget mostra o próximo lanche com a sugestão e, no tamanho médio, a água de hoje. Funciona dentro da Scriptable, porque o iPhone não deixa apps web terem widgets.',
+      app: { title: '1. Instala a Scriptable', note: 'Gratuita, na App Store' },
+      script: {
+        title: '2. Copia o script',
+        text: 'Na Scriptable, toca em +, cola o script e dá-lhe o nome Cacho.',
+        copy: 'Copiar script',
+        copied: 'Script copiado.',
+      },
+      key: {
+        title: '3. Cria a chave',
+        text: 'Abre o script na Scriptable e cola a chave quando ele a pedir. A chave só mostra o próximo lanche e a água, e não muda nada. Não a partilhes.',
+        label: 'Chave do widget',
+        once: 'Copia-a agora. Não volta a aparecer.',
+        copy: 'Copiar chave',
+        copied: 'Chave copiada.',
+        exists: 'Tens uma chave criada a {{day}}. Se criares outra, essa deixa de funcionar.',
+        create: 'Criar chave',
+        another: 'Criar outra chave',
+        remove: 'Anular chave',
+        removed: 'Chave anulada. O widget deixou de ter acesso.',
+      },
+      add: {
+        title: '4. Adiciona o widget',
+        text: 'No ecrã principal, adiciona um widget da Scriptable, pequeno ou médio. Depois toca nele sem largar, escolhe Editar widget e, em Script, escolhe Cacho.',
+        limits: 'É o iPhone que decide quando o widget se atualiza, por isso pode demorar uns minutos. Um toque nele abre o Cacho no Safari, onde podes ter de entrar na conta.',
+      },
+      notCopied: 'Não deu para copiar. Tenta de novo.',
     },
     data: {
       title: 'Os teus dados',

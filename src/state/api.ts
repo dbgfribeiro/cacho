@@ -62,6 +62,12 @@ export const savePhone = (subscription: PushSubscription, timeZone: string, lang
 export const removePhone = (endpoint: string) => call('DELETE', 'phone', { endpoint });
 export const testReminder = (endpoint: string) => call('POST', 'phone/test', { endpoint });
 
+/** When the key of the widget was created. Nothing when there is none. */
+export const widgetKeyDate = async () => ((await (await call('GET', 'widget/key')).json()) as { createdAt?: number }).createdAt;
+/** The key before it stops working. */
+export const createWidgetKey = async () => (await call('POST', 'widget/key')).json() as Promise<{ key: string; createdAt: number }>;
+export const removeWidgetKey = () => call('DELETE', 'widget/key');
+
 /** Returns the new version. With `leaving`, the request goes on after the app closes. */
 export async function save(data: AppData, version: number, leaving = false) {
   const response = await call('PUT', 'data', { data, version }, leaving);

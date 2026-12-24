@@ -16,6 +16,7 @@ It runs from the iPhone Home Screen or the Mac Dock, in Portuguese and English, 
 - **Spaces:** keeps a list of the food and the equipment at home, at the office or anywhere else, and suggests only what can be made there. No blender at the office means no milkshakes at the office.
 - **Suggestions:** an AI turns that food into simple snacks, such as scrambled eggs on toast or porridge with banana, and says how to make them and how long it takes. When something has run out, it gives another idea and adds the food to the shopping list.
 - **Reminders:** sends a notification when a snack or water is due. Tapping it opens the suggestion.
+- **iPhone widget:** shows the next snack and today's water on the Home Screen, through the free Scriptable app. Settings > iPhone widget explains how to add it.
 - **Water, workouts and weight:** light tracking, with charts and an optional weight goal. When the weight stays the same for a few weeks, Cacho offers more food. When it goes down, it suggests talking to a health professional.
 - **Offline:** opens and works without a connection, and sends the changes later.
 
@@ -64,6 +65,10 @@ Every minute, the server looks for what is due in each phone's time zone and lan
 
 On the iPhone, reminders need iOS 16.4 or later and Cacho added to the Home Screen.
 
+## iPhone widget
+
+Web apps cannot have widgets on the iPhone, so this one is a script for [Scriptable](https://scriptable.app), in [cacho.js](src/widget/cacho.js). It asks the server what to show, with a key created in Settings. The key only reads the next snack and the water. It stays in the iPhone's Keychain, the server keeps only its hash, and it can be removed at any time. The widget has no buttons, and iOS decides when it updates.
+
 ## Privacy
 
 - Sign-in uses a code sent by email, so there are no passwords. Only emails on a private list can enter.
@@ -78,6 +83,7 @@ On the iPhone, reminders need iOS 16.4 or later and Cacho added to the Home Scre
 | `src/screens`, `src/components` | The interface |
 | `src/data` | The rules: suggestions, snack times, reminders and progress |
 | `src/state` | Data on the phone, saving and working offline |
+| `src/widget` | The script for the iPhone widget |
 | `src/i18n` | The texts in Portuguese and English |
 | `src/styles` | Colours and other design tokens, for both themes |
 | `worker` | The server, with the database changes in `worker/migrations` |

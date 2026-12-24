@@ -19,5 +19,13 @@ export default tseslint.config(
     languageOptions: { globals: globals.browser },
   },
   { files: ['public/sw.js'], languageOptions: { globals: globals.serviceworker } },
+  {
+    files: ['src/widget/*.js'],
+    languageOptions: {
+      globals: Object.fromEntries(
+        ['Alert', 'Color', 'Device', 'FileManager', 'Font', 'Keychain', 'ListWidget', 'Request', 'Script', 'Size', 'config'].map((name) => [name, 'readonly']),
+      ),
+    },
+  },
   { files: ['scripts/*.mjs'], languageOptions: { globals: globals.node } },
 );

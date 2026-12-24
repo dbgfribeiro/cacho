@@ -25,7 +25,10 @@ export function mayUse(env: Env, email: string) {
 }
 
 const hex = (bytes: Uint8Array) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
-const hash = async (text: string) => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))));
+export const hash = async (text: string) => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))));
+
+/** A secret that nobody can guess. */
+export const newToken = () => hex(crypto.getRandomValues(new Uint8Array(32)));
 
 /** Six digits, each number equally likely. */
 function newCode() {
@@ -75,7 +78,7 @@ export async function signIn(env: Env, email: string, code: string, now = Date.n
   if (!used) return undefined;
 
   await env.DB.prepare('INSERT INTO users (email, created_at) VALUES (?, ?) ON CONFLICT (email) DO NOTHING').bind(email, now).run();
-  const token = hex(crypto.getRandomValues(new Uint8Array(32)));
+  const token = newToken();
   await env.DB.batch([
     env.DB.prepare('DELETE FROM sessions WHERE expires_at <= ?').bind(now),
     env.DB.prepare('INSERT INTO sessions (token_hash, user_id, expires_at) SELECT ?, id, ? FROM users WHERE email = ?').bind(

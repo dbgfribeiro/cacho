@@ -28,10 +28,9 @@ import { downloadData } from '../state/download';
 import { sendTestReminder, turnOffReminders, turnOnReminders, useReminders } from '../state/reminders';
 import { useMealTimes } from '../state/useMealTimes';
 import { HowItWorks } from './HowItWorks';
-import { WidgetSettings } from './WidgetSettings';
 import styles from './SettingsScreen.module.scss';
 
-const pages = { times: Times, reminders: Reminders, suggestions: Suggestions, categories: Categories, water: Water, workouts: Workouts, weight: WeightGoal, data: YourData, how: HowItWorks, widget: WidgetSettings };
+const pages = { times: Times, reminders: Reminders, suggestions: Suggestions, categories: Categories, water: Water, workouts: Workouts, weight: WeightGoal, data: YourData, how: HowItWorks };
 
 /** One group of settings, opened from the list. Every change applies straight away, so there is no save button. */
 export function SettingsPage() {

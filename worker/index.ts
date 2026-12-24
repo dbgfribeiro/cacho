@@ -3,7 +3,6 @@ import { cleanEmail, currentUser, requestCode, sessionCookie, sessionHash, signI
 import { askForIdeas, readEquipment, readFoods } from './ideas';
 import { publicKey, readSubscription } from './push';
 import { confirmReminder, isTimeZone, removePhone, savePhone, sendDue, sendTest } from './reminders';
-import { createWidgetKey, readWidget, removeWidgetKey, widgetKey } from './widget';
 
 const MAX_BODY = 500_000;
 
@@ -64,15 +63,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
     return answer(204);
   }
 
-  // The widget has no session. Its key opens this address and nothing else.
-  if (route === 'GET /api/widget') {
-    const timeZone = url.searchParams.get('timeZone');
-    if (!isTimeZone(timeZone)) return answer(400);
-    const content = await readWidget(env, request, timeZone, url.searchParams.get('language') === 'pt' ? 'pt' : 'en');
-    return content ? answer(200, content) : answer(401);
-  }
-
-  if (!['/api/account', '/api/data', '/api/ideas', '/api/phone', '/api/phone/test', '/api/widget/key'].includes(url.pathname)) return answer(404);
+  if (!['/api/account', '/api/data', '/api/ideas', '/api/phone', '/api/phone/test'].includes(url.pathname)) return answer(404);
   const user = await currentUser(env, request);
   if (!user) return answer(401);
 
@@ -105,12 +96,6 @@ async function handle(request: Request, env: Env): Promise<Response> {
     if (typeof body?.endpoint !== 'string') return answer(400);
     if (request.method === 'POST') return answer((await sendTest(env, user, body.endpoint)) ? 204 : 502);
     await removePhone(env, user, body.endpoint);
-    return answer(204);
-  }
-  if (route === 'GET /api/widget/key') return answer(200, (await widgetKey(env, user)) ?? {});
-  if (route === 'POST /api/widget/key') return answer(200, await createWidgetKey(env, user));
-  if (route === 'DELETE /api/widget/key') {
-    await removeWidgetKey(env, user);
     return answer(204);
   }
   if (url.pathname !== '/api/data') return answer(405);

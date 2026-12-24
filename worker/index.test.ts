@@ -9,11 +9,10 @@ const env: Env = { DB: proxy.env.DB, ALLOWED_EMAILS: 'ana@example.com, rui@examp
 const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
 const lastCode = () => /\d{6}/.exec(String(log.mock.lastCall?.[0]))?.[0] ?? '';
 
-const call = async (method: string, path: string, { body, cookie, origin, key }: { body?: unknown; cookie?: string; origin?: string; key?: string } = {}) => {
+const call = async (method: string, path: string, { body, cookie, origin }: { body?: unknown; cookie?: string; origin?: string } = {}) => {
   const headers = new Headers();
   if (cookie) headers.set('Cookie', cookie);
   if (origin) headers.set('Origin', origin);
-  if (key) headers.set('Authorization', `Bearer ${key}`);
   const request = new Request(`http://localhost${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   return worker.fetch(request as Parameters<typeof worker.fetch>[0], env);
 };
@@ -311,56 +310,5 @@ describe('snack ideas', () => {
     await env.DB.prepare('UPDATE idea_requests SET count = 249').run();
     expect(await ask(other)).toBe(429);
     expect(run).toHaveBeenCalledTimes(2);
-  });
-});
-
-describe('the widget key', () => {
-  const PATH = '/api/widget?timeZone=Europe/Lisbon&language=pt';
-  const create = async (cookie: string) => (await (await call('POST', '/api/widget/key', { cookie })).json<{ key: string }>()).key;
-  const status = async (method: string, path: string, key: string) => (await call(method, path, { key })).status;
-
-  it('opens the widget and nothing else', async () => {
-    const cookie = await enter('ana@example.com');
-    const key = await create(cookie);
-    const response = await call('GET', PATH, { key });
-    expect([response.status, await response.json()]).toMatchObject([200, { title: 'Abre o Cacho para começar' }]);
-    for (const path of ['/api/data', '/api/account', '/api/widget/key']) expect([path, await status('GET', path, key)]).toEqual([path, 401]);
-    for (const path of ['/api/data', '/api/account', '/api/widget/key']) expect([path, await status('DELETE', path, key)]).toEqual([path, 401]);
-    expect(await status('POST', '/api/widget', key)).toBe(404);
-  });
-
-  it('is needed, and a session or a wrong time zone does not do', async () => {
-    const cookie = await enter('ana@example.com');
-    const key = await create(cookie);
-    expect((await call('GET', PATH)).status).toBe(401);
-    expect((await call('GET', PATH, { cookie })).status).toBe(401);
-    expect(await status('GET', PATH, 'a'.repeat(64))).toBe(401);
-    expect(await status('GET', '/api/widget?timeZone=Moon', key)).toBe(400);
-    expect((await call('POST', '/api/widget/key')).status).toBe(401);
-    expect((await call('POST', '/api/widget/key', { cookie, origin: 'https://other.example' })).status).toBe(403);
-  });
-
-  it('stops working when it is replaced, removed, or the person leaves', async () => {
-    const cookie = await enter('ana@example.com');
-    const first = await create(cookie);
-    const second = await create(cookie);
-    expect([await status('GET', PATH, first), await status('GET', PATH, second)]).toEqual([401, 200]);
-    const request = new Request(`http://localhost${PATH}`, { headers: { Authorization: `Bearer ${second}` } });
-    expect((await worker.fetch(request as Parameters<typeof worker.fetch>[0], { ...env, ALLOWED_EMAILS: '' })).status).toBe(401);
-    await call('DELETE', '/api/widget/key', { cookie });
-    expect(await status('GET', PATH, second)).toBe(401);
-    expect(await (await call('GET', '/api/widget/key', { cookie })).json()).toEqual({});
-    const third = await create(cookie);
-    await call('DELETE', '/api/account', { cookie });
-    expect(await status('GET', PATH, third)).toBe(401);
-  });
-
-  it('is stored as a hash, and is not in the download', async () => {
-    const cookie = await enter('ana@example.com');
-    const key = await create(cookie);
-    expect(JSON.stringify(await env.DB.prepare('SELECT * FROM widget_keys').all())).not.toContain(key);
-    const text = await (await call('GET', '/api/account', { cookie })).text();
-    expect(text).toContain('"widget":{"createdAt":');
-    expect(text).not.toContain(key);
   });
 });

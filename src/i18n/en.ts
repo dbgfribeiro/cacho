@@ -381,8 +381,6 @@ export const en = {
     sinceTrained: 'Days since you trained',
     notYet: 'Not trained yet: {{areas}}.',
   },
-  /** In the iPhone widget. */
-  widget: { start: 'Open Cacho to get started' },
   settings: {
     title: 'Settings',
     groups: { food: 'Meals and snacks', goals: 'Goals', app: 'App', account: 'Account' },
@@ -503,37 +501,6 @@ export const en = {
       saved: 'Goal saved.',
       remove: 'Remove goal',
       removed: 'Goal removed.',
-    },
-    widget: {
-      title: 'iPhone widget',
-      about: 'Your next snack on the Home Screen',
-      intro: "The widget shows your next snack with its suggestion and, in the medium size, today's water. It runs inside Scriptable, because the iPhone does not let web apps have widgets.",
-      app: { title: '1. Install Scriptable', note: 'Free, on the App Store' },
-      script: {
-        title: '2. Copy the script',
-        text: 'In Scriptable, tap +, paste the script and name it Cacho.',
-        copy: 'Copy script',
-        copied: 'Script copied.',
-      },
-      key: {
-        title: '3. Create the key',
-        text: 'Open the script in Scriptable and paste the key when it asks. The key only shows your next snack and your water, and changes nothing. Keep it to yourself.',
-        label: 'Widget key',
-        once: "Copy it now. It won't show again.",
-        copy: 'Copy key',
-        copied: 'Key copied.',
-        exists: 'You have a key from {{day}}. If you create another, that one stops working.',
-        create: 'Create key',
-        another: 'Create another key',
-        remove: 'Remove key',
-        removed: 'Key removed. The widget no longer has access.',
-      },
-      add: {
-        title: '4. Add the widget',
-        text: 'On the Home Screen, add a Scriptable widget, small or medium. Then touch and hold it, choose Edit Widget and, under Script, pick Cacho.',
-        limits: 'The iPhone decides when the widget updates, so it can take a few minutes. Tapping it opens Cacho in Safari, where you may need to sign in.',
-      },
-      notCopied: "It didn't copy. Try again.",
     },
     data: {
       title: 'Your data',

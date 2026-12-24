@@ -1,4 +1,4 @@
-import { Bell, Clock, Database, Dumbbell, GlassWater, Info, LayoutGrid, Lightbulb, ListRestart, LogOut, Moon, Sun, SunMoon, Tags, Weight } from 'lucide-react';
+import { Bell, Clock, Database, Dumbbell, GlassWater, Info, Lightbulb, ListRestart, LogOut, Moon, Sun, SunMoon, Tags, Weight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../components/Button';
 import { ChipGroup } from '../components/ChipGroup';
@@ -91,7 +91,6 @@ export function SettingsScreen() {
           value={currentLanguage()}
           onChange={chooseLanguage}
         />
-        <LinkRow to="widget" icon={LayoutGrid} label={t('settings.widget.title')} note={t('settings.widget.about')} />
         <LinkRow to="/setup" icon={ListRestart} label={t('setup.repeat')} note={t('setup.repeatAbout')} />
       </PageSection>
       <PageSection title={t('settings.groups.account')}>

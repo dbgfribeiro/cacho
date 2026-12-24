@@ -113,6 +113,7 @@ describe('the ideas for a snack', () => {
 
   it('are lighter in the morning than in the afternoon', () => {
     expect(sizeOf(best(home, 'morning').foods)).toBe(2);
+    expect(sizeOf(best(home, 'night').foods)).toBe(2);
     expect(sizeOf(best(home, 'afternoon').foods)).toBeGreaterThan(2);
     // Every idea is still there, for "Show another".
     expect(snackIdeas(home, 'morning')).toHaveLength(ideasFor(home).length);
@@ -138,6 +139,9 @@ describe('the ideas for a snack', () => {
     expect(boost(['Pão', 'Queijo'], ['Leite', 'Amendoins'])).toBeUndefined();
     expect(boost(['Banana'], ['Amendoins'], 'morning')).toBeUndefined();
     expect(boost(['Banana'], ['Amendoins'], 'afternoon', ['Amendoins'])).toBeUndefined();
+    // Unless the person wants more with every snack.
+    const more = { ...home, ...stock(['Pão', 'Queijo', 'Leite']), settings: { ...home.settings, alwaysBoost: true } };
+    for (const id of ['morning', 'afternoon', 'night'] as const) expect(boostFor(more, id, { id: 'x', foods: ['Pão', 'Queijo'] })).toBe('Leite');
     // Only with what is still there.
     const { foods, ...space } = stock(['Banana', 'Amendoins']);
     const ranOut = foods.map((food) => ({ ...food, available: food.name === 'Banana' }));

@@ -36,7 +36,7 @@ export const en = {
     notFound: 'Page not found',
     useTabs: 'Use the tabs below to go back.',
   },
-  snacks: { morning: 'Morning snack', afternoon: 'Afternoon snack' },
+  snacks: { morning: 'Morning snack', afternoon: 'Afternoon snack', night: 'Evening snack' },
   /** The spaces the app names itself. `at` completes sentences such as "3 foods at home". */
   places: {
     home: { name: 'Home', at: 'at home' },
@@ -125,6 +125,17 @@ export const en = {
     noFoods: 'No foods {{place}} yet. Add what you have, and Cacho suggests snacks from it.',
     addFoods: 'Add foods',
   },
+  /** On Today and Progress, when the weight does not go up. */
+  weightTip: {
+    more: 'Your weight has been the same for a few weeks. Want one more food with every snack?',
+    moreOpen: 'Suggest more',
+    moreOn: 'Snacks now suggest one more food.',
+    night: 'Your weight is still the same. Want to add a light evening snack?',
+    nightOpen: 'Add snack',
+    nightOn: 'Evening snack at {{time}}.',
+    help: 'Your weight is still the same, even with bigger snacks. A dietitian can help you find out why.',
+    down: "Your weight has gone down in the last few weeks. If you don't know why, talk to a health professional.",
+  },
   water: {
     title: 'Water',
     status: '{{total}} L of {{goal}} L',
@@ -212,6 +223,7 @@ export const en = {
   reminders: {
     morning: 'Time for your morning snack',
     afternoon: 'Time for your afternoon snack',
+    night: 'Time for your evening snack',
     water: 'Time for some water',
     waterSoFar: 'You logged {{done}} of {{goal}} L today.',
     waterFirst: 'Start with a glass.',
@@ -378,6 +390,8 @@ export const en = {
       snacks: 'Snacks',
       suggested: 'Suggested',
       use: 'Use {{time}}',
+      night: 'Add an evening snack',
+      nightAbout: 'A light snack after dinner, if you find it hard to eat enough during the day.',
       before: 'Choose a time before {{time}}',
       after: 'Choose a time after {{time}}',
       between: 'Choose a time between {{from}} and {{to}}',
@@ -407,6 +421,8 @@ export const en = {
       withExtra: 'A little extra after a missed snack',
       noExtra: 'Nothing extra after a missed snack',
       extra: 'Add a little extra after a missed snack',
+      always: 'Suggest one more food with every snack',
+      alwaysAbout: 'When this is off, it only happens in the afternoon, with small snacks.',
       hide: 'Show another hides that food for',
       hideOnce: 'This time',
       hideDay: 'The rest of the day',

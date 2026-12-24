@@ -84,6 +84,7 @@ export function DayLine({ now, food }: DayLineProps) {
         className={styles.line}
         style={
           {
+            '--stops': stops.length,
             '--gone': dayProgress(
               stops.map(({ time }) => time),
               now,

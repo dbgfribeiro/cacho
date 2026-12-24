@@ -38,7 +38,7 @@ export const pt: Translation = {
     notFound: 'Esta página não existe',
     useTabs: 'Usa os separadores em baixo para voltar.',
   },
-  snacks: { morning: 'Lanche da manhã', afternoon: 'Lanche da tarde' },
+  snacks: { morning: 'Lanche da manhã', afternoon: 'Lanche da tarde', night: 'Lanche da noite' },
   places: {
     home: { name: 'Casa', at: 'em casa' },
     office: { name: 'Escritório', at: 'no escritório' },
@@ -126,6 +126,17 @@ export const pt: Translation = {
     noFoods: 'Ainda não há alimentos {{place}}. Adiciona o que tens e o Cacho sugere lanches com isso.',
     addFoods: 'Adicionar alimentos',
   },
+  /** On Today and Progress, when the weight does not go up. */
+  weightTip: {
+    more: 'O teu peso está igual há umas semanas. Queres mais um alimento em cada lanche?',
+    moreOpen: 'Sugerir mais',
+    moreOn: 'Os lanches passam a sugerir mais um alimento.',
+    night: 'O teu peso continua igual. Queres juntar um lanche leve à noite?',
+    nightOpen: 'Juntar lanche',
+    nightOn: 'Lanche da noite às {{time}}.',
+    help: 'O teu peso continua igual, mesmo com lanches maiores. Um nutricionista pode ajudar-te a perceber porquê.',
+    down: 'O teu peso tem descido nas últimas semanas. Se não sabes porquê, fala com um profissional de saúde.',
+  },
   water: {
     title: 'Água',
     status: '{{total}} L de {{goal}} L',
@@ -210,6 +221,7 @@ export const pt: Translation = {
   reminders: {
     morning: 'Hora do lanche da manhã',
     afternoon: 'Hora do lanche da tarde',
+    night: 'Hora do lanche da noite',
     water: 'Hora de beber água',
     waterSoFar: 'Registaste {{done}} de {{goal}} L hoje.',
     waterFirst: 'Começa com um copo.',
@@ -375,6 +387,8 @@ export const pt: Translation = {
       snacks: 'Lanches',
       suggested: 'Sugerida',
       use: 'Usar {{time}}',
+      night: 'Juntar um lanche à noite',
+      nightAbout: 'Um lanche leve depois do jantar, se te custa comer o suficiente durante o dia.',
       before: 'Escolhe uma hora antes das {{time}}',
       after: 'Escolhe uma hora depois das {{time}}',
       between: 'Escolhe uma hora entre as {{from}} e as {{to}}',
@@ -404,6 +418,8 @@ export const pt: Translation = {
       withExtra: 'Um pouco mais se falhares um lanche',
       noExtra: 'Nada a mais se falhares um lanche',
       extra: 'Sugerir um pouco mais se eu falhar um lanche',
+      always: 'Sugerir mais um alimento em cada lanche',
+      alwaysAbout: 'Quando está desligado, isso só acontece à tarde, com lanches pequenos.',
       hide: '«Mostrar outro» esconde esse alimento',
       hideOnce: 'Só desta vez',
       hideDay: 'O resto do dia',

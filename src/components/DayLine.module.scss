@@ -1,9 +1,11 @@
 @use '../styles/mixins' as *;
 
 .line {
+  --length: calc(100% - 100% / var(--stops));
+
   position: relative;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--stops), minmax(0, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -13,8 +15,8 @@
   &::after {
     position: absolute;
     top: calc(var(--control) / 2 - 4px);
-    left: 10%;
-    width: 80%;
+    left: calc(50% / var(--stops));
+    width: var(--length);
     height: 8px;
     border-radius: var(--corner-full);
     background: var(--primary-soft);
@@ -23,7 +25,7 @@
 
   // The part of the day that has gone by.
   &::after {
-    width: calc(80% * var(--gone));
+    width: calc(var(--length) * var(--gone));
     background: var(--primary);
   }
 
@@ -38,7 +40,7 @@
 
   time {
     margin-top: var(--space-2);
-    // Five columns share the width, so this text grows less than the rest.
+    // Five or six columns share the width, so this text grows less than the rest.
     font: 600 calc(17 * var(--title-px)) / calc(24 * var(--title-px)) var(--font-text);
     font-variant-numeric: tabular-nums;
   }

@@ -13,6 +13,7 @@ import { Sheet } from '../components/Sheet';
 import { Tile } from '../components/Tile';
 import { WeekChart } from '../components/WeekChart';
 import { WeightChart } from '../components/WeightChart';
+import { WeightTip } from '../components/WeightTip';
 import { WeightForm } from '../components/WeightForm';
 import { offered } from '../data/areas';
 import { areaIcon } from '../data/icons';
@@ -50,6 +51,7 @@ export function ProgressScreen() {
       }
       hero={<WeightNow weights={data.weights} shown={recentWeights(data.weights, today, periods[period])} today={today} />}
     >
+      <WeightTip />
       <section className={styles.week}>
         <h2>{t('progress.thisWeek')}</h2>
         <div className={styles.tiles}>

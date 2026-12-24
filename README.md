@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="docs/banner.png" alt="Cacho. Want to gain weight, but can’t? What matters most is eating consistently. Three phone screens show the day, a snack suggestion of bread with cheese and ham, and the progress page." width="100%">
+  <img src="docs/banner.png" alt="Cacho. Want to gain weight, but can’t? What matters most is eating enough. Three phone screens show the day, a snack suggestion of bread with cheese and ham, and the progress page." width="100%">
 </p>
 
 # Cacho
 
-Gaining weight is hard when you don't eat consistently. Training helps, but the snacks between meals are easy to forget, and it's not always clear what to have.
+Gaining weight is hard when you don't eat enough, day after day. Training helps, but the snacks between meals are easy to forget, and it's not always clear what to have.
 
 Cacho is a web app that helps with that. It reminds you at snack time and suggests something you already have where you are.
 
@@ -12,11 +12,11 @@ It runs from the iPhone Home Screen or the Mac Dock, in Portuguese and English, 
 
 ## What it does
 
-- **Snacks:** plans a morning and an afternoon snack around breakfast, lunch and dinner. The times can be changed.
+- **Snacks:** plans a morning and an afternoon snack around breakfast, lunch and dinner, and a light evening one for those who want it. The times can be changed.
 - **Spaces:** keeps a list of the food and the equipment at home, at the office or anywhere else, and suggests only what can be made there. No blender at the office means no milkshakes at the office.
 - **Suggestions:** an AI turns that food into simple snacks, such as scrambled eggs on toast or porridge with banana. When something has run out, it gives another idea and adds the food to the shopping list.
 - **Reminders:** sends a notification when a snack or water is due. Tapping it opens the suggestion.
-- **Water, workouts and weight:** light tracking, with charts and an optional weight goal.
+- **Water, workouts and weight:** light tracking, with charts and an optional weight goal. When the weight stays the same for a few weeks, Cacho offers more food. When it goes down, it suggests talking to a health professional.
 - **Offline:** opens and works without a connection, and sends the changes later.
 
 ## Stack

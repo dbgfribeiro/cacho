@@ -105,6 +105,13 @@ describe('reminders', () => {
     expect(sent()[0]?.body).not.toContain('Banana and peanuts');
   });
 
+  it('go out for the night snack, apart from the question about training', async () => {
+    await start([{ type: 'setNightSnack', on: true }, { type: 'eat', snackId: 'afternoon' }]);
+    await sendDue(env, at('21:00:00'));
+    await sendDue(env, at('22:00:00'));
+    expect(sent().map(({ title, url }) => [title, url])).toEqual([['Training tomorrow?', '/'], ['Time for your evening snack', '/snacks/night']]);
+  });
+
   it('are signed for the service of the phone', async () => {
     await start();
     await sendDue(env, at('10:30:00'));

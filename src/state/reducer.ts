@@ -36,6 +36,8 @@ export type Action =
   /** Without a time, the snack goes back to the suggested one. */
   | { type: 'setSnackTime'; snackId: Snack['id']; time?: string }
   | { type: 'setMainMeals'; times: Partial<MainMeals> }
+  /** Adds or removes the snack after dinner. */
+  | { type: 'setNightSnack'; on: boolean }
   /** What the AI answered about the foods in a space. */
   | { type: 'learnIdeas'; spaceId: string; learned: Learned }
   | { type: 'hideIdea'; id: string }
@@ -197,6 +199,11 @@ export function reducer(data: AppData, action: Action): AppData {
         ownTime: snack.ownTime && fitsAround(snack.id, snack.ownTime, mainMeals) ? snack.ownTime : undefined,
       }));
       return { ...data, mainMeals, snacks };
+    }
+    case 'setNightSnack': {
+      if (action.on === data.snacks.some(({ id }) => id === 'night')) return data;
+      const others = data.snacks.filter(({ id }) => id !== 'night');
+      return { ...data, snacks: action.on ? [...others, { id: 'night', name: 'Evening snack', eaten: false }] : others };
     }
     case 'learnIdeas': {
       if (!data.spaces.some(({ id }) => id === action.spaceId)) return data;

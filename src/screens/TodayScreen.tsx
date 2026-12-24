@@ -8,6 +8,7 @@ import { Tip } from '../components/Tip';
 import { ReminderTip } from '../components/ReminderTip';
 import { SpaceMenu } from '../components/SpaceMenu';
 import { TrainingCard } from '../components/TrainingCard';
+import { WeightTip } from '../components/WeightTip';
 import { WaterWidget } from '../components/WaterWidget';
 import { WorkoutWidget } from '../components/WorkoutWidget';
 import { firstIdea } from '../data/reminders';
@@ -73,6 +74,7 @@ export function TodayScreen() {
         )}
         <TrainingCard now={now} />
         <ReminderTip />
+        <WeightTip />
         <WaterWidget />
         <WorkoutWidget />
       </div>

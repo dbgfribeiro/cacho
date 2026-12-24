@@ -39,7 +39,8 @@ export interface MainMeals {
 }
 
 export interface Snack {
-  id: 'morning' | 'afternoon';
+  /** The night one is only there when the person asks for it. */
+  id: 'morning' | 'afternoon' | 'night';
   /** Saved in English. The app shows the name for the current language. */
   name: string;
   /** Set when the person picked a time. Without it, the time follows the main meals. */
@@ -144,6 +145,10 @@ export interface Settings {
   /** Minutes before a reminder counts as not answered. */
   missedAfter: number;
   extraAfterMissed: boolean;
+  /** Offers one more food with every snack, and not only with a small one in the afternoon. */
+  alwaysBoost?: boolean;
+  /** The last tip about the weight that got an answer, so it does not come back for a while. */
+  weightTip?: { about: 'steady' | 'down'; date: string };
   /** How long "Show another" hides an idea. */
   hideFor: 'suggestion' | 'day';
   askEvening: boolean;

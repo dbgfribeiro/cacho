@@ -159,6 +159,21 @@ describe('snack times', () => {
     expect(old('07:00').mainMeals.breakfast).toBe('06:00');
   });
 
+  it('has a night snack only when the person wants one', () => {
+    const night = reducer(data, { type: 'setNightSnack', on: true });
+    expect(times(night)).toEqual(['10:30', '16:30', '22:00']);
+    expect(reducer(night, { type: 'setNightSnack', on: true })).toBe(night);
+    expect(reducer(night, { type: 'setNightSnack', on: false }).snacks).toEqual(data.snacks);
+    // Always after dinner and before the day ends, however late dinner is.
+    for (const dinner of ['21:55', '22:30', '23:30']) {
+      const time = times(reducer(night, { type: 'setMainMeals', times: { dinner } })).at(-1) ?? '';
+      expect(time > dinner && time < '23:59').toBe(true);
+    }
+    const eaten = reducer(night, { type: 'eat', snackId: 'afternoon' });
+    expect(['20:30', '23:58', '23:59'].map((now) => nextSnack(eaten, now)?.id)).toEqual(['night', 'night', undefined]);
+    expect(reducer(eaten, { type: 'startDay', day: '2026-12-24' }).pastDays.at(-1)).toMatchObject({ eaten: 2, planned: 3 });
+  });
+
   it('goes to the next snack that has not been eaten', () => {
     expect(nextSnack(data, '09:00')?.id).toBe('afternoon');
     expect(nextSnack(reducer(data, { type: 'eat', snackId: 'afternoon' }), '09:00')).toBeUndefined();
@@ -207,6 +222,13 @@ describe('snack times', () => {
     expect(extra(nothingEaten, '21:00', 'morning')).toBeUndefined();
     expect(extra(reducer(nothingEaten, { type: 'changeSettings', settings: { extraAfterMissed: false } }))).toBeUndefined();
     expect(extra({ ...nothingEaten, foods: [] })).toBeUndefined();
+  });
+
+  it('only makes up for the snack just before', () => {
+    const night = reducer(nothingEaten, { type: 'setNightSnack', on: true });
+    const extra = (state: AppData) => state.snacks.filter(({ id }) => id === 'night').map((snack) => extraFor(state, snack, ideasFor(state)[0], '22:00'))[0];
+    expect(extra(night)).toBe('Milk');
+    expect(extra(reducer(night, { type: 'eat', snackId: 'afternoon' }))).toBeUndefined();
   });
 
   it('counts a skipped snack that is logged late', () => {

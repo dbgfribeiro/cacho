@@ -101,7 +101,7 @@ export function TrainingCard({ now }: { now: string }) {
       before &&
       (before.about === 'before'
         ? food('before')
-        : before.about === 'morning' || before.about === 'afternoon'
+        : before.about === 'morning' || before.about === 'afternoon' || before.about === 'night'
           ? t(`snacks.${before.about}`).toLowerCase()
           : t(`today.${before.about}`).toLowerCase());
     return (

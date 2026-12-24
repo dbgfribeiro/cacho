@@ -22,6 +22,7 @@ const toMinutes = (time: string) => {
 export const minutesBetween = (from: string, to: string) => toMinutes(to) - toMinutes(from);
 
 const DAY = 24 * 60;
+const DAY_END = '23:59';
 
 function toTime(minutes: number) {
   const total = ((minutes % DAY) + DAY) % DAY;
@@ -34,13 +35,14 @@ export const addMinutes = (time: string, minutes: number) => toTime(toMinutes(ti
 /** The main meals, in the order of the day. */
 export const MEALS = ['breakfast', 'lunch', 'dinner'] as const satisfies readonly (keyof MainMeals)[];
 
-/** The main meals before and after a snack. */
+/** The main meals before and after a snack. After the night one, the day ends. */
 export const mealsAround = (id: Snack['id'], { breakfast, lunch, dinner }: MainMeals) =>
-  id === 'morning' ? { from: breakfast, to: lunch } : { from: lunch, to: dinner };
+  id === 'morning' ? { from: breakfast, to: lunch } : id === 'afternoon' ? { from: lunch, to: dinner } : { from: dinner, to: DAY_END };
 
-/** Each snack goes halfway between the meals around it. */
+/** Each snack goes halfway between the meals around it. The night one goes two hours after dinner, when there is time. */
 export function suggestedTime(id: Snack['id'], mainMeals: MainMeals) {
   const { from, to } = mealsAround(id, mainMeals);
+  if (id === 'night' && toMinutes(from) + 120 < toMinutes(to)) return toTime(toMinutes(from) + 120);
   return toTime(Math.round((toMinutes(from) + toMinutes(to)) / 2 / 5) * 5);
 }
 
@@ -55,7 +57,7 @@ export const snackTime = (snack: Snack, mainMeals: MainMeals) => snack.ownTime ?
 /** When the reminder is due, counting one that was moved. */
 export const dueTime = (snack: Snack, mainMeals: MainMeals) => snack.movedTo ?? snackTime(snack, mainMeals);
 
-/** The morning snack ends at lunch, and the afternoon one at dinner. */
+/** The morning snack ends at lunch, the afternoon one at dinner, and the night one with the day. */
 const endTime = ({ id }: Snack, mainMeals: MainMeals) => mealsAround(id, mainMeals).to;
 
 /** Not eaten by the next main meal. It can still be logged until the day ends. */
@@ -74,8 +76,8 @@ const EXTRAS = ['nuts', 'dairy', 'fruit'];
 export function extraFor(data: Omit<AppData, 'pastDays'>, snack: Snack, idea: SnackIdea | undefined, now: string) {
   const { snacks, mainMeals, settings, foods, spaceId, hiddenIdeas, categories } = data;
   const end = endTime(snack, mainMeals);
-  const skippedBefore = snacks.some((other) => endTime(other, mainMeals) < end && isSkipped(other, mainMeals, now));
-  if (!idea || !settings.extraAfterMissed || !skippedBefore) return undefined;
+  const before = snacks.filter((other) => endTime(other, mainMeals) < end).at(-1);
+  if (!idea || !settings.extraAfterMissed || !before || !isSkipped(before, mainMeals, now)) return undefined;
 
   const here = foods.filter((food) => food.spaceId === spaceId && food.available);
   const used = here.filter(({ name }) => idea.foods.includes(name)).map((food) => categoryId(food, categories));

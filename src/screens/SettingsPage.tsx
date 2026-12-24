@@ -49,7 +49,7 @@ function useSettings() {
 
 function Times() {
   const { t } = useTranslation();
-  const { data } = useAppState();
+  const { data, dispatch } = useAppState();
   const { times, problems, change } = useMealTimes();
   return (
     <Page title={t('settings.times.title')} back="/settings">
@@ -75,6 +75,16 @@ function Times() {
           {data.snacks.map((snack) => (
             <SnackTime key={snack.id} snack={snack} />
           ))}
+        </div>
+        <div className={styles.choice}>
+          <SwitchRow
+            label={t('settings.times.night')}
+            checked={data.snacks.some(({ id }) => id === 'night')}
+            onChange={(on) => {
+              dispatch({ type: 'setNightSnack', on });
+            }}
+          />
+          <p className={styles.explain}>{t('settings.times.nightAbout')}</p>
         </div>
       </PageSection>
     </Page>
@@ -192,6 +202,16 @@ function Suggestions() {
           change({ extraAfterMissed });
         }}
       />
+      <div className={styles.choice}>
+        <SwitchRow
+          label={t('settings.suggestions.always')}
+          checked={settings.alwaysBoost ?? false}
+          onChange={(alwaysBoost) => {
+            change({ alwaysBoost });
+          }}
+        />
+        <p className={styles.explain}>{t('settings.suggestions.alwaysAbout')}</p>
+      </div>
       <ChipGroup
         showLabel
         label={t('settings.suggestions.hide')}

@@ -93,7 +93,7 @@ const BOOSTS: readonly (readonly [Kind, readonly Kind[]])[] = [
   ['nuts', ['banana', 'orchard', 'berries', 'fruit', 'dried', 'yoghurt', 'oats', 'cereal', 'bar', 'milk', 'honey', 'seeds']],
   ['nutButter', ['banana', 'orchard', 'bread', 'toast', 'cracker', 'riceCake', 'pancake', 'oats', 'milk', 'jam', 'honey', 'butter']],
   ['cheese', ['bread', 'toast', 'cracker', 'riceCake', 'croissant', 'coldCut', 'egg', 'tomato', 'butter']],
-  ['milk', ['banana', 'berries', 'oats', 'cereal', 'bar', 'biscuit', 'bread', 'toast', 'cracker', 'riceCake', 'croissant', 'pancake', 'nuts', 'nutButter', 'jam', 'honey', 'butter', 'coldCut']],
+  ['milk', ['banana', 'berries', 'oats', 'cereal', 'bar', 'biscuit', 'bread', 'toast', 'cracker', 'riceCake', 'croissant', 'pancake', 'nuts', 'nutButter', 'jam', 'honey', 'butter', 'coldCut', 'cheese', 'egg']],
 ];
 
 /** The best of these foods to add to a snack, if any goes with everything in it. */

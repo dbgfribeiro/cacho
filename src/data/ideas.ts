@@ -148,10 +148,10 @@ export function repeats({ day, eatenIdeas = [] }: Pick<Eaten, 'day' | 'eatenIdea
   return Math.max(0, REST_DAYS - Math.min(REST_DAYS, ...since)) + (sameFood ? 1 : 0);
 }
 
-/** How far an idea is from the right size. The morning snack is light, because lunch comes soon. The afternoon one is the bigger of the two. */
+/** How far an idea is from the right size. The morning snack is light because lunch comes soon, and the night one because of sleep. The afternoon one is the biggest. */
 function sizeOff(id: Snack['id'], { foods }: SnackIdea) {
   const size = sizeOf(foods);
-  if (id === 'morning') return size === 2 ? 0 : size < 2 ? 1 : size + 1;
+  if (id !== 'afternoon') return size === 2 ? 0 : size < 2 ? 1 : size + 1;
   // Yesterday's snack again is better than only an apple.
   return size > 2 ? 0 : size === 2 ? 1 : 4;
 }
@@ -163,9 +163,10 @@ export function snackIdeas(data: Eaten, id: Snack['id']): SnackIdea[] {
   return steps.flatMap((step) => mixed(scored.filter(({ off }) => off === step).map(({ idea }) => idea)));
 }
 
-/** One more food to add to the afternoon snack when it is small or has little energy. Only an offer: the morning snack stays light. */
-export function boostFor(data: Stock & Pick<AppData, 'hiddenIdeas'>, id: Snack['id'], idea: SnackIdea | undefined) {
-  if (!idea || id === 'morning' || (sizeOf(idea.foods) > 2 && isRich(idea.foods))) return undefined;
+/** One more food to add to the afternoon snack when it is small or has little energy, or to every snack when the person wants more. Only an offer: the others stay light. */
+export function boostFor(data: Stock & Pick<AppData, 'hiddenIdeas' | 'settings'>, id: Snack['id'], idea: SnackIdea | undefined) {
+  const isEnough = id !== 'afternoon' || (idea && sizeOf(idea.foods) > 2 && isRich(idea.foods));
+  if (!idea || (isEnough && !data.settings.alwaysBoost)) return undefined;
   return boostOf(idea.foods, available(data).filter(({ name }) => !data.hiddenIdeas.includes(name)));
 }
 

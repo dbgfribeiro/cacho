@@ -1,5 +1,5 @@
 import { daysBetween } from './dates';
-import { equipmentOf } from './equipment';
+import { equipmentOf, reallyUsed } from './equipment';
 import { boostOf, fineAlone, isRich, kindOf, makesSense, sizeOf, type Kind } from './kinds';
 import { sameName } from './rules';
 import type { AppData, Snack, SnackIdea } from './types';
@@ -91,7 +91,9 @@ function learnedIdeas(data: Stock): SnackIdea[] {
   const here = available(data);
   const space = data.spaces.find(({ id }) => id === data.spaceId);
   const equipment = space ? equipmentOf(space) : [];
-  return (data.learned?.[data.spaceId]?.dishes ?? []).flatMap(({ foods, title, uses, how }) => {
+  return (data.learned?.[data.spaceId]?.dishes ?? []).flatMap(({ foods, title, uses: said, how }) => {
+    // Answers saved before the server checked this can still have a blender for nothing.
+    const uses = reallyUsed(said, `${title.pt} ${title.en}`, how ? `${how.steps.pt} ${how.steps.en}` : '');
     if (!uses.every((id) => equipment.includes(id))) return [];
     const found = foods.flatMap((name) => here.find((food) => sameName(food.name, name)) ?? []);
     if (found.length !== foods.length || !makesSense(found, title.pt)) return [];

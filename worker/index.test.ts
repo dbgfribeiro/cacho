@@ -288,6 +288,17 @@ describe('snack ideas', () => {
     ]);
   });
 
+  it('do not say they use a blender when the steps never do', async () => {
+    const cookie = await enter('ana@example.com');
+    const plain = { foods: [3, 1], pt: 'Pitanga com queijo', en: 'Pitanga with cheese', uses: ['blender'], minutes: 2, howPt: 'Corta a pitanga e come com o queijo.', howEn: 'Cut the pitanga and eat it with the cheese.' };
+    const shake = { ...plain, pt: 'Creme de pitanga', en: 'Pitanga cream', howPt: 'Tritura a pitanga com o queijo.', howEn: 'Blend the pitanga with the cheese.' };
+    run.mockResolvedValue(reply({ alone: [], dishes: [plain, shake] }));
+    const response = await call('POST', '/api/ideas', { cookie, body: { foods, equipment: ['blender'] } });
+    const { dishes } = await response.json<{ dishes: { uses: string[]; how?: unknown }[] }>();
+    expect(dishes.map(({ uses }) => uses)).toEqual([[], ['blender']]);
+    expect(dishes.every(({ how }) => how)).toBe(true);
+  });
+
   it('try another model when the first one fails, and then give up', async () => {
     const cookie = await enter('ana@example.com');
     run.mockRejectedValueOnce(new Error('busy')).mockResolvedValueOnce({ response: good });

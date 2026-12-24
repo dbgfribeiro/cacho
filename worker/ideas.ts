@@ -1,4 +1,4 @@
-import { EQUIPMENT, isEquipment, type Equipment } from '../src/data/equipment';
+import { EQUIPMENT, isEquipment, reallyUsed, type Equipment } from '../src/data/equipment';
 import type { Learned, Preparation } from '../src/data/types';
 import type { User } from './auth';
 
@@ -25,7 +25,7 @@ Think like a good home cook: what would you really make with these foods? Then g
 - "foods": the numbers of every food it needs. Never name a food in a title that is not in the list. Only water, salt and spices can be left out.
 - "pt": what it is called, in European Portuguese, as people say it at home, such as "Sandes" and never "Sanduíche". "en": the same in British English. At most 6 words, with only the first letter in capitals.
 - Always say how eggs are made, and how other foods are prepared when that matters: "Ovo cozido", "Ovos mexidos", "Torradas com ovo mexido", "Tosta mista", "Papas de aveia com banana", "Batido de banana", "Iogurte com granola e morangos".
-- "uses": the equipment it is prepared with, such as ["stove"] for scrambled eggs, ["toaster"] for toast, ["sandwichPress"] for a toastie or ["blender"] for a milkshake. Empty when nothing is needed.
+- "uses": the equipment it is prepared with, such as ["stove"] for scrambled eggs, ["toaster"] for toast, ["sandwichPress"] for a toastie or ["blender"] for a milkshake. Only what the steps really use, not everything they have. Cutting, chopping by hand, spreading and mixing with a spoon need nothing: [] for apple with nuts or yoghurt with banana.
 - Only use equipment they have. Never suggest anything that needs something else. With none, only suggest what is ready to cut, spread, pour or mix cold: no toast, no eggs, no milkshakes.
 - "minutes": how long it takes from start to finish, a whole number from 1 to 10. Be realistic: hard-boiled eggs take 10, scrambled eggs 5, toast 3, a sandwich 2.
 - "howPt": how to make it, in European Portuguese, in one or two short sentences, at most 20 words. Speak to one person as "tu": "Torra o pão. Mexe os ovos em lume brando e põe-nos por cima." "howEn": the same in British English. Only name foods in "foods", and equipment in "uses". Yoghurt goes in a "taça", never a "tacho", and a sandwich press is a "tostadeira". Say what to do, never why, how good it is or how to serve it nicely. When there is nothing to do but take the foods and eat them, such as fruit with nuts, use "" for both.
@@ -123,8 +123,10 @@ export function readAnswer(answer: unknown, foods: readonly string[], equipment:
   const nameOf = (number: unknown) => (typeof number === 'number' ? foods[number - 1] : undefined);
   const dishes = content.dishes.flatMap((dish: unknown) => {
     if (!isObject(dish) || !Array.isArray(dish.foods) || !Array.isArray(dish.uses)) return [];
-    const tools = dish.uses.filter(isEquipment);
-    if (tools.length !== dish.uses.length || !tools.every((id) => equipment.includes(id))) return [];
+    const known = dish.uses.filter(isEquipment);
+    const written = (...values: unknown[]) => values.filter((value) => typeof value === 'string').join(' ');
+    const tools = reallyUsed(known, written(dish.pt, dish.en), written(dish.howPt, dish.howEn));
+    if (known.length !== dish.uses.length || !tools.every((id) => equipment.includes(id))) return [];
     const names = dish.foods.map(nameOf).filter((name) => name !== undefined);
     const complete = names.length === dish.foods.length && new Set(names).size === names.length;
     const [pt, en] = [readTitle(dish.pt), readTitle(dish.en)];

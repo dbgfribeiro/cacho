@@ -243,6 +243,16 @@ describe('what the AI adds', () => {
     expect(notAsked({ ...home, learned: old })?.foods).toEqual(learned.home.asked);
   });
 
+  it('does not ask for a blender when the steps never use it', () => {
+    const usesFor = (title: string, pt: string, en: string) => {
+      const state = answer(['Iogurte', 'Bananas'], { ...dish(title, 'Iogurte', 'Bananas'), uses: ['blender'], how: { minutes: 3, steps: { pt, en } } });
+      return ideasFor({ ...state, spaces: [{ id: 'home', name: 'Casa', equipment: ['blender'] }] })[0]?.how?.uses;
+    };
+    expect(usesFor('Iogurte com banana', 'Corta a banana e mistura com o iogurte.', 'Slice the banana and mix it with the yoghurt.')).toEqual([]);
+    expect(usesFor('Batido de banana', 'Junta tudo e mistura bem.', 'Put it all together and mix well.')).toEqual(['blender']);
+    expect(usesFor('Creme de banana', 'Tritura a banana com o iogurte.', 'Blend the banana with the yoghurt.')).toEqual(['blender']);
+  });
+
   it('is only asked again for a food it never saw', () => {
     const { spaces } = home;
     expect(notAsked({ foods: home.foods, spaces })).toEqual({ spaceId: 'home', foods: learned.home.asked, equipment: [] });

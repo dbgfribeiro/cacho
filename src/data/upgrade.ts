@@ -1,6 +1,6 @@
 import { startAreas } from './areas';
 import { startCategories } from './categories';
-import { addMinutes } from './rules';
+import { addMinutes, sameName } from './rules';
 import type { AppData, Area, Category, Drink, MainMeals, Settings, Space } from './types';
 import { GLASS } from './water';
 
@@ -24,6 +24,14 @@ const presets: Record<string, Space['preset']> = {
   "at your parents' house": 'parents',
 };
 
+/** Adds the category for spreads, which came later, unless the person already made one. A removed one is still in the list. */
+function withSpreads(categories: readonly Category[]) {
+  if (categories.some(({ id, name }) => id === 'spreads' || sameName(name, 'Para barrar') || sameName(name, 'Spreads'))) return categories;
+  const spreads = startCategories.filter(({ id }) => id === 'spreads');
+  const after = categories.findIndex(({ id }) => id === 'grains') + 1;
+  return [...categories.slice(0, after), ...spreads, ...categories.slice(after)];
+}
+
 /** 08:00, or an hour before the first thing already planned when that is earlier. */
 function startBreakfast({ mainMeals: { lunch }, snacks }: Pick<Stored, 'mainMeals' | 'snacks'>) {
   const own = snacks.find(({ id }) => id === 'morning')?.ownTime;
@@ -34,8 +42,9 @@ function startBreakfast({ mainMeals: { lunch }, snacks }: Pick<Stored, 'mainMeal
 
 /** Brings data saved by an earlier version up to date. */
 export function upgrade(stored: AppData): AppData {
-  const { glasses = 0, areas, categories, drinks, mainMeals, spaces, settings, ...rest } = stored as Stored;
-  const current = areas && categories && drinks && mainMeals.breakfast && settings.waterGoal !== undefined;
+  const { glasses = 0, areas, categories: before, drinks, mainMeals, spaces, settings, ...rest } = stored as Stored;
+  const categories = before && withSpreads(before);
+  const current = areas && categories && categories === before && drinks && mainMeals.breakfast && settings.waterGoal !== undefined;
   if (current && !spaces.some((space) => 'at' in space)) return stored;
   return {
     ...rest,

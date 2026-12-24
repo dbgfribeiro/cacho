@@ -7,15 +7,15 @@ export const OTHER = 'other';
 
 /** What everyone starts with, in the order they are shown. */
 export const startCategories: readonly Category[] = (
-  ['fruit', 'nuts', 'dairy', 'grains', 'protein', 'vegetables', 'drinks', 'sweets', OTHER] as const
+  ['fruit', 'nuts', 'dairy', 'grains', 'spreads', 'protein', 'vegetables', 'drinks', 'sweets', OTHER] as const
 ).map((preset) => ({ id: preset, name: preset, preset }));
 
-type Named = Pick<Food, 'name' | 'category'>;
+type Named = Pick<Food, 'name' | 'category' | 'suggested'>;
 
-/** The one the person chose, or the suggested one. */
-export function categoryId({ name, category }: Named, categories: readonly Category[]) {
+/** The one the person chose, the one the AI picked, or a guess from the name. */
+export function categoryId({ name, category, suggested }: Named, categories: readonly Category[]) {
   const exists = (id: string) => offered(categories).some((one) => one.id === id);
-  return [category, suggestLook(name).category].find((id) => id !== undefined && exists(id)) ?? OTHER;
+  return [category, suggested?.category, suggestLook(name).category].find((id) => id !== undefined && exists(id)) ?? OTHER;
 }
 
 /** Categories that have foods, each with its own. "Other" is always last. */

@@ -18,7 +18,7 @@ const GIVES: Partial<Record<Kind, Benefit>> = {
 const FROM_PLANTS = /aveia|am[eê]ndoa|soja|arroz|c[oô]co|vegetal|vegan|\boat|almond|\bsoya?\b|\brice\b|coconut|plant/i;
 
 /** What a food gives, or undefined when there is nothing sure to say. */
-export function benefitOf(food: Pick<Food, 'name' | 'category'>) {
+export function benefitOf(food: Pick<Food, 'name' | 'category' | 'suggested'>) {
   const benefit = GIVES[kindOf(food)];
   return benefit === 'dairy' && FROM_PLANTS.test(food.name) ? undefined : benefit;
 }

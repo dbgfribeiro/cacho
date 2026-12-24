@@ -41,9 +41,10 @@ export function FoodForm({ submitLabel, initial, taken, onSubmit }: FoodFormProp
   // The same food in another space may already have its own picture and category.
   const elsewhere = data.foods.find((food) => sameName(food.name, clean));
   const food = { name: clean, icon: icon ?? elsewhere?.icon, category: category ?? elsewhere?.category };
-  const iconId = foodIconId(food);
+  const look = { ...food, suggested: elsewhere?.suggested };
+  const iconId = foodIconId(look);
   const categories = otherLast(offered(data.categories));
-  const chosen = category === NEW ? NEW : categoryId(food, data.categories);
+  const chosen = category === NEW ? NEW : categoryId(look, data.categories);
   const categoryLabel = categories.find(({ id }) => id === chosen)?.name ?? (newCategory.trim() || t('foods.newCategory'));
   const toggle = (part: 'icon' | 'category') => {
     setOpen((now) => (now === part ? undefined : part));

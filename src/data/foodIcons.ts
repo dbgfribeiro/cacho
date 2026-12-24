@@ -65,15 +65,17 @@ const known: readonly [RegExp, FoodIconId, CategoryPreset][] = [
   [/water|\bagua/, 'water', 'drinks'],
 ];
 
-/** What the app suggests from the words in a name. Foods it does not know get a box, under "Other". */
+/** A quick guess from the words in a name, until the AI answers or without internet. Foods it does not know get a box, under "Other". */
 export function suggestLook(name: string): { icon: FoodIconId; category: CategoryPreset } {
   const match = known.find(([words]) => words.test(plain(name)));
   return match ? { icon: match[1], category: match[2] } : { icon: 'box', category: 'other' };
 }
 
-const isIcon = (id: string | undefined): id is FoodIconId => id !== undefined && Object.hasOwn(foodIcons, id);
+export const isIcon = (id: string | undefined): id is FoodIconId => id !== undefined && Object.hasOwn(foodIcons, id);
 
-export const foodIconId = ({ name, icon }: Pick<Food, 'name' | 'icon'>) => (isIcon(icon) ? icon : suggestLook(name).icon);
+type Named = Pick<Food, 'name' | 'icon' | 'suggested'>;
 
-/** The picture the person chose, or the suggested one. */
-export const foodIcon = (food: Pick<Food, 'name' | 'icon'>): LucideIcon => foodIcons[foodIconId(food)];
+export const foodIconId = ({ name, icon, suggested }: Named) => [icon, suggested?.icon].find(isIcon) ?? suggestLook(name).icon;
+
+/** The picture the person chose, the one the AI picked, or a guess from the name. */
+export const foodIcon = (food: Named): LucideIcon => foodIcons[foodIconId(food)];

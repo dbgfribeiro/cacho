@@ -56,11 +56,11 @@ export function ShoppingScreen() {
       {items.length > 0 && shown.length === 0 && <p>{t('shopping.nothingFor', { name: names([tab]) })}</p>}
       {shown.length > 0 && (
         <FoodGroups foods={shown}>
-          {({ name, icon, spaceIds }) => (
+          {({ name, icon, suggested, spaceIds }) => (
             <CheckRow
               key={name}
               label={name}
-              icon={foodIcon({ name, icon })}
+              icon={foodIcon({ name, icon, suggested })}
               note={note(spaceIds)}
               checked={ticked.includes(name)}
               onChange={(checked) => {

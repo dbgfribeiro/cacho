@@ -10,7 +10,7 @@ import { Sheet } from './Sheet';
 import styles from './WhySnack.module.scss';
 
 interface WhySnackProps {
-  foods: readonly Pick<Food, 'name' | 'category' | 'icon'>[];
+  foods: readonly Pick<Food, 'name' | 'category' | 'icon' | 'suggested'>[];
   about: Snack['id'] | Around;
 }
 

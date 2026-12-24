@@ -72,7 +72,7 @@ function EditSpace({ space }: { space: Space }) {
       <PageSection title={t('editSpace.foods')} icon={ShoppingBasket}>
         {foods.length === 0 && <p>{t('editSpace.noFoods')}</p>}
         <ul className={styles.foods}>
-          {foods.map(({ id, name, icon }) => (
+          {foods.map(({ id, name, icon, suggested }) => (
             <li key={id}>
               <button
                 type="button"
@@ -80,7 +80,7 @@ function EditSpace({ space }: { space: Space }) {
                   setFoodId(id);
                 }}
               >
-                <Badge icon={foodIcon({ name, icon })} />
+                <Badge icon={foodIcon({ name, icon, suggested })} />
                 <span>{name}</span>
                 <Pencil size={20} role="img" aria-label={t('common.edit')} />
               </button>

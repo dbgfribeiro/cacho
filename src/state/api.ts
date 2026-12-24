@@ -1,5 +1,5 @@
 import type { Equipment } from '../data/equipment';
-import type { AppData, Learned } from '../data/types';
+import type { AppData, Category, Learned } from '../data/types';
 import type { Language } from '../i18n';
 import { upgrade } from '../data/upgrade';
 
@@ -52,8 +52,8 @@ export const deleteAccount = () => call('DELETE', 'account');
 export const load = async () => read(await call('GET', 'data'));
 
 /** What to make with these foods and this equipment, from the AI on the server. */
-export const askForIdeas = async (foods: readonly string[], equipment: readonly Equipment[]) =>
-  (await call('POST', 'ideas', { foods, equipment })).json() as Promise<Learned>;
+export const askForIdeas = async (foods: readonly string[], equipment: readonly Equipment[], categories: readonly Pick<Category, 'id' | 'name'>[]) =>
+  (await call('POST', 'ideas', { foods, equipment, categories })).json() as Promise<Learned>;
 
 /** The key this phone needs to accept reminders from Cacho only. */
 export const phoneKey = async () => ((await (await call('GET', 'phone')).json()) as { key: string }).key;

@@ -1,7 +1,9 @@
 import { useEffect, useRef, type Dispatch } from 'react';
 import { notAsked } from '../data/ideas';
 import type { Equipment } from '../data/equipment';
+import { offered } from '../data/areas';
 import type { AppData } from '../data/types';
+import { categoryName } from '../i18n/text';
 import { askForIdeas } from './api';
 import type { Action } from './reducer';
 
@@ -13,6 +15,11 @@ export function useLearnedIdeas(data: AppData, isOnline: boolean, dispatch: Disp
   const tried = useRef<string>(undefined);
   const next = isOnline && !data.needsSetup ? notAsked(data) : undefined;
   const question = next && JSON.stringify(next);
+  // Only sent along: a new category is no reason to ask again.
+  const categories = useRef(data.categories);
+  useEffect(() => {
+    categories.current = data.categories;
+  });
 
   useEffect(() => {
     if (!question || tried.current === question) return;
@@ -20,7 +27,8 @@ export function useLearnedIdeas(data: AppData, isOnline: boolean, dispatch: Disp
       // Once is enough until something changes or the app opens again.
       tried.current = question;
       const { spaceId, foods, equipment } = JSON.parse(question) as { spaceId: string; foods: string[]; equipment: Equipment[] };
-      askForIdeas(foods, equipment).then(
+      const names = offered(categories.current).map((one) => ({ id: one.id, name: categoryName(one) }));
+      askForIdeas(foods, equipment, names).then(
         (learned) => {
           dispatch({ type: 'learnIdeas', spaceId, learned });
         },

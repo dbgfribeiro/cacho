@@ -53,7 +53,8 @@ One Worker serves the app and its API. The app keeps a copy of the data on the p
 2. **Rules are the reserve.** When there is no answer, or fewer than three of the AI's dishes can be made with what is there now, the app reads what each food is from its name, in Portuguese or English, and matches it with about 40 combinations. Raw eggs need a stove or a microwave. Cheese, bread or butter are never suggested on their own, not even by the AI.
 3. **The order changes.** Snacks with more energy, such as those with nuts, cheese or eggs, go first, without counting calories. The morning snack is lighter than the afternoon one, which can come with something to add. What was eaten in the last three days goes further down the list.
 4. **Each suggestion can say why.** "Why this snack" opens what the foods give, such as protein or fibre, and why it suits the time of day. These are fixed sentences checked against sources, not the AI, and never numbers, because the app does not know the amounts.
-5. **The answer is saved.** It works offline and in reminders. If the AI is unavailable, the rules are enough.
+5. **The AI also sorts the foods.** In the same answer it picks an icon and a category for each food, only from those in the app. A guess from the name shows straight away, and what the person picks always wins.
+6. **The answer is saved.** It works offline and in reminders. If the AI is unavailable, the rules are enough.
 
 Daily limits keep the AI inside Cloudflare's free allowance.
 
@@ -68,7 +69,7 @@ On the iPhone, reminders need iOS 16.4 or later and Cacho added to the Home Scre
 ## Privacy
 
 - Sign-in uses a code sent by email, so there are no passwords. Only emails on a private list can enter.
-- The AI gets the names of the foods and the equipment, without the email, the weight or anything else.
+- The AI gets the names of the foods, the food categories and the equipment, without the email, the weight or anything else.
 - Everyone can download their data or delete their account in Settings.
 - Keys are stored as Cloudflare secrets, outside the repository.
 

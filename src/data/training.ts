@@ -1,6 +1,7 @@
 import { categoryId } from './categories';
 import { addDays } from './dates';
 import { ideasFor, repeats, type Eaten } from './ideas';
+import { kindOf } from './kinds';
 import { MEALS, addMinutes, dueTime, minutesBetween, snackTime } from './rules';
 import type { AppData, MainMeals, Snack, SnackIdea, Workout, WorkoutPlan } from './types';
 
@@ -34,7 +35,8 @@ const GOOD: Record<Around, readonly string[]> = { before: ['fruit', 'grains'], a
 export function workoutIdeas(data: Eaten & Pick<AppData, 'categories'>, when: Around) {
   const suits = (name: string) => {
     const food = data.foods.find((one) => one.name === name && one.spaceId === data.spaceId);
-    return food !== undefined && GOOD[when].includes(categoryId(food, data.categories));
+    // Peanut butter is a spread, and still made of nuts.
+    return food !== undefined && (GOOD[when].includes(categoryId(food, data.categories)) || (when === 'after' && kindOf(food) === 'nutButter'));
   };
   const score = (idea: SnackIdea) => idea.foods.filter(suits).length - repeats(data, idea);
   return ideasFor(data).sort((a, b) => score(b) - score(a));

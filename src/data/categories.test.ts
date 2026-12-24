@@ -41,6 +41,15 @@ describe('food categories', () => {
   it('are added to data saved without them', () => {
     expect(upgrade({ ...data, categories: undefined } as unknown as AppData)).toEqual(data);
   });
+
+  it('get the one for spreads once, without bringing it back or doubling it', () => {
+    const before = startCategories.filter(({ id }) => id !== 'spreads');
+    expect(upgrade({ ...data, categories: before }).categories).toEqual(startCategories);
+    const removed = reducer(data, { type: 'removeCategory', id: 'spreads' });
+    expect(upgrade(removed)).toBe(removed);
+    const own = { ...data, categories: [...before, { id: 'mine', name: 'para barrar' }] };
+    expect(upgrade(own)).toBe(own);
+  });
 });
 
 describe('a chosen icon and category', () => {
@@ -62,5 +71,40 @@ describe('a chosen icon and category', () => {
 
   it('fall back to the suggestion when the icon is unknown', () => {
     expect(foodIconId({ name: 'Milk', icon: 'gone' })).toBe('milk');
+  });
+});
+
+describe('an icon and category from the AI', () => {
+  const learned = { asked: ['Milk'], alone: [], looks: [{ name: 'milk', icon: 'nut', category: 'spreads' }] };
+  const after = reducer(data, { type: 'learnIdeas', spaceId: 'home', learned });
+  const milk = (state: AppData) => state.foods.filter(({ name }) => name === 'Milk');
+
+  it('beat the guess, in every space, and are not kept twice', () => {
+    expect(milk(after)).toHaveLength(3);
+    for (const food of milk(after)) expect([foodIconId(food), categoryId(food, after.categories)]).toEqual(['nut', 'spreads']);
+    expect(after.learned?.home).not.toHaveProperty('looks');
+  });
+
+  it('stay when another answer says something else', () => {
+    const other = { ...learned, looks: [{ name: 'Milk', icon: 'milk', category: 'drinks' }] };
+    expect(reducer(after, { type: 'learnIdeas', spaceId: 'office', learned: other }).foods).toEqual(after.foods);
+  });
+
+  it('never beat what the person chose', () => {
+    const chosen = reducer(after, { type: 'editFood', id: 'office-Milk', name: 'Milk', icon: 'fish', category: 'drinks' });
+    const again = reducer(chosen, { type: 'learnIdeas', spaceId: 'home', learned });
+    for (const food of milk(again)) expect([foodIconId(food), categoryId(food, again.categories)]).toEqual(['fish', 'drinks']);
+  });
+
+  it('go with the food to a new space, and not to a food with another name', () => {
+    const added = reducer(after, { type: 'addFood', id: 'new', spaceId: 'home', name: 'Milk' });
+    expect(added.foods.find(({ id }) => id === 'new')?.suggested).toEqual({ icon: 'nut', category: 'spreads' });
+    const renamed = reducer(after, { type: 'editFood', id: 'office-Milk', name: 'Bananas' });
+    expect(foodIconId(renamed.foods.find(({ id }) => id === 'office-Milk') ?? { name: '' })).toBe('banana');
+  });
+
+  it('give way to the guess when their category is removed', () => {
+    const removed = reducer(after, { type: 'removeCategory', id: 'spreads' });
+    expect(milk(removed).map((food) => categoryId(food, removed.categories))).toEqual(['dairy', 'dairy', 'dairy']);
   });
 });

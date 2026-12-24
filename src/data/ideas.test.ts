@@ -285,6 +285,17 @@ describe('what the AI adds', () => {
     expect(withEggs('Ovos cozidos', 'toaster')).toContain('Torradas com ovo');
   });
 
+  it('has no toast or bread without bread', () => {
+    const withThese = (title: string, ...names: string[]) => shown(answer(names, dish(title, ...names)));
+    expect(withThese('Torradas com Nutella', 'Nutella')).not.toContain('Torradas com Nutella');
+    expect(withThese('Pão com mel', 'Mel', 'Manteiga')).not.toContain('Pão com mel');
+    expect(withThese('Torradas com Nutella', 'Nutella', 'Pão de forma')).toContain('Torradas com Nutella');
+    expect(withThese('Tostas com mel', 'Mel', 'Bolachas de água e sal')).toContain('Tostas com mel');
+    // A brand the app does not know can be bread, and sponge cake has it in the name.
+    expect(withThese('Torradas com mel', 'Mel', 'Panrico')).toContain('Torradas com mel');
+    expect(withThese('Pão de ló com iogurte', 'Pão de ló', 'Iogurte')).toContain('Pão de ló com iogurte');
+  });
+
   it('is left out when it needs heat and does not say what to use', () => {
     const how = { minutes: 10, steps: { pt: 'Cozinha os ovos em água. Corta o pão e põe o ovo por cima.', en: 'Boil the eggs. Cut the bread and put the egg on top.' } };
     const eggs = answer(['Pão', 'Ovos'], { ...dish('Pão com ovo cozido', 'Pão', 'Ovos'), how });

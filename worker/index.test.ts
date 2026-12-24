@@ -242,9 +242,10 @@ describe('snack ideas', () => {
       asked: foods,
       equipment: ['stove', 'toaster'],
       withSteps: true,
-      instructions: 2,
+      instructions: 3,
       alone: ['Pitanga'],
       dishes: [{ foods: ['Pão', 'Queijo'], title: { pt: 'Pão com queijo', en: 'Bread with cheese' }, uses: ['toaster'] }],
+      looks: [],
     });
     expect(JSON.stringify(run.mock.calls)).toContain('Equipment: stove, toaster');
     expect(JSON.stringify(run.mock.calls)).toContain('1. Queijo');
@@ -268,9 +269,10 @@ describe('snack ideas', () => {
       asked: foods,
       equipment: ['microwave'],
       withSteps: true,
-      instructions: 2,
+      instructions: 3,
       alone: ['Pitanga'],
       dishes: [{ foods: ['Queijo', 'Pitanga'], title: { pt: 'Queijo com pitanga', en: 'Cheese' }, uses: [] }],
+      looks: [],
     });
   });
 
@@ -308,6 +310,23 @@ describe('snack ideas', () => {
     const response = await call('POST', '/api/ideas', { cookie, body: { foods, equipment: ['stove'] } });
     const { dishes } = await response.json<{ dishes: { uses: string[] }[] }>();
     expect(dishes.map(({ uses }) => uses)).toEqual([['stove']]);
+  });
+
+  it('say how to show each food, only with icons and categories from the app', async () => {
+    const cookie = await enter('ana@example.com');
+    const categories = [{ id: 'dairy', name: 'Laticínios' }, { id: 'mine', name: ' Da  avó ' }, { id: 'other', name: 'Outros' }, { id: 3, name: 'Wrong' }, 'x'];
+    const looks = [
+      { food: 3, icon: 'box', category: 'Outros' }, { food: 1, icon: 'cheese', category: 'Laticínios' },
+      { food: 2, icon: 'rocket', category: 'Da avó' }, { food: 9, icon: 'milk', category: 'Laticínios' }, 'x',
+    ];
+    run.mockResolvedValue(reply({ ...good, looks }));
+    const ask = async (body: object) => (await call('POST', '/api/ideas', { cookie, body: { foods, ...body } })).json<{ looks: unknown }>();
+    expect((await ask({ categories })).looks).toEqual([{ name: 'Queijo', icon: 'cheese', category: 'dairy' }, { name: 'Pão', category: 'mine' }]);
+    expect(JSON.stringify(run.mock.calls)).toContain('Categories:\\nLaticínios (milk, yoghurt, every cheese)\\nDa avó\\nOutros');
+    // An app from before does not send the categories, and is not told about them.
+    run.mockClear();
+    await ask({});
+    expect(JSON.stringify(run.mock.calls)).not.toContain('looks');
   });
 
   it('try another model when the first one fails, and then give up', async () => {

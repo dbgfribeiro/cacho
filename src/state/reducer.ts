@@ -4,9 +4,8 @@ import { addDays, daysBetween } from '../data/dates';
 import { equipmentOf, type Equipment } from '../data/equipment';
 import { fitsAround, sameName } from '../data/rules';
 import { totalMl } from '../data/water';
-import type { AppData, Area, Category, Drink, EatenIdea, Food, Learned, MainMeals, Settings, Snack, Space, Workout, Weight } from '../data/types';
+import type { AppData, Area, Category, Drink, EatenIdea, Food, Learned, Look, MainMeals, Settings, Snack, Space, Workout, Weight } from '../data/types';
 
-type Look = Pick<Food, 'icon' | 'category'>;
 type Ate = Pick<EatenIdea, 'id' | 'foods'>;
 
 export type Action =
@@ -61,6 +60,9 @@ export type Action =
   | { type: 'finishSetup' }
   | { type: 'changeSettings'; settings: Partial<Settings> };
 
+/** What the AI picked for the same food in any space. */
+const suggestedFor = (foods: readonly Food[], name: string) => foods.find((food) => food.suggested && sameName(food.name, name))?.suggested;
+
 const withLook = (foods: readonly Food[], name: string, { icon, category }: Look) =>
   foods.map((food) => (sameName(food.name, name) ? { ...food, icon, category } : food));
 
@@ -75,7 +77,7 @@ function putAway(foods: readonly Food[], name: string, spaceId: string): readonl
   const existing = foods.find((food) => food.spaceId === spaceId && sameName(food.name, name));
   if (existing) return edit(foods, existing.id, { available: true });
   const { icon, category } = foods.find((food) => sameName(food.name, name)) ?? {};
-  return [...foods, { id: `${spaceId}-${name}`, name, spaceId, available: true, icon, category }];
+  return [...foods, { id: `${spaceId}-${name}`, name, spaceId, available: true, icon, category, suggested: suggestedFor(foods, name) }];
 }
 
 /** Long enough to compare with the weight, without growing for ever. */
@@ -149,10 +151,10 @@ export function reducer(data: AppData, action: Action): AppData {
       return { ...data, favouriteId: action.id };
     case 'addFood': {
       const { id, spaceId, name } = action;
-      return { ...data, foods: withLook([...data.foods, { id, spaceId, name, available: true }], name, action) };
+      return { ...data, foods: withLook([...data.foods, { id, spaceId, name, available: true, suggested: suggestedFor(data.foods, name) }], name, action) };
     }
     case 'editFood':
-      return { ...data, foods: withLook(edit<Food>(data.foods, action.id, { name: action.name }), action.name, action) };
+      return { ...data, foods: withLook(edit<Food>(data.foods, action.id, { name: action.name, suggested: suggestedFor(data.foods, action.name) }), action.name, action) };
     case 'removeFood':
       return { ...data, foods: data.foods.filter(({ id }) => id !== action.id) };
     case 'setAvailable':
@@ -209,7 +211,14 @@ export function reducer(data: AppData, action: Action): AppData {
       if (!data.spaces.some(({ id }) => id === action.spaceId)) return data;
       // Forgets the spaces that are gone.
       const kept = Object.entries(data.learned ?? {}).filter(([spaceId]) => data.spaces.some(({ id }) => id === spaceId));
-      return { ...data, learned: { ...Object.fromEntries(kept), [action.spaceId]: action.learned } };
+      const { looks = [], ...learned } = action.learned;
+      const foods = data.foods.map((food) => {
+        const look = looks.find(({ name }) => sameName(name, food.name));
+        // The first answer stays, so that a food does not move each time another space is asked about.
+        const { icon = look?.icon, category = look?.category } = food.suggested ?? {};
+        return look ? { ...food, suggested: { icon, category } } : food;
+      });
+      return { ...data, foods, learned: { ...Object.fromEntries(kept), [action.spaceId]: learned } };
     }
     case 'hideIdea':
       return { ...data, hiddenIdeas: [...data.hiddenIdeas, action.id] };

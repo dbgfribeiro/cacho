@@ -51,6 +51,7 @@ export const pt: Translation = {
     nuts: 'Frutos secos',
     dairy: 'Laticínios',
     grains: 'Pão e cereais',
+    spreads: 'Para barrar',
     protein: 'Carne, peixe e ovos',
     vegetables: 'Legumes',
     drinks: 'Bebidas',
@@ -468,7 +469,7 @@ export const pt: Translation = {
       },
       privacy: {
         title: 'O que a IA recebe',
-        text: 'Só os nomes dos alimentos e os equipamentos. Não recebe o teu email, o teu peso nem os teus treinos. Os modelos são o Gemma, da Google, e o Mistral, e correm na Cloudflare, que diz não guardar os pedidos nem treinar modelos com eles.',
+        text: 'Só os nomes dos alimentos, das categorias e dos equipamentos. Também escolhe o ícone e a categoria de cada alimento, até escolheres outros. Não recebe o teu email, o teu peso nem os teus treinos. Os modelos são o Gemma, da Google, e o Mistral, e correm na Cloudflare, que diz não guardar os pedidos nem treinar modelos com eles.',
       },
       limits: {
         title: 'O que pode falhar',

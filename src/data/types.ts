@@ -15,7 +15,15 @@ export interface Food {
   name: string;
   spaceId: string;
   available: boolean;
-  /** Set when the person picked them. Without them, the app suggests both from the name. */
+  /** Set when the person picked them. They always win. */
+  icon?: string;
+  category?: string;
+  /** What the AI picked. Until it answers, or without one, the app guesses from the name. */
+  suggested?: Look;
+}
+
+/** The icon and category of a food. */
+export interface Look {
   icon?: string;
   category?: string;
 }
@@ -101,6 +109,8 @@ export interface Learned {
   instructions?: number;
   /** Best first. Missing in older answers. */
   dishes?: readonly Dish[];
+  /** How to show each food. It goes to the foods, and is not kept here. */
+  looks?: readonly (Look & { name: string })[];
 }
 
 /** Something to train, such as arms or swimming. */

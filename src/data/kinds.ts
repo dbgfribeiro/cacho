@@ -61,15 +61,15 @@ const FILLING: readonly Kind[] = ['bread', 'croissant', 'pancake', 'oats', 'egg'
 /** Too little to count. */
 const TRIMMINGS: readonly Kind[] = ['butter', 'jam', 'honey', 'seeds'];
 
-type Named = Pick<Food, 'name' | 'category'>;
+type Named = Pick<Food, 'name' | 'category' | 'suggested'>;
 
-export function kindOf({ name, category }: Named): Kind {
+export function kindOf({ name, category, suggested }: Named): Kind {
   const text = plain(name);
   // "Iogurte com morango" is yoghurt. Bread with something is already a snack, and matches as it is.
   const main = known[0][1].test(text) ? text : (text.split(/ (?:com|with) /)[0] ?? text);
   const match = known.find(([, words]) => words.test(main))?.[0];
   if (match) return match;
-  const group = category ?? suggestLook(name).category;
+  const group = category ?? suggested?.category ?? suggestLook(name).category;
   return group === 'fruit' ? 'fruit' : group === 'nuts' ? 'nuts' : group === 'drinks' ? 'drink' : 'unknown';
 }
 

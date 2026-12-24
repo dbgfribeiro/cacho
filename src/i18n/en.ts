@@ -50,6 +50,7 @@ export const en = {
     nuts: 'Nuts',
     dairy: 'Dairy',
     grains: 'Bread and cereals',
+    spreads: 'Spreads',
     protein: 'Meat, fish and eggs',
     vegetables: 'Vegetables and beans',
     drinks: 'Drinks',
@@ -471,7 +472,7 @@ export const en = {
       },
       privacy: {
         title: 'What the AI gets',
-        text: 'Only the names of the food and the equipment. It does not get your email, your weight or your workouts. The models are Gemma, from Google, and Mistral. They run on Cloudflare, which says it does not keep the requests or train models with them.',
+        text: 'Only the names of the food, the categories and the equipment. It also picks the icon and category of each food, until you choose others. It does not get your email, your weight or your workouts. The models are Gemma, from Google, and Mistral. They run on Cloudflare, which says it does not keep the requests or train models with them.',
       },
       limits: {
         title: 'What can go wrong',

@@ -130,7 +130,7 @@ export function snacksOver({ snacks, mainMeals }: Pick<AppData, 'snacks' | 'main
   return { meal: MEALS.find((id) => mainMeals[id] > now), ateAll: snacks.every(({ eaten }) => eaten) };
 }
 
-export interface ShoppingItem extends Pick<Food, 'name' | 'icon' | 'category'> {
+export interface ShoppingItem extends Pick<Food, 'name' | 'icon' | 'category' | 'suggested'> {
   /** Every space where it has run out. */
   spaceIds: string[];
 }
@@ -149,7 +149,7 @@ export function shoppingList(foods: readonly Food[]) {
     if (food.available) continue;
     const item = items.find(({ name }) => sameName(name, food.name));
     if (item) item.spaceIds.push(food.spaceId);
-    else items.push({ name: food.name, icon: food.icon, category: food.category, spaceIds: [food.spaceId] });
+    else items.push({ name: food.name, icon: food.icon, category: food.category, suggested: food.suggested, spaceIds: [food.spaceId] });
   }
   return items;
 }

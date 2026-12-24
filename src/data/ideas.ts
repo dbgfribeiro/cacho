@@ -3,6 +3,7 @@ import { cannotHeat, equipmentOf, reallyUsed, type Equipment } from './equipment
 import { boostOf, fineAlone, isRich, kindOf, makesSense, sizeOf, type Kind } from './kinds';
 import { sameName } from './rules';
 import type { AppData, Snack, SnackIdea } from './types';
+import { plain } from './words';
 
 interface Recipe {
   join: 'with' | 'and';
@@ -97,6 +98,14 @@ const cooksEggs = (equipment: readonly Equipment[]) => equipment.some((id) => CO
 /** Whether raw eggs would stay raw, because the AI sometimes boils them in a kettle. */
 export const leavesEggsRaw = (foods: readonly string[], uses: readonly Equipment[]) => foods.some(isRawEgg) && !cooksEggs(uses);
 
+const BREAD = /\b(pao|paes|paezinhos?|torradas?|tostas?|sandes|sanduiches?)\b/;
+/** "unknown" can be a brand of bread. */
+const LIKE_BREAD: readonly Kind[] = ['bread', 'toast', 'cracker', 'riceCake', 'croissant', 'ready', 'unknown'];
+
+/** Whether it talks about bread that is not one of the foods, because the AI sometimes makes toast out of nothing. */
+export const lacksBread = (foods: readonly string[], text: string) =>
+  BREAD.test(plain(text)) && !foods.some((name) => BREAD.test(plain(name)) || LIKE_BREAD.includes(kindOf({ name })));
+
 /** What the AI said to make, when all of it is here, and what it takes to prepare it. */
 function learnedIdeas(data: Stock): SnackIdea[] {
   const here = available(data);
@@ -105,7 +114,7 @@ function learnedIdeas(data: Stock): SnackIdea[] {
   return (data.learned?.[data.spaceId]?.dishes ?? []).flatMap(({ foods, title, uses: said, how }) => {
     // Answers saved before the server checked this can still have equipment for nothing, or need some without saying so.
     const uses = reallyUsed(said, foods, title.pt, how?.steps.pt ?? '');
-    if (!uses.every((id) => equipment.includes(id)) || cannotHeat(uses, how?.steps.pt ?? '') || leavesEggsRaw(foods, uses)) return [];
+    if (!uses.every((id) => equipment.includes(id)) || cannotHeat(uses, how?.steps.pt ?? '') || leavesEggsRaw(foods, uses) || lacksBread(foods, title.pt)) return [];
     const found = foods.flatMap((name) => here.find((food) => sameName(food.name, name)) ?? []);
     if (found.length !== foods.length || !makesSense(found, title.pt)) return [];
     return [{ id: title.pt, foods: found.map(({ name }) => name), title, how: how && { ...how, uses } }];
@@ -113,7 +122,7 @@ function learnedIdeas(data: Stock): SnackIdea[] {
 }
 
 /** Goes up when the AI's instructions change enough to ask again about every space, once. */
-export const INSTRUCTIONS = 2;
+export const INSTRUCTIONS = 3;
 
 /** The first space with foods or equipment the AI was never asked about, or with an answer from older instructions, and everything in it. Foods that ran out count, because they come back. */
 export function notAsked({ foods, spaces, learned }: Pick<AppData, 'foods' | 'spaces' | 'learned'>) {

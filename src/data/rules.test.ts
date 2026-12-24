@@ -76,6 +76,28 @@ describe('a new account', () => {
   });
 });
 
+describe('what was eaten', () => {
+  const idea = { id: 'Bananas + Peanuts', foods: ['Bananas', 'Peanuts', 'Milk'] };
+  const ate = reducer(data, { type: 'eat', snackId: 'afternoon', idea });
+
+  it('is kept once for each snack, and taken back with it', () => {
+    expect(ate.eatenIdeas).toEqual([{ date: today, about: 'afternoon', ...idea }]);
+    expect(reducer(ate, { type: 'eat', snackId: 'afternoon', idea }).eatenIdeas).toHaveLength(1);
+    expect(reducer(ate, { type: 'undoEat', snackId: 'afternoon' }).eatenIdeas).toEqual([]);
+    expect(reducer(data, { type: 'eatForWorkout', when: 'after', idea }).eatenIdeas).toEqual([{ date: today, about: 'after', ...idea }]);
+  });
+
+  it('is unknown when the snack is logged without its suggestion', () => {
+    expect(reducer(data, { type: 'eat', snackId: 'afternoon' })).not.toHaveProperty('eatenIdeas');
+  });
+
+  it('is forgotten after 90 days', () => {
+    const later = (day: string) => reducer(reducer(ate, { type: 'startDay', day }), { type: 'eat', snackId: 'morning', idea }).eatenIdeas;
+    expect(later('2027-03-22')).toHaveLength(2);
+    expect(later('2027-03-23')).toHaveLength(1);
+  });
+});
+
 describe('favourite space and new days', () => {
   const names = (state = data) => favouriteFirst(state).map(({ id }) => id);
   const favourite = reducer(data, { type: 'setFavourite', id: 'parents' });

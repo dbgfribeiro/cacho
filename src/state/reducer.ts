@@ -4,9 +4,10 @@ import { addDays, daysBetween } from '../data/dates';
 import { equipmentOf, type Equipment } from '../data/equipment';
 import { fitsAround, sameName } from '../data/rules';
 import { totalMl } from '../data/water';
-import type { AppData, Area, Category, Drink, Food, Learned, MainMeals, Settings, Snack, Space, Workout, Weight } from '../data/types';
+import type { AppData, Area, Category, Drink, EatenIdea, Food, Learned, MainMeals, Settings, Snack, Space, Workout, Weight } from '../data/types';
 
 type Look = Pick<Food, 'icon' | 'category'>;
+type Ate = Pick<EatenIdea, 'id' | 'foods'>;
 
 export type Action =
   /** Does nothing when the day has not changed. */
@@ -27,7 +28,8 @@ export type Action =
   /** Takes foods off the shopping list, and out of the spaces where they ran out. */
   | { type: 'removeMissing'; names: readonly string[] }
   | { type: 'putAway'; items: readonly { name: string; spaceIds: readonly string[] }[] }
-  | { type: 'eat'; snackId: Snack['id'] }
+  /** With the suggestion, when the person saw one. */
+  | { type: 'eat'; snackId: Snack['id']; idea?: Ate }
   /** Takes back "eaten". */
   | { type: 'undoEat'; snackId: Snack['id'] }
   | { type: 'moveSnack'; snackId: Snack['id']; to: string }
@@ -51,7 +53,7 @@ export type Action =
   /** Without a time, there is no workout that day. */
   | { type: 'planWorkout'; date: string; time?: string }
   /** Food before or after today's workout. */
-  | { type: 'eatForWorkout'; when: 'before' | 'after' }
+  | { type: 'eatForWorkout'; when: 'before' | 'after'; idea?: Ate }
   | { type: 'logWeight'; weight: Weight }
   /** The first space with foods becomes the favourite, unless the person is in another one with foods. */
   | { type: 'finishSetup' }
@@ -72,6 +74,22 @@ function putAway(foods: readonly Food[], name: string, spaceId: string): readonl
   if (existing) return edit(foods, existing.id, { available: true });
   const { icon, category } = foods.find((food) => sameName(food.name, name)) ?? {};
   return [...foods, { id: `${spaceId}-${name}`, name, spaceId, available: true, icon, category }];
+}
+
+/** Long enough to compare with the weight, without growing for ever. */
+const KEEP_DAYS = 90;
+
+/** Keeps what was eaten, one for each snack of a day. */
+export function rememberIdea(data: AppData, date: string, about: EatenIdea['about'], idea?: Ate): AppData {
+  if (!idea) return data;
+  const kept = forgetIdea(data, date, about).eatenIdeas ?? [];
+  const { id, foods } = idea;
+  return { ...data, eatenIdeas: [...kept.filter((one) => daysBetween(one.date, data.day) < KEEP_DAYS), { date, about, id, foods }] };
+}
+
+export function forgetIdea(data: AppData, date: string, about: EatenIdea['about']): AppData {
+  if (!data.eatenIdeas) return data;
+  return { ...data, eatenIdeas: data.eatenIdeas.filter((one) => one.date !== date || one.about !== about) };
 }
 
 export function reducer(data: AppData, action: Action): AppData {
@@ -160,9 +178,12 @@ export function reducer(data: AppData, action: Action): AppData {
         ),
       };
     case 'eat':
-      return { ...data, snacks: edit<Snack>(data.snacks, action.snackId, { eaten: true }) };
+      return {
+        ...rememberIdea(data, data.day, action.snackId, action.idea),
+        snacks: edit<Snack>(data.snacks, action.snackId, { eaten: true }),
+      };
     case 'undoEat':
-      return { ...data, snacks: edit<Snack>(data.snacks, action.snackId, { eaten: false }) };
+      return { ...forgetIdea(data, data.day, action.snackId), snacks: edit<Snack>(data.snacks, action.snackId, { eaten: false }) };
     case 'moveSnack':
       return { ...data, snacks: edit<Snack>(data.snacks, action.snackId, { movedTo: action.to }) };
     case 'setSnackTime':
@@ -213,9 +234,10 @@ export function reducer(data: AppData, action: Action): AppData {
       return { ...data, plans: [...(data.plans ?? []).filter((plan) => plan.date !== date), { date, time }] };
     }
     case 'eatForWorkout': {
+      const known = rememberIdea(data, data.day, action.when, action.idea);
       if (action.when === 'before')
-        return { ...data, plans: data.plans?.map((plan) => (plan.date === data.day ? { ...plan, ateBefore: true } : plan)) };
-      return { ...data, workouts: data.workouts.map((workout) => (workout.date === data.day ? { ...workout, ateAfter: true } : workout)) };
+        return { ...known, plans: data.plans?.map((plan) => (plan.date === data.day ? { ...plan, ateBefore: true } : plan)) };
+      return { ...known, workouts: data.workouts.map((workout) => (workout.date === data.day ? { ...workout, ateAfter: true } : workout)) };
     }
     case 'logWeight':
       // One weight a day: a second one corrects the first.

@@ -447,7 +447,7 @@ export const en = {
       title: 'Your data',
       about: 'Download or delete',
       download: 'Download my data',
-      downloadAbout: 'A file with your meals, foods, water, workouts, weights and settings.',
+      downloadAbout: 'A file with your meals, snacks, foods, water, workouts, weights and settings.',
       delete: 'Delete my account',
       deleteAbout: 'Deletes everything from Cacho, on every device.',
       deleteQuestion: 'Delete your account?',

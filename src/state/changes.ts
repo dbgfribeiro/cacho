@@ -1,5 +1,5 @@
 import type { AppData } from '../data/types';
-import { reducer, type Action } from './reducer';
+import { forgetIdea, rememberIdea, reducer, type Action } from './reducer';
 
 /** Something the person did, kept until the server has it. */
 export interface Change {
@@ -57,24 +57,25 @@ function repeat(data: AppData, { day, action }: Change): AppData {
 
 /** The day of the change is over, so what was eaten and drunk goes to that day. */
 function repeatLate(data: AppData, date: string, action: Action): AppData {
-  const editDay = (edit: (past: AppData['pastDays'][number]) => object) => ({
-    ...data,
+  const editDay = (edit: (past: AppData['pastDays'][number]) => object, from = data) => ({
+    ...from,
     pastDays: data.pastDays.map((past) => (past.date === date ? { ...past, ...edit(past) } : past)),
   });
   switch (action.type) {
     case 'eat':
-      return editDay(({ eaten, planned }) => ({ eaten: Math.min(planned, eaten + 1) }));
+      return editDay(({ eaten, planned }) => ({ eaten: Math.min(planned, eaten + 1) }), rememberIdea(data, date, action.snackId, action.idea));
     case 'undoEat':
-      return editDay(({ eaten }) => ({ eaten: Math.max(0, eaten - 1) }));
+      return editDay(({ eaten }) => ({ eaten: Math.max(0, eaten - 1) }), forgetIdea(data, date, action.snackId));
     case 'drink':
       return editDay(({ waterMl = 0 }) => ({ waterMl: waterMl + action.drink.ml }));
+    case 'eatForWorkout':
+      return rememberIdea(data, date, action.when, action.idea);
     // These only mattered on that day.
     case 'undoDrink':
     case 'moveSnack':
     case 'hideIdea':
     case 'showIdeas':
     case 'chooseSpace':
-    case 'eatForWorkout':
       return data;
     default:
       return reducer(data, action);

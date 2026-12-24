@@ -1,7 +1,8 @@
+import { daysBetween } from './dates';
 import { equipmentOf } from './equipment';
-import { fineAlone, kindOf, makesSense, type Kind } from './kinds';
+import { fineAlone, kindOf, makesSense, sizeOf, type Kind } from './kinds';
 import { sameName } from './rules';
-import type { AppData, SnackIdea } from './types';
+import type { AppData, Snack, SnackIdea } from './types';
 
 interface Recipe {
   join: 'with' | 'and';
@@ -133,6 +134,33 @@ export function ideasFor(data: Stock): SnackIdea[] {
   const learned = onceBy(learnedIdeas(data), ({ id }) => id);
   const isNew = (idea: SnackIdea) => !learned.some((other) => key(other) === key(idea));
   return [...mixed(learned), ...mixed(onceBy(inTurn, key).filter(isNew)), ...single.filter(isNew)];
+}
+
+export type Eaten = Stock & Pick<AppData, 'day' | 'eatenIdeas'>;
+
+/** How many days it takes until an idea is as good as new, counting the day it was eaten. */
+const REST_DAYS = 3;
+
+/** How much an idea repeats what was eaten: 0 when it is new, and more the closer it was. The same foods on the same day count a little too. */
+export function repeats({ day, eatenIdeas = [] }: Pick<Eaten, 'day' | 'eatenIdeas'>, idea: SnackIdea) {
+  const since = eatenIdeas.filter(({ id }) => id === idea.id).map(({ date }) => daysBetween(date, day));
+  const sameFood = eatenIdeas.some(({ date, foods }) => date === day && idea.foods.some((name) => foods.includes(name)));
+  return Math.max(0, REST_DAYS - Math.min(REST_DAYS, ...since)) + (sameFood ? 1 : 0);
+}
+
+/** How far an idea is from the right size. The morning snack is light, because lunch comes soon. The afternoon one is the bigger of the two. */
+function sizeOff(id: Snack['id'], { foods }: SnackIdea) {
+  const size = sizeOf(foods);
+  if (id === 'morning') return size === 2 ? 0 : size < 2 ? 1 : size - 1;
+  // Yesterday's snack again is better than only an apple.
+  return size > 2 ? 0 : size === 2 ? 1 : 4;
+}
+
+/** The ideas for one of the day's snacks: the right size and not eaten lately first. Nothing is left out, because there may be little to choose from. */
+export function snackIdeas(data: Eaten, id: Snack['id']): SnackIdea[] {
+  const scored = ideasFor(data).map((idea) => ({ idea, off: sizeOff(id, idea) + repeats(data, idea) }));
+  const steps = [...new Set(scored.map(({ off }) => off))].sort((a, b) => a - b);
+  return steps.flatMap((step) => mixed(scored.filter(({ off }) => off === step).map(({ idea }) => idea)));
 }
 
 /** Whether there is food here, even if no snack can be made with it. */

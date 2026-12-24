@@ -56,6 +56,11 @@ const NEEDS_COMPANY: readonly Kind[] = [
   'butter', 'nutButter', 'jam', 'quince', 'honey', 'seeds', 'whey', 'pantry', 'drink',
 ];
 
+/** These fill more than a piece of fruit or a yoghurt. */
+const FILLING: readonly Kind[] = ['bread', 'croissant', 'pancake', 'oats', 'egg', 'chicken', 'fish', 'ready'];
+/** Too little to count. */
+const TRIMMINGS: readonly Kind[] = ['butter', 'jam', 'honey', 'seeds'];
+
 type Named = Pick<Food, 'name' | 'category'>;
 
 export function kindOf({ name, category }: Named): Kind {
@@ -67,6 +72,10 @@ export function kindOf({ name, category }: Named): Kind {
   const group = category ?? suggestLook(name).category;
   return group === 'fruit' ? 'fruit' : group === 'nuts' ? 'nuts' : group === 'drinks' ? 'drink' : 'unknown';
 }
+
+/** Roughly how much there is to eat, because the app knows no quantities: 1 for a banana, 2 with peanuts, 3 for bread with cheese. */
+export const sizeOf = (names: readonly string[]) =>
+  names.map((name) => kindOf({ name })).reduce((sum, kind) => sum + (FILLING.includes(kind) ? 2 : TRIMMINGS.includes(kind) ? 0 : 1), 0);
 
 /** Foods the app does not know count too: the person added them as something to eat. */
 export const standsAlone = (food: Named) => !NEEDS_COMPANY.includes(kindOf(food));

@@ -444,7 +444,7 @@ export const pt: Translation = {
       title: 'Os teus dados',
       about: 'Descarregar ou apagar',
       download: 'Descarregar os meus dados',
-      downloadAbout: 'Um ficheiro com as refeições, os alimentos, a água, os treinos, os pesos e as definições.',
+      downloadAbout: 'Um ficheiro com as refeições, os lanches, os alimentos, a água, os treinos, os pesos e as definições.',
       delete: 'Apagar a minha conta',
       deleteAbout: 'Apaga tudo do Cacho, em todos os dispositivos.',
       deleteQuestion: 'Apagar a tua conta?',

@@ -177,6 +177,15 @@ describe('repeating changes', () => {
     expect([early.day, total(early)]).toEqual(['2026-12-24', [250]]);
   });
 
+  it('remembers what was eaten on the day it happened', () => {
+    const idea = { id: 'Bananas', foods: ['Bananas'] };
+    const eat = change({ type: 'eat', snackId: 'morning', idea });
+    const late = rebase(nextDay, [eat]);
+    expect(late.eatenIdeas).toEqual([{ date: '2026-12-23', about: 'morning', ...idea }]);
+    expect(rebase(late, [change({ type: 'undoEat', snackId: 'morning' })]).eatenIdeas).toEqual([]);
+    expect(rebase(nextDay, [change({ type: 'eatForWorkout', when: 'before', idea })]).eatenIdeas).toEqual([{ date: '2026-12-23', about: 'before', ...idea }]);
+  });
+
   it('takes back a snack that was not eaten after all', () => {
     const eat = change({ type: 'eat', snackId: 'morning' });
     const undo = change({ type: 'undoEat', snackId: 'morning' });

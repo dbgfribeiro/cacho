@@ -1,8 +1,8 @@
 import { categoryId } from './categories';
 import { addDays } from './dates';
-import { ideasFor } from './ideas';
+import { ideasFor, repeats, type Eaten } from './ideas';
 import { MEALS, addMinutes, dueTime, minutesBetween, snackTime } from './rules';
-import type { AppData, MainMeals, Snack, Workout, WorkoutPlan } from './types';
+import type { AppData, MainMeals, Snack, SnackIdea, Workout, WorkoutPlan } from './types';
 
 /** Eating this long before a workout is early enough, and a meal in this time needs nothing more. */
 const BEFORE = 60;
@@ -30,17 +30,17 @@ export type Around = 'before' | 'after';
 /** Easy to eat before. Building muscle after. */
 const GOOD: Record<Around, readonly string[]> = { before: ['fruit', 'grains'], after: ['dairy', 'protein', 'nuts'] };
 
-/** Everything there is to eat here, with what suits a workout first. */
-export function workoutIdeas(data: Pick<AppData, 'foods' | 'spaces' | 'spaceId' | 'categories'>, when: Around) {
+/** Everything there is to eat here, with what suits a workout and was not eaten lately first. */
+export function workoutIdeas(data: Eaten & Pick<AppData, 'categories'>, when: Around) {
   const suits = (name: string) => {
     const food = data.foods.find((one) => one.name === name && one.spaceId === data.spaceId);
     return food !== undefined && GOOD[when].includes(categoryId(food, data.categories));
   };
-  const score = ({ foods }: { foods: readonly string[] }) => foods.filter(suits).length;
+  const score = (idea: SnackIdea) => idea.foods.filter(suits).length - repeats(data, idea);
   return ideasFor(data).sort((a, b) => score(b) - score(a));
 }
 
-export const firstWorkoutIdea = (data: Pick<AppData, 'foods' | 'spaces' | 'spaceId' | 'categories' | 'hiddenIdeas'>, when: Around) =>
+export const firstWorkoutIdea = (data: Eaten & Pick<AppData, 'categories' | 'hiddenIdeas'>, when: Around) =>
   workoutIdeas(data, when).find(({ id }) => !data.hiddenIdeas.includes(id));
 
 /** What to eat before a planned workout: a snack or meal that is close enough already, or something of its own. */

@@ -25,7 +25,7 @@ export function TodayScreen() {
   const meal = mealNow(mainMeals, now);
   const navigate = useNavigate();
   const next = nextSnack(data, now);
-  const idea = next && firstIdea(data);
+  const idea = next && firstIdea(data, next.id);
   const extra = next && extraFor(data, next, idea, now);
   const over = snacksOver(data, now);
   const [first] = data.snacks;

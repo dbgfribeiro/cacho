@@ -98,6 +98,13 @@ describe('reminders', () => {
     expect(sent()[1]).toMatchObject({ body: 'Banana and peanuts. Small extra: Milk', url: '/snacks/afternoon' });
   });
 
+  it('suggest something else in the afternoon than what was eaten in the morning', async () => {
+    await start([{ type: 'eat', snackId: 'morning', idea: { id: 'Bananas + Peanuts', foods: ['Bananas', 'Peanuts'] } }]);
+    await sendDue(env, at('16:30:00'));
+    expect(sent()).toHaveLength(1);
+    expect(sent()[0]?.body).not.toContain('Banana and peanuts');
+  });
+
   it('are signed for the service of the phone', async () => {
     await start();
     await sendDue(env, at('10:30:00'));

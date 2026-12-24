@@ -59,6 +59,16 @@ export interface SnackIdea {
   title?: Dish['title'];
 }
 
+/** A suggestion the person ate. Missing when a snack is logged without opening its suggestion, because nobody knows what it was. */
+export interface EatenIdea {
+  date: string;
+  about: Snack['id'] | 'before' | 'after';
+  /** The id of the idea. */
+  id: string;
+  /** Every food it had, with the small extra. */
+  foods: readonly string[];
+}
+
 /** Something simple to make with foods in a space. */
 export interface Dish {
   foods: readonly string[];
@@ -169,6 +179,8 @@ export interface AppData {
   /** Water since the day began, in the order it was added. */
   drinks: readonly Drink[];
   pastDays: readonly PastDay[];
+  /** What was eaten in the last months, to suggest something different next. Missing until the first one. */
+  eatenIdeas?: readonly EatenIdea[];
   areas: readonly Area[];
   workouts: readonly Workout[];
   /** For today and tomorrow. */

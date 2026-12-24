@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { en } from '../i18n/en';
 import { pt } from '../i18n/pt';
 import { reducer } from '../state/reducer';
-import { ideasFor, notAsked, titleOf } from './ideas';
-import { kindOf, standsAlone } from './kinds';
+import { ideasFor, notAsked, snackIdeas, titleOf } from './ideas';
+import { kindOf, sizeOf, standsAlone } from './kinds';
 import { closestFirst } from './rules';
 import type { Equipment } from './equipment';
 import { sampleData } from './sample';
-import type { Dish, Space } from './types';
+import type { AppData, Dish, Snack, Space } from './types';
 
 const data = sampleData('2026-12-23');
 const stock = (names: readonly string[]) => ({
@@ -93,6 +93,61 @@ describe('suggestions', () => {
     expect(closestFirst(ideasFor(without), ['Bananas'])[0]?.foods).toContain('Bananas');
     const noBananas = reducer(data, { type: 'markMissing', names: ['Bananas'] });
     expect(closestFirst(ideasFor(noBananas), ['Peanuts'])[0]?.foods).toEqual(['Apples', 'Peanuts']);
+  });
+});
+
+describe('the ideas for a snack', () => {
+  const foods = ['Pão', 'Queijo', 'Ovos', 'Iogurte', 'Granola', 'Banana', 'Amendoins'];
+  const home: AppData = { ...data, ...stock(foods), favouriteId: 'home' };
+  const best = (state: AppData, id: Snack['id']) => {
+    const [idea] = snackIdeas(state, id);
+    if (!idea) throw new Error('Nothing to eat');
+    return idea;
+  };
+  const eat = (state: AppData, id: Snack['id']) => reducer(state, { type: 'eat', snackId: id, idea: best(state, id) });
+  const nextDay = (state: AppData, day: string) => reducer(state, { type: 'startDay', day });
+
+  it('knows roughly how much there is to eat', () => {
+    expect([['Banana'], ['Banana', 'Amendoins'], ['Pão', 'Queijo'], ['Pão', 'Manteiga'], ['Iogurte', 'Granola', 'Banana']].map(sizeOf)).toEqual([1, 2, 3, 2, 3]);
+  });
+
+  it('are lighter in the morning than in the afternoon', () => {
+    expect(sizeOf(best(home, 'morning').foods)).toBe(2);
+    expect(sizeOf(best(home, 'afternoon').foods)).toBeGreaterThan(2);
+    // Every idea is still there, for "Show another".
+    expect(snackIdeas(home, 'morning')).toHaveLength(ideasFor(home).length);
+    // With only bigger things around, one of those is better than nothing.
+    expect(snackIdeas({ ...home, ...stock(['Pão', 'Queijo']) }, 'morning')[0]?.foods).toEqual(['Pão', 'Queijo']);
+  });
+
+  it('change after eating, on the same day and on the next ones', () => {
+    let state = home;
+    const eaten: string[] = [];
+    for (const day of ['2026-12-23', '2026-12-24', '2026-12-25']) {
+      state = nextDay(state, day);
+      for (const id of ['morning', 'afternoon'] as const) {
+        eaten.push(best(state, id).id);
+        state = eat(state, id);
+      }
+    }
+    // Never the same as the last two, so not on the same day or at the same time the next day.
+    for (const [i, id] of eaten.entries()) expect(eaten.slice(i + 1, i + 3)).not.toContain(id);
+    // As good as new after three days without it.
+    expect(best(nextDay(eat(home, 'morning'), '2026-12-26'), 'morning').id).toBe(eaten[0]);
+  });
+
+  it('do not leave the afternoon with only a piece of fruit', () => {
+    let state: AppData = { ...home, ...stock(['Banana', 'Amendoins', 'Barras de cereais', 'Maçãs']) };
+    for (const day of ['2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27']) {
+      state = eat(nextDay(state, day), 'morning');
+      expect(sizeOf(best(state, 'afternoon').foods)).toBe(2);
+      state = eat(state, 'afternoon');
+    }
+  });
+
+  it('repeat when there is nothing else', () => {
+    const bread = { ...home, ...stock(['Pão', 'Queijo']) };
+    expect(best(eat(bread, 'morning'), 'afternoon').foods).toEqual(['Pão', 'Queijo']);
   });
 });
 

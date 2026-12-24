@@ -261,11 +261,11 @@ function FirstSnack({ bar, onDone }: { bar: ReactNode; onDone: () => void }) {
   const now = useNow();
   const status = useReminders();
   const [busy, setBusy] = useState(false);
-  const idea = firstIdea(data);
-  const food = idea ? ideaTitle(idea) : t('suggestion.shop');
   // The next one still to come today, or the first one tomorrow.
   const today = data.snacks.find((snack) => !snack.eaten && dueTime(snack, data.mainMeals) > now);
   const snack = today ?? data.snacks[0];
+  const idea = snack && firstIdea(data, snack.id);
+  const food = idea ? ideaTitle(idea) : t('suggestion.shop');
   const time = snack && (today ? dueTime(snack, data.mainMeals) : snackTime(snack, data.mainMeals));
 
   const finish = () => {

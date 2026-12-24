@@ -9,7 +9,7 @@ import { MissingFoods } from '../components/MissingFoods';
 import { Peel } from '../components/Peel';
 import { Sheet } from '../components/Sheet';
 import { SpaceMenu } from '../components/SpaceMenu';
-import { hasFood, ideasFor } from '../data/ideas';
+import { hasFood, snackIdeas } from '../data/ideas';
 import { closestFirst, extraFor, laterTime } from '../data/rules';
 import { planFor, workoutIdeas, workoutToFeed, type Around } from '../data/training';
 import type { Snack, SnackIdea } from '../data/types';
@@ -49,7 +49,7 @@ function Suggestion({ name, snack, workout }: SuggestionProps) {
   const [kept, setKept] = useState<readonly string[]>([]);
   const [picking, setPicking] = useState(false);
 
-  const possible = closestFirst(workout ? workoutIdeas(data, workout) : ideasFor(data), kept);
+  const possible = closestFirst(snack ? snackIdeas(data, snack.id) : workoutIdeas(data, workout), kept);
   const idea = possible.find(({ id }) => !skipped.includes(id) && !data.hiddenIdeas.includes(id));
   const extra = snack && extraFor(data, snack, idea, now);
   const foods = idea ? [...idea.foods, ...(extra ? [extra] : [])] : [];
@@ -91,8 +91,9 @@ function Suggestion({ name, snack, workout }: SuggestionProps) {
         <Button
           floating
           onClick={() => {
-            if (snack) dispatch({ type: 'eat', snackId: snack.id });
-            else dispatch({ type: 'eatForWorkout', when: workout });
+            const eaten = idea && { id: idea.id, foods };
+            if (snack) dispatch({ type: 'eat', snackId: snack.id, idea: eaten });
+            else dispatch({ type: 'eatForWorkout', when: workout, idea: eaten });
             notify(snack ? t('suggestion.logged', { snack: name }) : t('training.logged'));
             void navigate('/');
           }}

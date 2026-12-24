@@ -1,5 +1,5 @@
 import { reducer } from '../state/reducer';
-import { ideasFor } from './ideas';
+import { snackIdeas, type Eaten } from './ideas';
 import { dueTime, extraFor, isSkipped } from './rules';
 import { asksTomorrow, eveningTime, firstWorkoutIdea, foodBefore, planFor } from './training';
 import type { AppData, Snack, SnackIdea } from './types';
@@ -40,9 +40,9 @@ export function localTime(at: number, timeZone: string) {
   return { day, time };
 }
 
-/** What Today suggests first. */
-export const firstIdea = (data: Pick<AppData, 'foods' | 'spaces' | 'spaceId' | 'hiddenIdeas'>) =>
-  ideasFor(data).find(({ id }) => !data.hiddenIdeas.includes(id));
+/** What Today suggests first for a snack. */
+export const firstIdea = (data: Eaten & Pick<AppData, 'hiddenIdeas'>, id: Snack['id']) =>
+  snackIdeas(data, id).find(({ id }) => !data.hiddenIdeas.includes(id));
 
 /** What to remind about now: snacks, water while the goal of the day is not reached, and training. The server runs this every minute, with the same rules as the app. */
 export function dueReminders(saved: AppData, timeZone: string, now: number, since: number): DueReminder[] {
@@ -53,14 +53,16 @@ export function dueReminders(saved: AppData, timeZone: string, now: number, sinc
       const { day, time } = localTime(dueAt, timeZone);
       // The app may not have been opened yet today.
       const data = reducer(saved, { type: 'startDay', day });
-      const idea = firstIdea(data);
       const { remindWater, waterTimes = WATER_TIMES, waterGoal } = data.settings;
       const drunkMl = totalMl(data.drinks);
       const water: DueReminder[] =
         remindWater && waterTimes.includes(time) && drunkMl < waterGoal ? [{ about: 'water', dueAt, drunkMl, goalMl: waterGoal }] : [];
       const snacks = data.snacks
         .filter((snack) => !snack.eaten && dueTime(snack, data.mainMeals) === time && !isSkipped(snack, data.mainMeals, time))
-        .map((snack) => ({ about: snack.id, dueAt, idea, extra: extraFor(data, snack, idea, time) }));
+        .map((snack) => {
+          const idea = firstIdea(data, snack.id);
+          return { about: snack.id, dueAt, idea, extra: extraFor(data, snack, idea, time) };
+        });
       const plan = planFor(data, day);
       const before = plan && !plan.ateBefore ? foodBefore(data, plan) : undefined;
       const training: DueReminder[] = [

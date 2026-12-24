@@ -181,7 +181,7 @@ describe('the ideas for a snack', () => {
 
 describe('what the AI adds', () => {
   const dish = (title: string, ...foods: string[]): Dish => ({ foods, title: { pt: title, en: `${title} (en)` }, uses: [] });
-  const answer = (names: readonly string[], ...dishes: Dish[]) => ({ ...stock(names), learned: { home: { asked: names, equipment: [] as readonly Equipment[], alone: ['Pitanga'], dishes } } });
+  const answer = (names: readonly string[], ...dishes: Dish[]) => ({ ...stock(names), learned: { home: { asked: names, equipment: [] as readonly Equipment[], withSteps: true as const, alone: ['Pitanga'], dishes } } });
   const shown = (state: Parameters<typeof ideasFor>[0], language: 'en' | 'pt' = 'pt') => ideasFor(state).map((idea) => titleOf(idea, pt.ideas, language));
   const home = answer(['Tapioca', 'Requeijão', 'Doce de abóbora', 'Pitanga'], dish('Tapioca com requeijão', 'Tapioca', 'Requeijão'));
   const { learned } = home;
@@ -230,6 +230,17 @@ describe('what the AI adds', () => {
     const old = { ...home, learned: { home: { asked, alone, together: [{ foods: ['Tapioca', 'Requeijão'], join: 'with' }] } } };
     expect(shown(old)).not.toContain('Tapioca com requeijão');
     expect(notAsked(old)?.foods).toEqual(asked);
+  });
+
+  it('says how to make it, and is asked again when an older answer does not', () => {
+    const how = { minutes: 5, steps: { pt: 'Torra o pão.', en: 'Toast the bread.' } };
+    const toast = answer(['Pão', 'Queijo'], { ...dish('Tosta de queijo', 'Pão', 'Queijo'), uses: ['toaster'], how });
+    const state = { ...toast, spaces: [{ id: 'home', name: 'Casa', equipment: ['toaster'] as const }] };
+    expect(ideasFor(state)[0]?.how).toEqual({ ...how, uses: ['toaster'] });
+    expect(ideasFor(home)[0]?.how).toBeUndefined();
+    const old = { home: { ...learned.home, withSteps: undefined } };
+    expect(shown({ ...home, learned: old })).toEqual(shown(home));
+    expect(notAsked({ ...home, learned: old })?.foods).toEqual(learned.home.asked);
   });
 
   it('is only asked again for a food it never saw', () => {

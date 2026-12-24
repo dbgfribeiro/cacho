@@ -35,6 +35,26 @@
   color: var(--text-on-cover-muted);
 }
 
+.how {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-4);
+}
+
+.time {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-on-cover-muted);
+
+  svg {
+    flex-shrink: 0;
+    width: 1.1em;
+    height: 1.1em;
+  }
+}
+
 .extra {
   margin-top: var(--space-4);
   font: var(--type-strong);

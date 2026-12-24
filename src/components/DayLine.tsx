@@ -25,7 +25,7 @@ export function DayLine({ now, food }: DayLineProps) {
   // The snack as it was when tapped, so the sheet does not change while it closes.
   const [asked, setAsked] = useState<Snack>();
   const [asking, setAsking] = useState(false);
-  const meal = mealNow(mainMeals, now);
+  const meal = mealNow(data, now);
   const next = meal ? undefined : nextSnack(data, now);
   const stops = [
     ...snacks.map((snack) => ({ time: dueTime(snack, mainMeals), id: snack.id, snack })),

@@ -58,6 +58,8 @@ export interface SnackIdea {
   foods: readonly string[];
   /** Set when the AI named it, because it can say how to make it, such as "Ovo cozido". */
   title?: Dish['title'];
+  /** Only for the AI's ideas that take some preparation. */
+  how?: Preparation & Pick<Dish, 'uses'>;
 }
 
 /** A suggestion the person ate. Missing when a snack is logged without opening its suggestion, because nobody knows what it was. */
@@ -70,12 +72,19 @@ export interface EatenIdea {
   foods: readonly string[];
 }
 
+export interface Preparation {
+  minutes: number;
+  steps: Dish['title'];
+}
+
 /** Something simple to make with foods in a space. */
 export interface Dish {
   foods: readonly string[];
   title: Readonly<Record<'en' | 'pt', string>>;
   /** What it takes to prepare it. */
   uses: readonly Equipment[];
+  /** How to make it, in one or two sentences. Missing when there is nothing to prepare. */
+  how?: Preparation;
 }
 
 /** What the AI answered about the foods in a space. */
@@ -86,6 +95,8 @@ export interface Learned {
   asked: readonly string[];
   /** The ones that are fine on their own. */
   alone: readonly string[];
+  /** Set when it was also asked how to make them. Missing in older answers, so the app asks again. */
+  withSteps?: true;
   /** Best first. Missing in older answers. */
   dishes?: readonly Dish[];
 }

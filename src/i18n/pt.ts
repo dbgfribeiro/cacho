@@ -241,6 +241,8 @@ export const pt: Translation = {
     moved: 'Lembrete adiado para as {{time}}.',
     shop: 'Algo de uma loja',
     extra: 'Pequeno extra: {{food}}',
+    /** How long it takes to make. */
+    minutes: '{{minutes}} min',
     /** Can be ignored. */
     boost: 'Se quiseres mais, junta {{food}}.',
     seenAll: 'Já viste tudo o que tens {{place}}.',
@@ -423,6 +425,45 @@ export const pt: Translation = {
       hide: '«Mostrar outro» esconde esse alimento',
       hideOnce: 'Só desta vez',
       hideDay: 'O resto do dia',
+    },
+    how: {
+      title: 'Como funciona',
+      about: 'A IA, as sugestões e as fontes',
+      ideas: {
+        title: 'De onde vêm as sugestões',
+        text: 'Uma IA lê os alimentos e os equipamentos de cada espaço e propõe lanches simples. O Cacho só mostra os que podes fazer com o que tens aí, e junta cerca de 40 combinações próprias, como pão com queijo.',
+      },
+      example: {
+        from: 'Com pão, ovos, fogão e torradeira',
+        title: 'Torradas com ovo mexido',
+        steps: 'Torra o pão. Mexe os ovos em lume brando e põe-nos por cima.',
+      },
+      order: {
+        title: 'O que aparece primeiro',
+        text: 'Os lanches com mais energia, como os que têm frutos secos, queijo ou ovos. O da manhã é mais leve do que o da tarde. O que comeste nos últimos três dias desce na lista.',
+      },
+      weight: {
+        title: 'Se o peso não subir',
+        text: 'Com pelo menos três pesos em quatro semanas, o Cacho pode propor mais um alimento em cada lanche e, depois, um lanche à noite. Só muda se aceitares.',
+      },
+      privacy: {
+        title: 'O que a IA recebe',
+        text: 'Só os nomes dos alimentos e os equipamentos. Não recebe o teu email, o teu peso nem os teus treinos. Os modelos são o Gemma, da Google, e o Mistral, e correm na Cloudflare, que diz não guardar os pedidos nem treinar modelos com eles.',
+      },
+      limits: {
+        title: 'O que pode falhar',
+        text: 'A IA pode enganar-se num passo ou num tempo. O Cacho não sabe se tens alergias, por isso confirma sempre os ingredientes. Não substitui um médico ou nutricionista.',
+      },
+      sources: {
+        title: 'Fontes',
+        text: 'A ideia de juntar lanches entre refeições, com alimentos como queijo e frutos secos, segue os conselhos do serviço de saúde britânico. As horas, a ordem e os limites foram escolhidos por nós.',
+        gain: 'Ganhar peso de forma saudável',
+        gainFrom: 'NHS, em inglês',
+        loss: 'Perder peso sem querer',
+        lossFrom: 'NHS, em inglês',
+        data: 'Os teus dados e a IA',
+        dataFrom: 'Cloudflare, em inglês',
+      },
     },
     water: {
       summary: '{{litres}} L por dia',

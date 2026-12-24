@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { Clock, X } from 'lucide-react';
 import { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -13,7 +13,8 @@ import { boostFor, hasFood, inside, snackIdeas } from '../data/ideas';
 import { closestFirst, extraFor, laterTime } from '../data/rules';
 import { planFor, workoutIdeas, workoutToFeed, type Around } from '../data/training';
 import type { Snack, SnackIdea } from '../data/types';
-import { ideaTitle, listText, placeText } from '../i18n/text';
+import { currentLanguage } from '../i18n';
+import { ideaTitle, listText, placeText, preparationText } from '../i18n/text';
 import { useAppState } from '../state/appState';
 import { useNow } from '../state/useNow';
 import styles from './SuggestionScreen.module.scss';
@@ -78,6 +79,15 @@ function Suggestion({ name, snack, workout }: SuggestionProps) {
         {idea ? (
           <>
             <h1>{ideaTitle(idea)}</h1>
+            {idea.how && (
+              <div className={styles.how}>
+                <p className={styles.time}>
+                  <Clock aria-hidden />
+                  {preparationText(idea.how)}
+                </p>
+                <p>{idea.how.steps[currentLanguage()]}</p>
+              </div>
+            )}
             {extra && <p className={styles.extra}>{t('suggestion.extra', { food: extra })}</p>}
             {boost && <p className={styles.extra}>{t('suggestion.boost', { food: inside(boost) })}</p>}
           </>

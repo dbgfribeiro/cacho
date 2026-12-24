@@ -23,7 +23,7 @@ export function TodayScreen() {
   const { data, space } = useAppState();
   const { mainMeals, settings } = data;
   const now = useNow();
-  const meal = mealNow(mainMeals, now);
+  const meal = mealNow(data, now);
   const navigate = useNavigate();
   const next = nextSnack(data, now);
   const idea = next && firstIdea(data, next.id);

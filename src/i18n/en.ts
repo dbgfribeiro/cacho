@@ -244,6 +244,8 @@ export const en = {
     shop: 'Something from a shop',
     /** After a skipped snack. */
     extra: 'Small extra: {{food}}',
+    /** How long it takes to make. */
+    minutes: '{{minutes}} min',
     /** Can be ignored. */
     boost: 'For a bit more, add {{food}}.',
     seenAll: "That's everything you have {{place}}.",
@@ -426,6 +428,45 @@ export const en = {
       hide: 'Show another hides that food for',
       hideOnce: 'This time',
       hideDay: 'The rest of the day',
+    },
+    how: {
+      title: 'How it works',
+      about: 'The AI, the suggestions and the sources',
+      ideas: {
+        title: 'Where suggestions come from',
+        text: 'An AI reads the food and equipment in each space and suggests simple snacks. Cacho only shows the ones you can make with what you have there, and adds about 40 combinations of its own, such as bread with cheese.',
+      },
+      example: {
+        from: 'With bread, eggs, a stove and a toaster',
+        title: 'Toast with scrambled egg',
+        steps: 'Toast the bread. Scramble the eggs over a low heat and put them on top.',
+      },
+      order: {
+        title: 'What comes first',
+        text: 'Snacks with more energy, such as those with nuts, cheese or eggs. The morning one is lighter than the afternoon one. What you ate in the last three days moves down the list.',
+      },
+      weight: {
+        title: 'If your weight does not go up',
+        text: 'With at least three weights in four weeks, Cacho can offer one more food with every snack and, later, an evening snack. Nothing changes unless you accept.',
+      },
+      privacy: {
+        title: 'What the AI gets',
+        text: 'Only the names of the food and the equipment. It does not get your email, your weight or your workouts. The models are Gemma, from Google, and Mistral. They run on Cloudflare, which says it does not keep the requests or train models with them.',
+      },
+      limits: {
+        title: 'What can go wrong',
+        text: 'The AI can get a step or a time wrong. Cacho does not know if you have allergies, so always check the ingredients. It does not replace a doctor or dietitian.',
+      },
+      sources: {
+        title: 'Sources',
+        text: 'The idea of adding snacks between meals, with foods such as cheese and nuts, follows advice from the British health service. We chose the times, the order and the limits ourselves.',
+        gain: 'Healthy ways to gain weight',
+        gainFrom: 'NHS',
+        loss: 'Unintentional weight loss',
+        lossFrom: 'NHS',
+        data: 'Your data and Workers AI',
+        dataFrom: 'Cloudflare',
+      },
     },
     water: {
       summary: '{{litres}} L a day',

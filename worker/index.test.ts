@@ -241,6 +241,7 @@ describe('snack ideas', () => {
     expect(await response.json()).toEqual({
       asked: foods,
       equipment: ['stove', 'toaster'],
+      withSteps: true,
       alone: ['Pitanga'],
       dishes: [{ foods: ['Pão', 'Queijo'], title: { pt: 'Pão com queijo', en: 'Bread with cheese' }, uses: ['toaster'] }],
     });
@@ -265,9 +266,26 @@ describe('snack ideas', () => {
     expect(await response.json()).toEqual({
       asked: foods,
       equipment: ['microwave'],
+      withSteps: true,
       alone: ['Pitanga'],
       dishes: [{ foods: ['Queijo', 'Pitanga'], title: { pt: 'Queijo com pitanga', en: 'Cheese' }, uses: [] }],
     });
+  });
+
+  it('say how to make them, only when every part can be trusted', async () => {
+    const cookie = await enter('ana@example.com');
+    const how = { minutes: 3, howPt: ' Torra o pão  e põe o queijo por cima. ', howEn: 'Toast it in the sandwichPress.' };
+    const wrong = [
+      { minutes: 0 }, { minutes: 11 }, { minutes: 2.5 }, { minutes: '3' }, { howPt: '' }, { howEn: undefined }, { howPt: 'a'.repeat(161) },
+      { howPt: 'Aquece no micro-ondas.' }, { howEn: 'Put it in the oven.' }, { howPt: 'Junta as pitangas.' },
+    ];
+    run.mockResolvedValue(reply({ alone: [], dishes: [{}, ...wrong].map((change) => ({ ...good.dishes[0], uses: ['sandwichPress'], ...how, ...change })) }));
+    const response = await call('POST', '/api/ideas', { cookie, body: { foods, equipment: ['sandwichPress', 'microwave'] } });
+    const { dishes } = await response.json<{ dishes: { how?: unknown }[] }>();
+    expect(dishes.map((dish) => dish.how)).toEqual([
+      { minutes: 3, steps: { pt: 'Torra o pão e põe o queijo por cima.', en: 'Toast it in the sandwich press.' } },
+      ...wrong.map(() => undefined),
+    ]);
   });
 
   it('try another model when the first one fails, and then give up', async () => {
@@ -289,7 +307,7 @@ describe('snack ideas', () => {
     expect(await ask(cookie)).toBe(429);
     const other = await enter('rui@example.com');
     expect(await ask(other)).toBe(200);
-    await env.DB.prepare('UPDATE idea_requests SET count = 299').run();
+    await env.DB.prepare('UPDATE idea_requests SET count = 249').run();
     expect(await ask(other)).toBe(429);
     expect(run).toHaveBeenCalledTimes(2);
   });

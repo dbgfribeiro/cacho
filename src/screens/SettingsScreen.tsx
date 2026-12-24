@@ -1,4 +1,4 @@
-import { Bell, Clock, Database, Dumbbell, GlassWater, Lightbulb, ListRestart, LogOut, Moon, Sun, SunMoon, Tags, Weight } from 'lucide-react';
+import { Bell, Clock, Database, Dumbbell, GlassWater, Info, Lightbulb, ListRestart, LogOut, Moon, Sun, SunMoon, Tags, Weight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../components/Button';
 import { ChipGroup } from '../components/ChipGroup';
@@ -45,6 +45,7 @@ export function SettingsScreen() {
             label={t('settings.categories.title')}
             note={t('settings.categories.summary', { count: offered(data.categories).length })}
           />
+          <LinkRow to="how" icon={Info} label={t('settings.how.title')} note={t('settings.how.about')} />
         </div>
       </PageSection>
       <PageSection title={t('settings.groups.goals')}>

@@ -91,15 +91,15 @@ function learnedIdeas(data: Stock): SnackIdea[] {
   const here = available(data);
   const space = data.spaces.find(({ id }) => id === data.spaceId);
   const equipment = space ? equipmentOf(space) : [];
-  return (data.learned?.[data.spaceId]?.dishes ?? []).flatMap(({ foods, title, uses }) => {
+  return (data.learned?.[data.spaceId]?.dishes ?? []).flatMap(({ foods, title, uses, how }) => {
     if (!uses.every((id) => equipment.includes(id))) return [];
     const found = foods.flatMap((name) => here.find((food) => sameName(food.name, name)) ?? []);
     if (found.length !== foods.length || !makesSense(found, title.pt)) return [];
-    return [{ id: title.pt, foods: found.map(({ name }) => name), title }];
+    return [{ id: title.pt, foods: found.map(({ name }) => name), title, how: how && { ...how, uses } }];
   });
 }
 
-/** The first space with foods or equipment the AI was never asked about, and everything in it. Foods that ran out count, because they come back. */
+/** The first space with foods or equipment the AI was never asked about, or with an answer that does not say how to make things, and everything in it. Foods that ran out count, because they come back. */
 export function notAsked({ foods, spaces, learned }: Pick<AppData, 'foods' | 'spaces' | 'learned'>) {
   for (const space of spaces) {
     const spaceId = space.id;
@@ -107,7 +107,7 @@ export function notAsked({ foods, spaces, learned }: Pick<AppData, 'foods' | 'sp
     const names = foods.filter((food) => food.spaceId === spaceId).map(({ name }) => name);
     const answer = learned?.[spaceId];
     if (names.length === 0) continue;
-    const isNew = names.some((name) => !includes(answer?.asked ?? [], name)) || answer?.equipment?.join() !== equipment.join();
+    const isNew = names.some((name) => !includes(answer?.asked ?? [], name)) || answer?.equipment?.join() !== equipment.join() || !answer.withSteps;
     if (isNew) return { spaceId, foods: names, equipment };
   }
   return undefined;

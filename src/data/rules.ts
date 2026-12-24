@@ -88,15 +88,18 @@ export function extraFor(data: Omit<AppData, 'pastDays'>, snack: Snack, idea: Sn
 }
 
 /** How long before and after a main meal the app shows the meal, not a snack. */
-const AROUND_MEAL = 30;
+const BEFORE_MEAL = 30;
+const AFTER_MEAL = 60;
 
-/** The main meal it is time for, if any. */
-export function mealNow(mainMeals: MainMeals, now: string) {
+/** The main meal it is time for, if any. A snack planned soon after the meal ends it early, so Today agrees with the reminder. */
+export function mealNow({ mainMeals, snacks }: Pick<AppData, 'mainMeals' | 'snacks'>, now: string) {
   const near = (id: keyof MainMeals) => {
     const since = toMinutes(now) - toMinutes(mainMeals[id]);
-    return since >= -AROUND_MEAL && since < AROUND_MEAL;
+    return since >= -BEFORE_MEAL && since < AFTER_MEAL;
   };
-  return MEALS.find(near);
+  const isOver = (id: keyof MainMeals) =>
+    snacks.some((snack) => !snack.eaten && dueTime(snack, mainMeals) > mainMeals[id] && dueTime(snack, mainMeals) <= now);
+  return MEALS.find((id) => near(id) && !isOver(id));
 }
 
 /** How far the day is on a line with the same space between all times, from 0 at the first to 1 at the last. */

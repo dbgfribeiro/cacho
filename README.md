@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.png" alt="Cacho. Want to gain weight, but can’t? What matters most is eating enough. Three phone screens show the day, a snack suggestion of bread with cheese and ham, and the progress page." width="100%">
+  <img src="docs/banner.png" alt="Cacho. Want to gain weight, but can’t? What matters most is eating enough. Three phone screens show the day, a suggestion of toast with scrambled egg and how to make it, and the progress page." width="100%">
 </p>
 
 # Cacho
@@ -14,7 +14,7 @@ It runs from the iPhone Home Screen or the Mac Dock, in Portuguese and English, 
 
 - **Snacks:** plans a morning and an afternoon snack around breakfast, lunch and dinner, and a light evening one for those who want it. The times can be changed.
 - **Spaces:** keeps a list of the food and the equipment at home, at the office or anywhere else, and suggests only what can be made there. No blender at the office means no milkshakes at the office.
-- **Suggestions:** an AI turns that food into simple snacks, such as scrambled eggs on toast or porridge with banana. When something has run out, it gives another idea and adds the food to the shopping list.
+- **Suggestions:** an AI turns that food into simple snacks, such as scrambled eggs on toast or porridge with banana, and says how to make them and how long it takes. When something has run out, it gives another idea and adds the food to the shopping list.
 - **Reminders:** sends a notification when a snack or water is due. Tapping it opens the suggestion.
 - **Water, workouts and weight:** light tracking, with charts and an optional weight goal. When the weight stays the same for a few weeks, Cacho offers more food. When it goes down, it suggests talking to a health professional.
 - **Offline:** opens and works without a connection, and sends the changes later.
@@ -49,12 +49,14 @@ One Worker serves the app and its API. The app keeps a copy of the data on the p
 
 ## How suggestions work
 
-1. **AI says what to make.** When a space gets a new food, or its equipment changes, the server asks a model for simple things to prepare, such as scrambled eggs on toast. The model can only use the foods and the equipment of that space, such as a stove or a blender, and the answer is checked.
+1. **AI says what to make.** When a space gets a new food, or its equipment changes, the server asks a model for simple things to prepare, such as scrambled eggs on toast. The model can only use the foods and the equipment of that space, such as a stove or a blender, and the answer is checked. It also says how long each one takes and how to make it, in one or two sentences. That text is left out when it names other equipment or another food from the list.
 2. **Rules fill in the rest.** The app reads what each food is from its name, in Portuguese or English, and matches it with about 40 combinations. Cheese, bread or butter are never suggested on their own, not even by the AI.
 3. **The order changes.** Snacks with more energy, such as those with nuts, cheese or eggs, go first, without counting calories. The morning snack is lighter than the afternoon one, which can come with something to add. What was eaten in the last three days goes further down the list.
 4. **The answer is saved.** It works offline and in reminders. If the AI is unavailable, the rules are enough.
 
 Daily limits keep the AI inside Cloudflare's free allowance.
+
+The app explains this in Settings > How it works, with what the AI gets, what can go wrong and the sources behind the idea. Cacho does not know about allergies, and it does not replace a doctor or dietitian.
 
 ## Reminders
 

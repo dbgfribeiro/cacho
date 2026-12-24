@@ -237,12 +237,17 @@ describe('snack times', () => {
     expect(weekLog(late, today).find(({ date }) => date === today)).toMatchObject({ eaten: 1, planned: 2 });
   });
 
-  it('is time for a meal from 30 minutes before to 30 minutes after', () => {
-    expect(['07:29', '07:30', '08:29', '08:30'].map((time) => mealNow(mainMeals, time))).toEqual([undefined, 'breakfast', 'breakfast', undefined]);
-    const times = ['12:29', '12:30', '13:00', '13:29', '13:30', '19:29', '19:30', '20:29', '20:30'];
-    expect(times.map((time) => mealNow(mainMeals, time))).toEqual([
-      undefined, 'lunch', 'lunch', 'lunch', undefined, undefined, 'dinner', 'dinner', undefined,
-    ]);
+  it('is time for a meal from 30 minutes before to an hour after', () => {
+    const meals = (...times: string[]) => times.map((time) => mealNow(nothingEaten, time));
+    expect(meals('07:29', '07:30', '08:59', '09:00')).toEqual([undefined, 'breakfast', 'breakfast', undefined]);
+    expect(meals('12:29', '12:30', '13:59', '14:00')).toEqual([undefined, 'lunch', 'lunch', undefined]);
+    expect(meals('19:29', '19:30', '20:59', '21:00')).toEqual([undefined, 'dinner', 'dinner', undefined]);
+  });
+
+  it('shows a snack planned less than an hour after a meal at its time', () => {
+    const early = reducer(nothingEaten, { type: 'setSnackTime', snackId: 'afternoon', time: '13:40' });
+    expect(['13:39', '13:40'].map((time) => mealNow(early, time))).toEqual(['lunch', undefined]);
+    expect(mealNow(reducer(early, { type: 'eat', snackId: 'afternoon' }), '13:40')).toBe('lunch');
   });
 
   it('only offers a later reminder that still comes before the meal', () => {

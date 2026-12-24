@@ -41,7 +41,7 @@ export function localTime(at: number, timeZone: string) {
 }
 
 /** What Today suggests first. */
-export const firstIdea = (data: Pick<AppData, 'foods' | 'spaceId' | 'hiddenIdeas'>) =>
+export const firstIdea = (data: Pick<AppData, 'foods' | 'spaces' | 'spaceId' | 'hiddenIdeas'>) =>
   ideasFor(data).find(({ id }) => !data.hiddenIdeas.includes(id));
 
 /** What to remind about now: snacks, water while the goal of the day is not reached, and training. The server runs this every minute, with the same rules as the app. */

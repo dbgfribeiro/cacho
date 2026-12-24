@@ -1,0 +1,83 @@
+@use '../styles/mixins' as *;
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--control);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-default);
+  font: var(--type-strong);
+  text-align: left;
+  cursor: pointer;
+
+  > svg {
+    flex: none;
+  }
+
+  small {
+    display: block;
+    color: var(--text-muted);
+    font: var(--type-caption);
+  }
+
+  &:active {
+    color: var(--text-muted);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.name {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Each one covers the edge of the one before.
+.icons {
+  display: flex;
+  flex: none;
+
+  > * {
+    box-shadow: 0 0 0 3px var(--surface);
+  }
+
+  > * + * {
+    margin-left: calc(-1 * var(--space-2));
+  }
+
+  // Leaves room for the name on the narrowest iPhones.
+  @media (max-width: 374px) {
+    > *,
+    > .more {
+      width: 36px;
+      height: 36px;
+    }
+  }
+}
+
+.more {
+  display: grid;
+  place-items: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border-radius: var(--corner-full);
+  background: var(--primary-soft);
+  color: var(--primary-soft-text);
+  font: var(--type-caption);
+}

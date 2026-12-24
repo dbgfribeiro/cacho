@@ -31,7 +31,7 @@ export type Around = 'before' | 'after';
 const GOOD: Record<Around, readonly string[]> = { before: ['fruit', 'grains'], after: ['dairy', 'protein', 'nuts'] };
 
 /** Everything there is to eat here, with what suits a workout first. */
-export function workoutIdeas(data: Pick<AppData, 'foods' | 'spaceId' | 'categories'>, when: Around) {
+export function workoutIdeas(data: Pick<AppData, 'foods' | 'spaces' | 'spaceId' | 'categories'>, when: Around) {
   const suits = (name: string) => {
     const food = data.foods.find((one) => one.name === name && one.spaceId === data.spaceId);
     return food !== undefined && GOOD[when].includes(categoryId(food, data.categories));
@@ -40,7 +40,7 @@ export function workoutIdeas(data: Pick<AppData, 'foods' | 'spaceId' | 'categori
   return ideasFor(data).sort((a, b) => score(b) - score(a));
 }
 
-export const firstWorkoutIdea = (data: Pick<AppData, 'foods' | 'spaceId' | 'categories' | 'hiddenIdeas'>, when: Around) =>
+export const firstWorkoutIdea = (data: Pick<AppData, 'foods' | 'spaces' | 'spaceId' | 'categories' | 'hiddenIdeas'>, when: Around) =>
   workoutIdeas(data, when).find(({ id }) => !data.hiddenIdeas.includes(id));
 
 /** What to eat before a planned workout: a snack or meal that is close enough already, or something of its own. */

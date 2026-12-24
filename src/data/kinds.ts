@@ -9,8 +9,10 @@ const known = [
   ['bread', /bolo do caco/],
   ['sweet', /cheesecake|queijada|banana bread|pao de (banana|lo)|arroz doce|rice pudding|barras? de chocolate|chocolate bar|salame de chocolate|(chocolate|gelado|bolo|tarte|cake) de|milk chocolate|gelado|ice cream|pudim|pudding/],
   ['riceCake', /(rice|corn) cake|(bolach|tortit|galet|biscoit)\w* de (arroz|milho)|galetes/],
-  ['bar', /\bbars?\b|\bbarr(a|ita)s?\b/],
-  ['cracker', /cracker|agua e sal|bolachas? (salgada|integra)|\btost(a|inha)s?\b|gressino|breadstick/],
+  ['bar', /\bbars?\b|\bbarr(a|ita|inha)s?\b/],
+  ['toast', /\btost(a|inha)s?\b/],
+  // "Bolachas" alone is what the setup calls crackers.
+  ['cracker', /cracker|agua e sal|bolachas? (salgada|integra)|^bolachas?$|gressino|breadstick/],
   ['biscuit', /bolacha|biscoito|cookie|biscuit/],
   ['nutButter', /nut butter|almond butter|cashew butter|(manteiga|creme) de (amendoi|amendoa|caju|avela)|nutella/],
   ['butter', /\bbutter\b|manteiga|margarin/],
@@ -50,7 +52,7 @@ export type Kind = (typeof known)[number][0] | 'fruit' | 'drink' | 'unknown';
 
 /** Nobody eats these on their own as a snack, so the app only suggests them with something else. */
 const NEEDS_COMPANY: readonly Kind[] = [
-  'bread', 'cracker', 'riceCake', 'pancake', 'oats', 'cereal', 'cheese', 'coldCut', 'chicken', 'fish', 'avocado', 'hummus', 'tomato',
+  'bread', 'toast', 'cracker', 'riceCake', 'pancake', 'oats', 'cereal', 'cheese', 'coldCut', 'chicken', 'fish', 'avocado', 'hummus', 'tomato',
   'butter', 'nutButter', 'jam', 'quince', 'honey', 'seeds', 'whey', 'pantry', 'drink',
 ];
 
@@ -68,6 +70,25 @@ export function kindOf({ name, category }: Named): Kind {
 
 /** Foods the app does not know count too: the person added them as something to eat. */
 export const standsAlone = (food: Named) => !NEEDS_COMPANY.includes(kindOf(food));
+
+/** Something to spread these on. */
+const BASES: Partial<Record<Kind, readonly Kind[]>> = {
+  butter: ['bread', 'toast', 'croissant', 'pancake'],
+  jam: ['bread', 'toast', 'croissant', 'pancake', 'cracker', 'riceCake', 'yoghurt'],
+};
+
+/** In a title these can be made from other foods, such as toast from bread. */
+const MADE: readonly Kind[] = ['unknown', 'ready', 'toast', 'pancake', 'fruit', 'drink'];
+
+/** Whether an idea from the AI makes sense: nothing dull on its own, no spread without a base, and no food in the title that is not in the list. */
+export function makesSense(foods: readonly Named[], title: string) {
+  if (foods.length === 1 && !foods.every(standsAlone)) return false;
+  const kinds = foods.map(kindOf);
+  const named = title.split(/,| (?:com|e|em) /).map((name) => kindOf({ name }));
+  // Only what the title names, because butter can also be there to cook with.
+  if (named.some((kind) => BASES[kind] && !BASES[kind].some((base) => kinds.includes(base)))) return false;
+  return named.every((kind) => MADE.includes(kind) || kinds.includes(kind));
+}
 
 /** The app's own rules decide about foods they know, and the AI about the others. */
 export function fineAlone({ learned }: Pick<AppData, 'learned'>, food: Food) {

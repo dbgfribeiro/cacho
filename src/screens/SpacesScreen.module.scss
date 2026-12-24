@@ -6,3 +6,9 @@
     flex: 1;
   }
 }
+
+// Right under the title of the sheet.
+.about {
+  margin-top: calc(-1 * var(--space-3));
+  color: var(--text-muted);
+}

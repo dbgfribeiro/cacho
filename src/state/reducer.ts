@@ -1,6 +1,7 @@
 import { offered } from '../data/areas';
 import { OTHER } from '../data/categories';
 import { addDays, daysBetween } from '../data/dates';
+import { equipmentOf, type Equipment } from '../data/equipment';
 import { fitsAround, sameName } from '../data/rules';
 import { totalMl } from '../data/water';
 import type { AppData, Area, Category, Drink, Food, Learned, MainMeals, Settings, Snack, Space, Workout, Weight } from '../data/types';
@@ -13,6 +14,7 @@ export type Action =
   | { type: 'chooseSpace'; id: string }
   | ({ type: 'addSpace' } & Space)
   | { type: 'renameSpace'; id: string; name: string }
+  | { type: 'setEquipment'; id: string; equipment: readonly Equipment[] }
   | { type: 'removeSpace'; id: string }
   | { type: 'setFavourite'; id: string }
   /** The icon and category go to every food with that name, whatever the space. */
@@ -101,8 +103,15 @@ export function reducer(data: AppData, action: Action): AppData {
     case 'addSpace':
       return { ...data, spaces: [...data.spaces, { id: action.id, name: action.name, preset: action.preset }], spaceId: action.id };
     case 'renameSpace':
-      // From now on it keeps this name in every language.
-      return { ...data, spaces: edit<Space>(data.spaces, action.id, { name: action.name, preset: undefined }) };
+      // From now on it keeps this name in every language, and the equipment it had.
+      return {
+        ...data,
+        spaces: data.spaces.map((space) =>
+          space.id === action.id ? { ...space, name: action.name, preset: undefined, equipment: equipmentOf(space) } : space,
+        ),
+      };
+    case 'setEquipment':
+      return { ...data, spaces: edit<Space>(data.spaces, action.id, { equipment: action.equipment }) };
     case 'removeSpace': {
       const spaces = data.spaces.filter(({ id }) => id !== action.id);
       const [first] = spaces;

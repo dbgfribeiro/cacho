@@ -76,6 +76,7 @@ export const en = {
   ideas: {
     with: 'with',
     and: 'and',
+    boiledEggs: 'Boiled eggs',
   },
   signIn: {
     title: 'Sign in',
@@ -239,6 +240,23 @@ export const en = {
     whichMissing: "What don't you have?",
     somethingElse: 'Show something else',
     addedToList: 'Added to your shopping list: {{foods}}.',
+  },
+  equipment: {
+    title: 'Equipment',
+    about: 'What you can use {{place}} to prepare a snack.',
+    count_zero: 'None chosen',
+    count_one: '{{count}} {{place}}',
+    count_other: '{{count}} {{place}}',
+    names: {
+      stove: 'Stove',
+      microwave: 'Microwave',
+      toaster: 'Toaster',
+      sandwichPress: 'Sandwich press',
+      blender: 'Blender',
+      oven: 'Oven',
+      airFryer: 'Air fryer',
+      kettle: 'Kettle',
+    },
   },
   spaces: {
     menu: 'You are at: {{name}}. Change',

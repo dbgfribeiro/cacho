@@ -1,6 +1,6 @@
 import { deleteAccount, exportAccount } from './account';
 import { cleanEmail, currentUser, requestCode, sessionCookie, sessionHash, signIn, signOut } from './auth';
-import { askForIdeas, readFoods } from './ideas';
+import { askForIdeas, readEquipment, readFoods } from './ideas';
 import { publicKey, readSubscription } from './push';
 import { confirmReminder, isTimeZone, removePhone, savePhone, sendDue, sendTest } from './reminders';
 
@@ -77,7 +77,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
     const body = await readBody(request);
     const foods = readFoods(body?.foods);
     if (!foods) return answer(400);
-    const ideas = await askForIdeas(env, user, foods);
+    const ideas = await askForIdeas(env, user, foods, readEquipment(body?.equipment));
     return typeof ideas === 'object' ? answer(200, ideas) : answer(ideas === 'too-many' ? 429 : 502);
   }
 

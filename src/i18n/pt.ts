@@ -77,6 +77,7 @@ export const pt: Translation = {
   ideas: {
     with: 'com',
     and: 'e',
+    boiledEggs: 'Ovos cozidos',
   },
   signIn: {
     title: 'Entrar',
@@ -236,6 +237,23 @@ export const pt: Translation = {
     whichMissing: 'O que não tens?',
     somethingElse: 'Mostrar outra coisa',
     addedToList: 'Na lista de compras: {{foods}}.',
+  },
+  equipment: {
+    title: 'Equipamentos',
+    about: 'O que podes usar {{place}} para preparar um lanche.',
+    count_zero: 'Nenhum escolhido',
+    count_one: '{{count}} {{place}}',
+    count_other: '{{count}} {{place}}',
+    names: {
+      stove: 'Fogão',
+      microwave: 'Micro-ondas',
+      toaster: 'Torradeira',
+      sandwichPress: 'Tostadeira',
+      blender: 'Liquidificador',
+      oven: 'Forno',
+      airFryer: 'Air fryer',
+      kettle: 'Chaleira',
+    },
   },
   spaces: {
     menu: 'Estás em: {{name}}. Mudar',

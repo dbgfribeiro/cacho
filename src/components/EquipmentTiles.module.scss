@@ -1,0 +1,56 @@
+@use '../styles/mixins' as *;
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.tile {
+  @include pressable;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 96px;
+  padding: var(--space-4);
+  border: 0;
+  border-radius: var(--corner-widget);
+  background: var(--border-subtle);
+  color: var(--text-default);
+  font: var(--type-body);
+  text-align: left;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+
+  // So the longest name fits in one line on the narrowest iPhones.
+  @media (max-width: 374px) {
+    padding-inline: var(--space-2);
+  }
+
+  &[data-state='on'] {
+    background: var(--accent);
+    color: var(--text-on-accent);
+    font: var(--type-strong);
+  }
+}
+
+.check {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  display: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--corner-full);
+  background: var(--text-on-accent);
+  color: var(--accent);
+
+  [data-state='on'] > & {
+    display: grid;
+  }
+}

@@ -46,4 +46,5 @@ export const categoryName = ({ name, preset }: Category) => (preset ? i18n.t(`ca
 export const placeText = (space: Space) =>
   space.preset ? i18n.t(`places.${space.preset}.at`) : i18n.t('places.other', { name: space.name });
 
-export const ideaTitle = (idea: SnackIdea) => titleOf(idea, { with: i18n.t('ideas.with'), and: i18n.t('ideas.and') });
+export const ideaTitle = (idea: SnackIdea) =>
+  titleOf(idea, { with: i18n.t('ideas.with'), and: i18n.t('ideas.and'), boiledEggs: i18n.t('ideas.boiledEggs') }, currentLanguage());

@@ -76,7 +76,7 @@ function write(due: DueReminder, language: Language) {
     return { title: reminders.water, body: due.drunkMl > 0 ? body : reminders.waterFirst, url: '/' };
   }
   if (due.about === 'evening') return { title: reminders.evening, body: reminders.eveningBody, url: '/' };
-  const food = due.idea ? titleOf(due.idea, ideas) : suggestion.shop;
+  const food = due.idea ? titleOf(due.idea, ideas, language) : suggestion.shop;
   if (due.about === 'before') return { title: reminders.before.replace('{{time}}', due.workoutAt), body: food, url: '/snacks/before' };
   const { about, extra } = due;
   // A function, because a food name with "$" would mean something else as text.

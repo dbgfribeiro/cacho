@@ -49,8 +49,8 @@ One Worker serves the app and its API. The app keeps a copy of the data on the p
 
 ## How suggestions work
 
-1. **Rules come first.** The app reads what each food is from its name, in Portuguese or English, and matches it with about 40 combinations. Cheese, bread or butter are never suggested on their own.
-2. **AI adds to them.** When a space gets a food it has never seen, the server asks a model what goes well together. The model can only answer with foods from the list, and the server checks the answer.
+1. **AI says what to make.** When a space gets a new food, or its equipment changes, the server asks a model for simple things to prepare, such as scrambled eggs on toast. The model can only use the foods and the equipment of that space, such as a stove or a blender, and the answer is checked.
+2. **Rules fill in the rest.** The app reads what each food is from its name, in Portuguese or English, and matches it with about 40 combinations. Cheese, bread or butter are never suggested on their own, not even by the AI.
 3. **The answer is saved.** It works offline and in reminders. If the AI is unavailable, the rules are enough.
 
 Daily limits keep the AI inside Cloudflare's free allowance.
@@ -64,7 +64,7 @@ On the iPhone, reminders need iOS 16.4 or later and Cacho added to the Home Scre
 ## Privacy
 
 - Sign-in uses a code sent by email, so there are no passwords. Only emails on a private list can enter.
-- The AI gets the names of the foods, without the email, the weight or anything else.
+- The AI gets the names of the foods and the equipment, without the email, the weight or anything else.
 - Everyone can download their data or delete their account in Settings.
 - Keys are stored as Cloudflare secrets, outside the repository.
 

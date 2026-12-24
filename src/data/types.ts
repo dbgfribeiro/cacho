@@ -1,10 +1,13 @@
 import type { en } from '../i18n/en';
+import type { Equipment } from './equipment';
 
 export interface Space {
   id: string;
   name: string;
   /** Set while a space has the name the app gave it. That name follows the language. */
   preset?: 'home' | 'office' | 'parents';
+  /** What there is to prepare snacks with. Missing until the person chooses, see `equipmentOf`. */
+  equipment?: readonly Equipment[];
 }
 
 export interface Food {
@@ -52,15 +55,28 @@ export interface SnackIdea {
   join?: 'with' | 'and';
   /** Every food it needs, as the person named it. */
   foods: readonly string[];
+  /** Set when the AI named it, because it can say how to make it, such as "Ovo cozido". */
+  title?: Dish['title'];
+}
+
+/** Something simple to make with foods in a space. */
+export interface Dish {
+  foods: readonly string[];
+  title: Readonly<Record<'en' | 'pt', string>>;
+  /** What it takes to prepare it. */
+  uses: readonly Equipment[];
 }
 
 /** What the AI answered about the foods in a space. */
 export interface Learned {
+  /** What there was to prepare them with. Missing in older answers, so the app asks again. */
+  equipment?: readonly Equipment[];
   /** The foods it was asked about. */
   asked: readonly string[];
   /** The ones that are fine on their own. */
   alone: readonly string[];
-  together: readonly Required<Pick<SnackIdea, 'foods' | 'join'>>[];
+  /** Best first. Missing in older answers. */
+  dishes?: readonly Dish[];
 }
 
 /** Something to train, such as arms or swimming. */

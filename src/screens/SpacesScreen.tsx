@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../components/Button';
 import { ChipGroup } from '../components/ChipGroup';
+import { EquipmentRow } from '../components/EquipmentRow';
+import { EquipmentTiles } from '../components/EquipmentTiles';
 import { FloatingAction } from '../components/FloatingAction';
 import { IconButton } from '../components/IconButton';
 import { FoodForm } from '../components/FoodForm';
@@ -12,6 +14,7 @@ import { NameForm } from '../components/NameForm';
 import { Page } from '../components/Page';
 import { Sheet } from '../components/Sheet';
 import { SwitchRow } from '../components/SwitchRow';
+import { equipmentOf } from '../data/equipment';
 import { foodIcon } from '../data/foodIcons';
 import { favouriteFirst } from '../data/rules';
 import { placeText } from '../i18n/text';
@@ -22,9 +25,9 @@ export function SpacesScreen() {
   const { t } = useTranslation();
   const { data, space, dispatch, notify } = useAppState();
   const navigate = useNavigate();
-  const [adding, setAdding] = useState<'space' | 'food'>();
+  const [sheet, setSheet] = useState<'space' | 'food' | 'equipment'>();
   const close = () => {
-    setAdding(undefined);
+    setSheet(undefined);
   };
 
   const place = placeText(space);
@@ -40,7 +43,7 @@ export function SpacesScreen() {
           label={t('spaces.add')}
           floating
           onClick={() => {
-            setAdding('space');
+            setSheet('space');
           }}
         />
       }
@@ -61,6 +64,12 @@ export function SpacesScreen() {
         </>
       }
     >
+      <EquipmentRow
+        space={space}
+        onClick={() => {
+          setSheet('equipment');
+        }}
+      />
       <div className={styles.tools}>
         <Button kind="soft" small onClick={() => void navigate(`/spaces/${space.id}/edit`)}>
           <Pencil size={20} aria-hidden />
@@ -70,7 +79,7 @@ export function SpacesScreen() {
           kind="soft"
           small
           onClick={() => {
-            setAdding('food');
+            setSheet('food');
           }}
         >
           <Plus size={20} aria-hidden />
@@ -101,7 +110,7 @@ export function SpacesScreen() {
         </Button>
       </FloatingAction>
 
-      <Sheet title={t('spaces.add')} open={adding === 'space'} onOpenChange={close}>
+      <Sheet title={t('spaces.add')} open={sheet === 'space'} onOpenChange={close}>
         <NameForm
           label={t('common.name')}
           submitLabel={t('spaces.addSubmit')}
@@ -113,7 +122,16 @@ export function SpacesScreen() {
           }}
         />
       </Sheet>
-      <Sheet title={t('spaces.addFood')} open={adding === 'food'} onOpenChange={close}>
+      <Sheet title={t('equipment.title')} open={sheet === 'equipment'} onOpenChange={close}>
+        <p className={styles.about}>{t('equipment.about', { place })}</p>
+        <EquipmentTiles
+          value={equipmentOf(space)}
+          onChange={(equipment) => {
+            dispatch({ type: 'setEquipment', id: space.id, equipment });
+          }}
+        />
+      </Sheet>
+      <Sheet title={t('spaces.addFood')} open={sheet === 'food'} onOpenChange={close}>
         <FoodForm
           submitLabel={t('spaces.addFoodSubmit')}
           taken={foods.map(({ name }) => name)}

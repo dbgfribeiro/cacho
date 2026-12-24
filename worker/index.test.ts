@@ -222,7 +222,7 @@ describe('privacy', () => {
 describe('snack ideas', () => {
   const foods = ['Queijo', 'Pão', 'Pitanga'];
   const reply = (content: unknown) => ({ choices: [{ message: { content: typeof content === 'string' ? content : JSON.stringify(content) } }] });
-  const good = { alone: [3], together: [{ foods: [2, 1], join: 'with' }] };
+  const good = { alone: [3], dishes: [{ foods: [2, 1], pt: 'Pão com queijo', en: 'Bread with cheese', uses: ['toaster'] }] };
   const run = vi.fn<NonNullable<Env['AI']>['run']>();
   const problems = vi.spyOn(console, 'error');
   beforeEach(() => {
@@ -237,8 +237,14 @@ describe('snack ideas', () => {
 
   it('come back with the names, and only the names were sent', async () => {
     const cookie = await enter('ana@example.com');
-    const response = await call('POST', '/api/ideas', { cookie, body: { foods } });
-    expect(await response.json()).toEqual({ asked: foods, alone: ['Pitanga'], together: [{ foods: ['Pão', 'Queijo'], join: 'with' }] });
+    const response = await call('POST', '/api/ideas', { cookie, body: { foods, equipment: ['toaster', 'rocket', 'stove'] } });
+    expect(await response.json()).toEqual({
+      asked: foods,
+      equipment: ['stove', 'toaster'],
+      alone: ['Pitanga'],
+      dishes: [{ foods: ['Pão', 'Queijo'], title: { pt: 'Pão com queijo', en: 'Bread with cheese' }, uses: ['toaster'] }],
+    });
+    expect(JSON.stringify(run.mock.calls)).toContain('Equipment: stove, toaster');
     expect(JSON.stringify(run.mock.calls)).toContain('1. Queijo');
     expect(JSON.stringify(run.mock.calls)).not.toContain('ana@');
   });
@@ -252,9 +258,16 @@ describe('snack ideas', () => {
 
   it('leave out what is not in the list', async () => {
     const cookie = await enter('ana@example.com');
-    run.mockResolvedValue(reply({ alone: [0, 9, 'x', 3], together: [{ foods: [2, 9], join: 'with' }, { foods: [1, 1], join: 'and' }, { foods: [3] }, 'x', { foods: [1, 3], join: 'odd' }] }));
-    const response = await call('POST', '/api/ideas', { cookie, body: { foods } });
-    expect(await response.json()).toEqual({ asked: foods, alone: ['Pitanga'], together: [{ foods: ['Queijo', 'Pitanga'], join: 'and' }] });
+    const names = { pt: 'Tosta', en: 'Toast', uses: [] };
+    const dishes = [{ foods: [2, 9], ...names }, { foods: [1, 1], ...names }, { foods: [], ...names }, { foods: [3] }, 'x', { foods: [3], pt: 'a'.repeat(61), en: 'Long', uses: [] }, { foods: [3], ...names, uses: ['blender'] }, { foods: [3], ...names, pt: 'Batido', uses: ['microwave'] }, { foods: [1, 3], uses: [], pt: ' queijo\n com pitanga. ', en: 'Cheese' }];
+    run.mockResolvedValue(reply({ alone: [0, 9, 'x', 3], dishes }));
+    const response = await call('POST', '/api/ideas', { cookie, body: { foods, equipment: ['microwave'] } });
+    expect(await response.json()).toEqual({
+      asked: foods,
+      equipment: ['microwave'],
+      alone: ['Pitanga'],
+      dishes: [{ foods: ['Queijo', 'Pitanga'], title: { pt: 'Queijo com pitanga', en: 'Cheese' }, uses: [] }],
+    });
   });
 
   it('try another model when the first one fails, and then give up', async () => {

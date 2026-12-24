@@ -5,20 +5,23 @@ import { reducer } from '../state/reducer';
 import { ideasFor, notAsked, titleOf } from './ideas';
 import { kindOf, standsAlone } from './kinds';
 import { closestFirst } from './rules';
+import type { Equipment } from './equipment';
 import { sampleData } from './sample';
+import type { Dish, Space } from './types';
 
 const data = sampleData('2026-12-23');
 const stock = (names: readonly string[]) => ({
   spaceId: 'home',
+  spaces: [{ id: 'home', name: 'Casa' }] as readonly Space[],
   foods: names.map((name) => ({ id: name, name, spaceId: 'home', available: true })),
 });
-const titles = (...names: string[]) => ideasFor(stock(names)).map((idea) => titleOf(idea, pt.ideas));
+const titles = (...names: string[]) => ideasFor(stock(names)).map((idea) => titleOf(idea, pt.ideas, 'pt'));
 const kind = (name: string) => kindOf({ name });
 
 describe('what a food is', () => {
   it.each([
     ['Queijo flamengo', 'cheese'], ['Queijo fresco', 'cheese'], ['Requeijão', 'cheese'], ['Pão de sementes', 'bread'], ['Pão de forma integral', 'bread'],
-    ['Broa de milho', 'bread'], ['Bolachas de água e sal', 'cracker'], ['Tostas', 'cracker'], ['Bolachas de arroz', 'riceCake'], ['Bolacha Maria', 'biscuit'],
+    ['Broa de milho', 'bread'], ['Bolachas de água e sal', 'cracker'], ['Tostas', 'toast'], ['Bolachas', 'cracker'], ['Bolachas de arroz', 'riceCake'], ['Bolacha Maria', 'biscuit'],
     ['Manteiga', 'butter'], ['Manteiga de amendoim', 'nutButter'], ['Peanut butter', 'nutButter'], ['Bolachas de manteiga', 'biscuit'], ['Amendoins', 'nuts'],
     ['Frutos secos', 'nuts'], ['Leite de aveia', 'milk'], ['Flocos de aveia', 'oats'], ['Leite de coco', 'pantry'], ['Iogurte grego', 'yoghurt'], ['Iogurte com morango', 'yoghurt'],
     ['Barras de cereais', 'bar'], ['Cereais', 'cereal'], ['Chocolate de leite', 'sweet'], ['Fiambre de peru', 'coldCut'], ['Hambúrguer', 'ready'], ['Maçãs', 'orchard'],
@@ -51,7 +54,10 @@ describe('suggestions', () => {
     expect(titles('Queijo', 'Marmelada')).toEqual(['Queijo com marmelada']);
     expect(titles('Flocos de aveia', 'Leite', 'Banana')[0]).toBe('Flocos de aveia com leite e banana');
     expect(titles('Uvas', 'Leite')).toEqual(['Uvas', 'Leite']);
-    expect(titles('Ovos', 'Pão')).toEqual(['Pão com ovos', 'Ovos']);
+    expect(titles('Ovos', 'Pão')).toEqual(['Pão com ovos', 'Ovos cozidos']);
+    expect(titles('Bolachas', 'Queijo')).toEqual(['Bolachas com queijo']);
+    expect(titles('Bolachas', 'Manteiga')).toEqual([]);
+    expect(titles('Queijo', 'Compota')).toEqual([]);
   });
 
   it('only puts foods that need company inside something', () => {
@@ -71,7 +77,7 @@ describe('suggestions', () => {
   });
 
   it('only uses foods available in the current space', () => {
-    const ideas = (state = data) => ideasFor(state).map((idea) => titleOf(idea, en.ideas));
+    const ideas = (state = data) => ideasFor(state).map((idea) => titleOf(idea, en.ideas, 'en'));
     expect(ideas()[0]).toBe('Banana and peanuts');
     expect(ideas().join()).not.toContain('Yoghurt');
     expect(ideas(reducer(data, { type: 'chooseSpace', id: 'parents' }))[0]).toBe('Bread with cheese');
@@ -91,28 +97,61 @@ describe('suggestions', () => {
 });
 
 describe('what the AI adds', () => {
-  const home = stock(['Tapioca', 'Requeijão', 'Doce de abóbora', 'Pitanga']);
-  const learned = { home: { asked: home.foods.map(({ name }) => name), alone: ['Pitanga', 'Requeijão'], together: [{ foods: ['Tapioca', 'Requeijão'], join: 'with' as const }] } };
-  const shown = (state: Parameters<typeof ideasFor>[0]) => ideasFor(state).map((idea) => titleOf(idea, pt.ideas));
+  const dish = (title: string, ...foods: string[]): Dish => ({ foods, title: { pt: title, en: `${title} (en)` }, uses: [] });
+  const answer = (names: readonly string[], ...dishes: Dish[]) => ({ ...stock(names), learned: { home: { asked: names, equipment: [] as readonly Equipment[], alone: ['Pitanga'], dishes } } });
+  const shown = (state: Parameters<typeof ideasFor>[0], language: 'en' | 'pt' = 'pt') => ideasFor(state).map((idea) => titleOf(idea, pt.ideas, language));
+  const home = answer(['Tapioca', 'Requeijão', 'Doce de abóbora', 'Pitanga'], dish('Tapioca com requeijão', 'Tapioca', 'Requeijão'));
+  const { learned } = home;
 
-  it('joins foods the rules do not know, but cannot put cheese on its own', () => {
-    expect(shown({ ...home, learned })).toEqual(['Tapioca com requeijão', 'Pitanga']);
+  it('comes first, with its own title in both languages', () => {
+    expect(shown(home)).toEqual(['Tapioca com requeijão', 'Pitanga']);
+    expect(shown(home, 'en')[0]).toBe('Tapioca com requeijão (en)');
+  });
+
+  it('can make several things with the same food, and the rules do not repeat them', () => {
+    const eggs = answer(['Ovos', 'Pão'], dish('Ovo cozido', 'Ovos'), dish('Ovos mexidos', 'Ovos'), dish('Torradas com ovo mexido', 'Pão', 'Ovos'));
+    expect(shown(eggs)).toEqual(['Ovo cozido', 'Ovos mexidos', 'Torradas com ovo mexido']);
+    expect(new Set(ideasFor(eggs).map(({ id }) => id)).size).toBe(3);
+  });
+
+  it('is left out when it makes no sense', () => {
+    const odd = answer(
+      ['Queijo', 'Compota', 'Bolachas', 'Manteiga', 'Ovos'],
+      dish('Queijo', 'Queijo'),
+      dish('Queijo com compota', 'Queijo', 'Compota'),
+      dish('Bolachas com manteiga', 'Bolachas', 'Manteiga'),
+      dish('Ovos mexidos com fiambre', 'Ovos'),
+      dish('Omelete de queijo', 'Ovos', 'Queijo', 'Manteiga'),
+    );
+    expect(ideasFor(odd).filter(({ title }) => title).map(({ id }) => id)).toEqual(['Omelete de queijo']);
   });
 
   it('is left out when something is missing, or in another space', () => {
     const without = home.foods.map((food) => ({ ...food, available: food.name !== 'Requeijão' }));
-    expect(shown({ ...home, foods: without, learned })).toEqual(['Pitanga']);
+    expect(shown({ ...home, foods: without })).toEqual(['Pitanga']);
     expect(shown({ ...home, learned: { office: learned.home } })).not.toContain('Tapioca com requeijão');
   });
 
-  it('does not repeat what the rules already found', () => {
-    const both = { home: { asked: ['Pão', 'Queijo'], alone: [], together: [{ foods: ['Queijo', 'Pão'], join: 'with' as const }] } };
-    expect(shown({ ...stock(['Pão', 'Queijo']), learned: both })).toEqual(['Pão com queijo']);
+  it('only uses the equipment of the space, and is asked again when that changes', () => {
+    const milk = answer(['Leite', 'Bananas'], { ...dish('Batido de banana', 'Leite', 'Bananas'), uses: ['blender'] });
+    const withThese = (equipment: readonly Equipment[]) => ({ ...milk, spaces: [{ id: 'home', name: 'Casa', equipment }] });
+    expect(shown(milk)).not.toContain('Batido de banana');
+    expect(shown(withThese(['blender']))[0]).toBe('Batido de banana');
+    expect(notAsked(milk)).toBeUndefined();
+    expect(notAsked(withThese(['blender']))?.equipment).toEqual(['blender']);
+    expect(notAsked({ ...milk, foods: [], spaces: withThese(['blender']).spaces })).toBeUndefined();
+  });
+
+  it('is asked again when the answer is from before the AI named the dishes', () => {
+    const { asked, alone } = learned.home;
+    const old = { ...home, learned: { home: { asked, alone, together: [{ foods: ['Tapioca', 'Requeijão'], join: 'with' }] } } };
+    expect(shown(old)).not.toContain('Tapioca com requeijão');
+    expect(notAsked(old)?.foods).toEqual(asked);
   });
 
   it('is only asked again for a food it never saw', () => {
-    const spaces = [{ id: 'home', name: 'Casa' }];
-    expect(notAsked({ ...home, spaces })).toEqual({ spaceId: 'home', foods: learned.home.asked });
+    const { spaces } = home;
+    expect(notAsked({ foods: home.foods, spaces })).toEqual({ spaceId: 'home', foods: learned.home.asked, equipment: [] });
     expect(notAsked({ ...home, spaces, learned })).toBeUndefined();
     expect(notAsked({ foods: home.foods.slice(1), spaces, learned })).toBeUndefined();
     expect(notAsked({ foods: [...home.foods, ...stock(['Kefir']).foods], spaces, learned })?.foods).toContain('Kefir');

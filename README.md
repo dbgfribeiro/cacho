@@ -4,7 +4,7 @@
 
 # Cacho
 
-I want to gain weight and I can't. I don't go to the gym as often as I should, but what fails most is eating consistently: I skip the snacks between meals.
+Gaining weight is hard when you don't eat consistently. Training helps, but the snacks between meals are easy to forget, and it's not always clear what to have.
 
 Cacho is a web app that helps with that. It reminds you at snack time and suggests something you already have where you are.
 
@@ -13,8 +13,8 @@ It runs from the iPhone Home Screen or the Mac Dock, in Portuguese and English, 
 ## What it does
 
 - **Snacks:** plans a morning and an afternoon snack around breakfast, lunch and dinner. The times can be changed.
-- **Spaces:** keeps a list of the food at home, at the office or anywhere else, and suggests only what is there.
-- **Suggestions:** puts foods together, such as bread with cheese and ham. When something has run out, it gives another idea and adds the food to the shopping list.
+- **Spaces:** keeps a list of the food and the equipment at home, at the office or anywhere else, and suggests only what can be made there. No blender at the office means no milkshakes at the office.
+- **Suggestions:** an AI turns that food into simple snacks, such as scrambled eggs on toast or porridge with banana. When something has run out, it gives another idea and adds the food to the shopping list.
 - **Reminders:** sends a notification when a snack or water is due. Tapping it opens the suggestion.
 - **Water, workouts and weight:** light tracking, with charts and an optional weight goal.
 - **Offline:** opens and works without a connection, and sends the changes later.
@@ -39,7 +39,7 @@ It runs from the iPhone Home Screen or the Mac Dock, in Portuguese and English, 
 flowchart LR
   app["App on the phone"] <-->|"data and sign-in"| worker["Cloudflare Worker"]
   worker <--> db[("D1 database")]
-  worker <-->|"food names"| ai["Workers AI"]
+  worker <-->|"foods and equipment"| ai["Workers AI"]
   worker -->|"sign-in code"| email["Resend"]
   clock["Every minute"] --> worker
   worker -->|"reminder"| push["Web Push"] --> app

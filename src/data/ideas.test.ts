@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { en } from '../i18n/en';
 import { pt } from '../i18n/pt';
 import { reducer } from '../state/reducer';
-import { boostFor, ideasFor, notAsked, snackIdeas, titleOf } from './ideas';
+import { boostFor, ideasFor, INSTRUCTIONS, notAsked, snackIdeas, titleOf } from './ideas';
 import { isRich, kindOf, sizeOf, standsAlone } from './kinds';
 import { closestFirst } from './rules';
 import type { Equipment } from './equipment';
@@ -15,7 +15,9 @@ const stock = (names: readonly string[]) => ({
   spaces: [{ id: 'home', name: 'Casa' }] as readonly Space[],
   foods: names.map((name) => ({ id: name, name, spaceId: 'home', available: true })),
 });
-const titles = (...names: string[]) => ideasFor(stock(names)).map((idea) => titleOf(idea, pt.ideas, 'pt'));
+/** The same foods, in a place with something to cook with. */
+const kitchen = (names: readonly string[], equipment: readonly Equipment[] = ['stove']) => ({ ...stock(names), spaces: [{ id: 'home', name: 'Casa', equipment }] as readonly Space[] });
+const titles = (...names: string[]) => ideasFor(kitchen(names)).map((idea) => titleOf(idea, pt.ideas, 'pt'));
 const kind = (name: string) => kindOf({ name });
 
 describe('what a food is', () => {
@@ -60,9 +62,17 @@ describe('suggestions', () => {
     expect(titles('Queijo', 'Compota')).toEqual([]);
   });
 
+  it('only has raw eggs where there is something to cook them', () => {
+    const withThese = (equipment: readonly Equipment[], ...names: string[]) => ideasFor(kitchen(names, equipment)).map((idea) => titleOf(idea, pt.ideas, 'pt'));
+    for (const id of ['stove', 'microwave'] as const) expect(withThese([id], 'Ovos', 'Pão')).toEqual(['Pão com ovos', 'Ovos cozidos']);
+    expect(withThese([], 'Ovos', 'Pão', 'Banana')).toEqual(['Banana']);
+    expect(withThese(['blender', 'toaster', 'oven', 'kettle'], 'Ovos', 'Pão')).toEqual([]);
+    expect(withThese([], 'Ovos cozidos', 'Pão')).toEqual(['Pão com ovos cozidos', 'Ovos cozidos']);
+  });
+
   it('only puts foods that need company inside something', () => {
     const all = ['Queijo', 'Pão', 'Fiambre', 'Manteiga', 'Atum', 'Iogurte', 'Banana', 'Maçã', 'Nozes', 'Mel', 'Tostas', 'Leite', 'Aveia', 'Compota', 'Abacate', 'Ovos', 'Húmus', 'Cenoura', 'Azeite'];
-    const ideas = ideasFor(stock(all));
+    const ideas = ideasFor(kitchen(all));
     for (const { foods } of ideas) {
       expect(new Set(foods).size).toBe(foods.length);
       if (foods.length === 1) expect(standsAlone({ name: foods[0] ?? '' })).toBe(true);
@@ -72,7 +82,7 @@ describe('suggestions', () => {
   });
 
   it('shows something different after each idea when it can', () => {
-    const [first, second] = ideasFor(stock(['Pão', 'Queijo', 'Fiambre', 'Ovos', 'Iogurte', 'Granola']));
+    const [first, second] = ideasFor(kitchen(['Pão', 'Queijo', 'Fiambre', 'Ovos', 'Iogurte', 'Granola']));
     expect(second?.foods.some((name) => first?.foods.includes(name))).toBe(false);
   });
 
@@ -98,7 +108,7 @@ describe('suggestions', () => {
 
 describe('the ideas for a snack', () => {
   const foods = ['Pão', 'Queijo', 'Ovos', 'Iogurte', 'Granola', 'Banana', 'Amendoins'];
-  const home: AppData = { ...data, ...stock(foods), favouriteId: 'home' };
+  const home: AppData = { ...data, ...kitchen(foods), favouriteId: 'home' };
   const best = (state: AppData, id: Snack['id']) => {
     const [idea] = snackIdeas(state, id);
     if (!idea) throw new Error('Nothing to eat');
@@ -123,7 +133,7 @@ describe('the ideas for a snack', () => {
 
   it('have plenty of energy first, when the size is the same', () => {
     expect([['Banana', 'Amendoins'], ['Iogurte', 'Granola'], ['Pão', 'Fiambre'], ['Iogurte', 'Banana'], ['Banana']].map(isRich)).toEqual([true, true, false, false, false]);
-    expect(best({ ...home, ...stock(['Pão', 'Fiambre', 'Ovos']) }, 'afternoon').foods).toEqual(['Pão', 'Ovos']);
+    expect(best({ ...home, ...kitchen(['Pão', 'Fiambre', 'Ovos']) }, 'afternoon').foods).toEqual(['Pão', 'Ovos']);
     expect(best({ ...home, ...stock(['Iogurte', 'Morangos', 'Granola']) }, 'morning').foods).toEqual(['Iogurte', 'Granola']);
   });
 
@@ -181,7 +191,8 @@ describe('the ideas for a snack', () => {
 
 describe('what the AI adds', () => {
   const dish = (title: string, ...foods: string[]): Dish => ({ foods, title: { pt: title, en: `${title} (en)` }, uses: [] });
-  const answer = (names: readonly string[], ...dishes: Dish[]) => ({ ...stock(names), learned: { home: { asked: names, equipment: [] as readonly Equipment[], withSteps: true as const, alone: ['Pitanga'], dishes } } });
+  const answer = (names: readonly string[], ...dishes: Dish[]) => ({ ...stock(names), learned: { home: { asked: names, equipment: [] as readonly Equipment[], withSteps: true as const, instructions: INSTRUCTIONS, alone: ['Pitanga'], dishes } } });
+  const onStove = (names: readonly string[], ...dishes: Dish[]) => ({ ...answer(names, ...dishes.map((one) => ({ ...one, uses: ['stove'] as const }))), spaces: kitchen(names).spaces });
   const shown = (state: Parameters<typeof ideasFor>[0], language: 'en' | 'pt' = 'pt') => ideasFor(state).map((idea) => titleOf(idea, pt.ideas, language));
   const home = answer(['Tapioca', 'Requeijão', 'Doce de abóbora', 'Pitanga'], dish('Tapioca com requeijão', 'Tapioca', 'Requeijão'));
   const { learned } = home;
@@ -192,13 +203,27 @@ describe('what the AI adds', () => {
   });
 
   it('can make several things with the same food, and the rules do not repeat them', () => {
-    const eggs = answer(['Ovos', 'Pão'], dish('Ovo cozido', 'Ovos'), dish('Ovos mexidos', 'Ovos'), dish('Torradas com ovo mexido', 'Pão', 'Ovos'));
+    const eggs = onStove(['Ovos', 'Pão'], dish('Ovo cozido', 'Ovos'), dish('Ovos mexidos', 'Ovos'), dish('Torradas com ovo mexido', 'Pão', 'Ovos'));
     expect(shown(eggs)).toEqual(['Ovo cozido', 'Ovos mexidos', 'Torradas com ovo mexido']);
     expect(new Set(ideasFor(eggs).map(({ id }) => id)).size).toBe(3);
   });
 
+  it('decides alone when there is enough to make, and the rules help when there is not', () => {
+    const names = ['Iogurte', 'Granola', 'Bananas', 'Nozes', 'Pão', 'Queijo'];
+    const dishes = [dish('Iogurte com granola', 'Iogurte', 'Granola'), dish('Banana com nozes', 'Bananas', 'Nozes'), dish('Pão com queijo', 'Pão', 'Queijo')];
+    const full = answer(names, ...dishes);
+    const enough = { ...full, learned: { home: { ...full.learned.home, alone: ['Bananas', 'Queijo'] } } };
+    // Yoghurt is fine on its own for the rules, but the AI did not say so. Cheese is not, whatever it says.
+    expect(shown(enough)).toEqual(['Iogurte com granola', 'Banana com nozes', 'Pão com queijo', 'Banana']);
+    const noBread = { ...enough, foods: enough.foods.map((food) => ({ ...food, available: food.name !== 'Pão' })) };
+    expect(shown(noBread).slice(0, 2)).toEqual(['Iogurte com granola', 'Banana com nozes']);
+    expect(shown(noBread)).toContain('Iogurte com granola e banana');
+    const withKiwi = { ...enough, foods: [...enough.foods, ...stock(['Kiwi']).foods] };
+    expect(shown(withKiwi)).toContain('Kiwi');
+  });
+
   it('is left out when it makes no sense', () => {
-    const odd = answer(
+    const odd = onStove(
       ['Queijo', 'Compota', 'Bolachas', 'Manteiga', 'Ovos'],
       dish('Queijo', 'Queijo'),
       dish('Queijo com compota', 'Queijo', 'Compota'),
@@ -232,13 +257,13 @@ describe('what the AI adds', () => {
     expect(notAsked(old)?.foods).toEqual(asked);
   });
 
-  it('says how to make it, and is asked again when an older answer does not', () => {
+  it('says how to make it, and is asked again when the instructions were older', () => {
     const how = { minutes: 5, steps: { pt: 'Torra o pão.', en: 'Toast the bread.' } };
     const toast = answer(['Pão', 'Queijo'], { ...dish('Tosta de queijo', 'Pão', 'Queijo'), uses: ['toaster'], how });
     const state = { ...toast, spaces: [{ id: 'home', name: 'Casa', equipment: ['toaster'] as const }] };
     expect(ideasFor(state)[0]?.how).toEqual({ ...how, uses: ['toaster'] });
     expect(ideasFor(home)[0]?.how).toBeUndefined();
-    const old = { home: { ...learned.home, withSteps: undefined } };
+    const old = { home: { ...learned.home, instructions: undefined } };
     expect(shown({ ...home, learned: old })).toEqual(shown(home));
     expect(notAsked({ ...home, learned: old })?.foods).toEqual(learned.home.asked);
   });
@@ -251,6 +276,19 @@ describe('what the AI adds', () => {
     expect(usesFor('Iogurte com banana', 'Corta a banana e mistura com o iogurte.', 'Slice the banana and mix it with the yoghurt.')).toEqual([]);
     expect(usesFor('Batido de banana', 'Junta tudo e mistura bem.', 'Put it all together and mix well.')).toEqual(['blender']);
     expect(usesFor('Creme de banana', 'Tritura a banana com o iogurte.', 'Blend the banana with the yoghurt.')).toEqual(['blender']);
+  });
+
+  it('only cooks raw eggs on a stove or in a microwave', () => {
+    const withEggs = (egg: string, ...uses: Equipment[]) => shown({ ...answer([egg, 'Pão'], { ...dish('Torradas com ovo', egg, 'Pão'), uses }), spaces: kitchen([], ['stove', 'toaster', 'kettle']).spaces });
+    expect(withEggs('Ovos', 'stove', 'toaster')).toContain('Torradas com ovo');
+    expect(withEggs('Ovos', 'kettle', 'toaster')).not.toContain('Torradas com ovo');
+    expect(withEggs('Ovos cozidos', 'toaster')).toContain('Torradas com ovo');
+  });
+
+  it('is left out when it needs heat and does not say what to use', () => {
+    const how = { minutes: 10, steps: { pt: 'Cozinha os ovos em água. Corta o pão e põe o ovo por cima.', en: 'Boil the eggs. Cut the bread and put the egg on top.' } };
+    const eggs = answer(['Pão', 'Ovos'], { ...dish('Pão com ovo cozido', 'Pão', 'Ovos'), how });
+    expect(shown(eggs)).not.toContain('Pão com ovo cozido');
   });
 
   it('is only asked again for a food it never saw', () => {

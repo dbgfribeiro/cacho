@@ -242,6 +242,7 @@ describe('snack ideas', () => {
       asked: foods,
       equipment: ['stove', 'toaster'],
       withSteps: true,
+      instructions: 2,
       alone: ['Pitanga'],
       dishes: [{ foods: ['Pão', 'Queijo'], title: { pt: 'Pão com queijo', en: 'Bread with cheese' }, uses: ['toaster'] }],
     });
@@ -267,6 +268,7 @@ describe('snack ideas', () => {
       asked: foods,
       equipment: ['microwave'],
       withSteps: true,
+      instructions: 2,
       alone: ['Pitanga'],
       dishes: [{ foods: ['Queijo', 'Pitanga'], title: { pt: 'Queijo com pitanga', en: 'Cheese' }, uses: [] }],
     });
@@ -291,12 +293,21 @@ describe('snack ideas', () => {
   it('do not say they use a blender when the steps never do', async () => {
     const cookie = await enter('ana@example.com');
     const plain = { foods: [3, 1], pt: 'Pitanga com queijo', en: 'Pitanga with cheese', uses: ['blender'], minutes: 2, howPt: 'Corta a pitanga e come com o queijo.', howEn: 'Cut the pitanga and eat it with the cheese.' };
-    const shake = { ...plain, pt: 'Creme de pitanga', en: 'Pitanga cream', howPt: 'Tritura a pitanga com o queijo.', howEn: 'Blend the pitanga with the cheese.' };
+    const shake = { ...plain, pt: 'Creme de pitanga', en: 'Pitanga cream', howPt: 'Põe tudo no blender.', howEn: 'Blend the pitanga with the cheese.' };
     run.mockResolvedValue(reply({ alone: [], dishes: [plain, shake] }));
     const response = await call('POST', '/api/ideas', { cookie, body: { foods, equipment: ['blender'] } });
-    const { dishes } = await response.json<{ dishes: { uses: string[]; how?: unknown }[] }>();
+    const { dishes } = await response.json<{ dishes: { uses: string[]; how?: { steps: { pt: string } } }[] }>();
     expect(dishes.map(({ uses }) => uses)).toEqual([[], ['blender']]);
-    expect(dishes.every(({ how }) => how)).toBe(true);
+    expect(dishes.map(({ how }) => how?.steps.pt)).toEqual([plain.howPt, 'Põe tudo no liquidificador.']);
+  });
+
+  it('leave out what needs heat without saying what to use', async () => {
+    const cookie = await enter('ana@example.com');
+    const eggs = { foods: [2, 1], pt: 'Pão com ovo cozido', en: 'Bread with boiled egg', uses: [], minutes: 10, howPt: 'Cozinha os ovos em água.', howEn: 'Boil the eggs.' };
+    run.mockResolvedValue(reply({ alone: [], dishes: [eggs, { ...eggs, uses: ['stove'] }] }));
+    const response = await call('POST', '/api/ideas', { cookie, body: { foods, equipment: ['stove'] } });
+    const { dishes } = await response.json<{ dishes: { uses: string[] }[] }>();
+    expect(dishes.map(({ uses }) => uses)).toEqual([['stove']]);
   });
 
   it('try another model when the first one fails, and then give up', async () => {

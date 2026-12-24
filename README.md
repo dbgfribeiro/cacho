@@ -49,8 +49,8 @@ One Worker serves the app and its API. The app keeps a copy of the data on the p
 
 ## How suggestions work
 
-1. **AI says what to make.** When a space gets a new food, or its equipment changes, the server asks a model for simple things to prepare, such as scrambled eggs on toast. The model can only use the foods and the equipment of that space, such as a stove or a blender, and the answer is checked. It also says how long each one takes and how to make it, in one or two sentences. That text is left out when it names other equipment or another food from the list.
-2. **Rules fill in the rest.** The app reads what each food is from its name, in Portuguese or English, and matches it with about 40 combinations. Cheese, bread or butter are never suggested on their own, not even by the AI.
+1. **AI says what to make.** When a space gets a new food, its equipment changes or the AI's instructions improve, the server asks a model for simple things to prepare, such as scrambled eggs on toast. The model can only use the foods and the equipment of that space, such as a stove or a blender, and the answer is checked. It also says how long each one takes and how to make it, in one or two sentences. That text is left out when it names other equipment or another food from the list. A dish that needs heat, without saying what to use, is refused.
+2. **Rules are the reserve.** When there is no answer, or fewer than three of the AI's dishes can be made with what is there now, the app reads what each food is from its name, in Portuguese or English, and matches it with about 40 combinations. Raw eggs need a stove or a microwave. Cheese, bread or butter are never suggested on their own, not even by the AI.
 3. **The order changes.** Snacks with more energy, such as those with nuts, cheese or eggs, go first, without counting calories. The morning snack is lighter than the afternoon one, which can come with something to add. What was eaten in the last three days goes further down the list.
 4. **The answer is saved.** It works offline and in reminders. If the AI is unavailable, the rules are enough.
 

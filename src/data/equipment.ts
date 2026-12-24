@@ -16,7 +16,7 @@ export const isEquipment = (value: unknown): value is Equipment => EQUIPMENT.som
 const WORDS: Readonly<Partial<Record<Equipment, RegExp>>> = {
   stove: /fogão|frigideira|\blume|tacho|panela|\bcoz|ferv|\bfrit|\bfrig|estrelad|escalf|mexid|omelet|salte|refog|grelh|\bassa|dour|aquec|quente|morn|derret|\bpapas|panquec|crepe|\bovos?\b/i,
   toaster: /\btorr|\btost(?!adeira)|aquec|quente/i,
-  blender: /batid|\bbate\b|tritur|liquidific|varinha|smoothie|milkshake/i,
+  blender: /batid|\bbate\b|tritur|liquidific|blender|varinha|smoothie|milkshake/i,
 };
 
 const wordsOf = (text: string) => text.toLowerCase().split(/[^\p{L}]+/u);
@@ -31,3 +31,10 @@ export function reallyUsed(uses: readonly Equipment[], foods: readonly string[],
   const recipe = wordsOf(`${title} ${steps}`).filter((word) => !names.includes(word)).join(' ');
   return uses.filter((id) => WORDS[id]?.test(recipe) ?? true);
 }
+
+/** Steps that cannot be done cold. Only what people do or do it with, because "ovo cozido" and "tosta" can be ready already. */
+const HEATING =
+  /\bcoz+(?:e|er|inha|inhar)\b|\bferve|\bfrita(?:r)?\b|\bgrelha(?:r)?\b|\bassa(?:r)?\b|\baquec|\bderrete(?:r)?\b|\btorra(?:r)?\b|\btosta o pão|\bmexe os? ovos?\b|\bestrela(?:r)? os?\b|\bescalfa(?:r)?\b|\bsalteia|\brefoga(?:r)?\b|\bdoura(?:r)?\b|\bomeletes?\b|\blume\b|fogão|frigideira|\btacho|\bpanela|micro ?ondas|\bforno|torradeira|tostadeira|chaleira/i;
+
+/** Whether the Portuguese steps need heat and there is nothing to make it with, because the AI sometimes boils eggs where there is no stove. */
+export const cannotHeat = (uses: readonly Equipment[], steps: string) => uses.every((id) => id === 'blender') && HEATING.test(wordsOf(steps).join(' '));

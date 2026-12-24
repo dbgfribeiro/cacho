@@ -1,5 +1,5 @@
 import { daysBetween } from './dates';
-import { equipmentOf, reallyUsed } from './equipment';
+import { cannotHeat, equipmentOf, reallyUsed, type Equipment } from './equipment';
 import { boostOf, fineAlone, isRich, kindOf, makesSense, sizeOf, type Kind } from './kinds';
 import { sameName } from './rules';
 import type { AppData, Snack, SnackIdea } from './types';
@@ -86,22 +86,36 @@ const available = ({ foods, spaceId }: Stock) => foods.filter((food) => food.spa
 
 const includes = (names: readonly string[], name: string) => names.some((other) => sameName(other, name));
 
+/** Nobody eats a raw egg. */
+const isRawEgg = (name: string) => kindOf({ name }) === 'egg' && !/cozid|mexid|estrelad|escalfad|boiled|scrambled|fried|poached/i.test(name);
+
+/** What can cook an egg. */
+const COOKS_EGGS: readonly Equipment[] = ['stove', 'microwave'];
+
+const cooksEggs = (equipment: readonly Equipment[]) => equipment.some((id) => COOKS_EGGS.includes(id));
+
+/** Whether raw eggs would stay raw, because the AI sometimes boils them in a kettle. */
+export const leavesEggsRaw = (foods: readonly string[], uses: readonly Equipment[]) => foods.some(isRawEgg) && !cooksEggs(uses);
+
 /** What the AI said to make, when all of it is here, and what it takes to prepare it. */
 function learnedIdeas(data: Stock): SnackIdea[] {
   const here = available(data);
   const space = data.spaces.find(({ id }) => id === data.spaceId);
   const equipment = space ? equipmentOf(space) : [];
   return (data.learned?.[data.spaceId]?.dishes ?? []).flatMap(({ foods, title, uses: said, how }) => {
-    // Answers saved before the server checked this can still have equipment for nothing.
+    // Answers saved before the server checked this can still have equipment for nothing, or need some without saying so.
     const uses = reallyUsed(said, foods, title.pt, how?.steps.pt ?? '');
-    if (!uses.every((id) => equipment.includes(id))) return [];
+    if (!uses.every((id) => equipment.includes(id)) || cannotHeat(uses, how?.steps.pt ?? '') || leavesEggsRaw(foods, uses)) return [];
     const found = foods.flatMap((name) => here.find((food) => sameName(food.name, name)) ?? []);
     if (found.length !== foods.length || !makesSense(found, title.pt)) return [];
     return [{ id: title.pt, foods: found.map(({ name }) => name), title, how: how && { ...how, uses } }];
   });
 }
 
-/** The first space with foods or equipment the AI was never asked about, or with an answer that does not say how to make things, and everything in it. Foods that ran out count, because they come back. */
+/** Goes up when the AI's instructions change enough to ask again about every space, once. */
+export const INSTRUCTIONS = 2;
+
+/** The first space with foods or equipment the AI was never asked about, or with an answer from older instructions, and everything in it. Foods that ran out count, because they come back. */
 export function notAsked({ foods, spaces, learned }: Pick<AppData, 'foods' | 'spaces' | 'learned'>) {
   for (const space of spaces) {
     const spaceId = space.id;
@@ -109,15 +123,22 @@ export function notAsked({ foods, spaces, learned }: Pick<AppData, 'foods' | 'sp
     const names = foods.filter((food) => food.spaceId === spaceId).map(({ name }) => name);
     const answer = learned?.[spaceId];
     if (names.length === 0) continue;
-    const isNew = names.some((name) => !includes(answer?.asked ?? [], name)) || answer?.equipment?.join() !== equipment.join() || !answer.withSteps;
+    const isNew = names.some((name) => !includes(answer?.asked ?? [], name)) || answer?.equipment?.join() !== equipment.join() || answer.instructions !== INSTRUCTIONS;
     if (isNew) return { spaceId, foods: names, equipment };
   }
   return undefined;
 }
 
-/** Every snack that can be made with what is in the current space: what the AI said first, then foods that go together, then the ones that are fine on their own. */
+/** With this many things to make, the AI's answer is enough. */
+const ENOUGH = 3;
+
+/** Every snack that can be made with what is in the current space. The AI decides: what it said to make, then what it said is fine on its own. The app's own combinations only help when there is no answer, or too little of it can be made now. */
 export function ideasFor(data: Stock): SnackIdea[] {
-  const here = available(data).map((food) => ({ name: food.name, kind: kindOf(food), alone: fineAlone(data, food) }));
+  const space = data.spaces.find(({ id }) => id === data.spaceId);
+  const canCook = space !== undefined && cooksEggs(equipmentOf(space));
+  const here = available(data)
+    .filter(({ name }) => canCook || !isRawEgg(name))
+    .map((food) => ({ name: food.name, kind: kindOf(food), alone: fineAlone(data, food) }));
   const found = recipes.map(({ join, parts }) =>
     // In the order of the kinds, so the best match comes first.
     combine(parts.map((kinds) => kinds.flatMap((kind) => here.filter((food) => food.kind === kind).map(({ name }) => name)))).map((foods) => ({
@@ -135,6 +156,12 @@ export function ideasFor(data: Stock): SnackIdea[] {
   // The AI can make two things with the same foods, such as boiled and scrambled eggs. The rules do not repeat them.
   const learned = onceBy(learnedIdeas(data), ({ id }) => id);
   const isNew = (idea: SnackIdea) => !learned.some((other) => key(other) === key(idea));
+  const answer = data.learned?.[data.spaceId];
+  if (answer && learned.length >= ENOUGH) {
+    // A food it was not asked about yet still counts.
+    const agreed = single.filter(({ id }) => includes(answer.alone, id) || !includes(answer.asked, id));
+    return [...mixed(learned), ...agreed.filter(isNew)];
+  }
   return [...mixed(learned), ...mixed(onceBy(inTurn, key).filter(isNew)), ...single.filter(isNew)];
 }
 
@@ -181,9 +208,6 @@ const one = (name: string) =>
 
 /** "Queijo" becomes "queijo" inside a sentence or title, and "BBQ" stays as it is. */
 export const inside = (name: string) => (/^.\p{Lu}/u.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1));
-
-/** Nobody eats a raw egg. */
-const isRawEgg = (name: string) => kindOf({ name }) === 'egg' && !/cozid|mexid|estrelad|escalfad|boiled|scrambled|fried|poached/i.test(name);
 
 /** The AI's own title, or one such as "Pão com queijo e fiambre", with the names the person gave, in the singular when one is enough. */
 export function titleOf({ join, foods, title }: SnackIdea, words: { with: string; and: string; boiledEggs: string }, language: 'en' | 'pt') {

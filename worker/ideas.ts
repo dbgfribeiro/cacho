@@ -1,4 +1,5 @@
-import { EQUIPMENT, isEquipment, reallyUsed, type Equipment } from '../src/data/equipment';
+import { cannotHeat, EQUIPMENT, isEquipment, reallyUsed, type Equipment } from '../src/data/equipment';
+import { INSTRUCTIONS, leavesEggsRaw } from '../src/data/ideas';
 import type { Learned, Preparation } from '../src/data/types';
 import type { User } from './auth';
 
@@ -20,9 +21,15 @@ Think like a good home cook: what would you really make with these foods? Then g
 
 "alone": numbers of the foods that need nothing else, such as fruit, yoghurt, nuts or a cereal bar. Not eggs, bread, cheese, ham, butter, tuna, hummus, jam, tapioca, rice or coffee.
 
+Before you start:
+- "Ovos" are raw and always have to be cooked, with "stove" or "microwave" in "uses". A kettle cannot cook them. Without a stove or a microwave, leave them out completely. "Ovos cozidos" are already cooked: only peel or cut them, with no equipment.
+- "Tostas" are crisp and ready from the shop: never toast them.
+- Bread can stay as it is. A "Sandes" or "Pão com" something is cold and needs no toaster. Only toast bread when "pt" says "Torradas".
+- Milkshakes only have milk or yoghurt, with fruit, oats, nuts or peanut butter. Never cheese.
+
 "dishes": snacks to make with 1 to 4 of the foods, best first, at most 12.
 - When two are equally good, put the one with more energy for its size first, such as with nuts, peanut butter, cheese, eggs, avocado, milk or yoghurt. Some should be light and quick, and others more filling. Never write about energy, calories or health.
-- "foods": the numbers of every food it needs. Never name a food in a title that is not in the list. Only water, salt and spices can be left out.
+- "foods": the numbers of every food it needs. Look up each number in the list again, so that they match the title and the steps. Never name a food in a title that is not in the list. Only water, salt and spices can be left out.
 - "pt": what it is called, in European Portuguese, as people say it at home, such as "Sandes" and never "Sanduíche". "en": the same in British English. At most 6 words, with only the first letter in capitals.
 - Always say how eggs are made, and how other foods are prepared when that matters: "Ovo cozido", "Ovos mexidos", "Torradas com ovo mexido", "Tosta mista", "Papas de aveia com banana", "Batido de banana", "Iogurte com granola e morangos".
 - "uses": the equipment it is prepared with, such as ["stove"] for scrambled eggs, ["toaster"] for toast, ["sandwichPress"] for a toastie or ["blender"] for a milkshake. Only what the steps really use, not everything they have. Cutting, chopping by hand, spreading and mixing with a spoon need nothing: [] for apple with nuts or yoghurt with banana.
@@ -101,9 +108,9 @@ function readHow({ minutes, howPt, howEn }: Record<string, unknown>, uses: reado
   if (!pt || !en || pt.length > LONGEST_STEPS || en.length > LONGEST_STEPS) return undefined;
   if (typeof minutes !== 'number' || !Number.isInteger(minutes) || minutes < 1 || minutes > MOST_MINUTES) return undefined;
   if (EQUIPMENT.some((id) => !uses.includes(id) && (NAMES[id].test(pt) || NAMES[id].test(en)))) return undefined;
-  // It sometimes copies the ids into the sentence.
+  // It sometimes copies the ids into the sentence, in Portuguese too.
   const spaced = en.replace(/sandwichPress/g, 'sandwich press').replace(/airFryer/g, 'air fryer');
-  return { minutes, steps: { en: spaced, pt } };
+  return { minutes, steps: { en: spaced, pt: pt.replace(/\bblender\b/gi, 'liquidificador') } };
 }
 
 /** Keeps only what can be made with the foods and equipment in the lists, because a model can answer anything. */
@@ -126,8 +133,9 @@ export function readAnswer(answer: unknown, foods: readonly string[], equipment:
     const known = dish.uses.filter(isEquipment);
     const names = dish.foods.map(nameOf).filter((name) => name !== undefined);
     const [pt, en] = [readTitle(dish.pt), readTitle(dish.en)];
-    const tools = reallyUsed(known, names, pt ?? '', typeof dish.howPt === 'string' ? dish.howPt : '');
-    if (known.length !== dish.uses.length || !tools.every((id) => equipment.includes(id))) return [];
+    const steps = typeof dish.howPt === 'string' ? dish.howPt : '';
+    const tools = reallyUsed(known, names, pt ?? '', steps);
+    if (known.length !== dish.uses.length || !tools.every((id) => equipment.includes(id)) || cannotHeat(tools, steps) || leavesEggsRaw(names, tools)) return [];
     const complete = names.length === dish.foods.length && new Set(names).size === names.length;
     // The model once made one in a microwave.
     if (pt && /batido|smoothie/i.test(pt) && !tools.includes('blender')) return [];
@@ -135,7 +143,7 @@ export function readAnswer(answer: unknown, foods: readonly string[], equipment:
     const how = readHow(dish, tools);
     return [{ foods: names, title: { en, pt }, uses: tools, how: how && !namesOther(how.steps.pt, names, foods) ? how : undefined }];
   });
-  return { asked: foods, equipment, withSteps: true, alone: content.alone.map(nameOf).filter((name) => name !== undefined), dishes: dishes.slice(0, 12) };
+  return { asked: foods, equipment, withSteps: true, instructions: INSTRUCTIONS, alone: content.alone.map(nameOf).filter((name) => name !== undefined), dishes: dishes.slice(0, 12) };
 }
 
 /** Counts the question before asking it. False when there were enough for today. */

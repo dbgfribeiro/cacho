@@ -97,6 +97,8 @@ export interface Learned {
   alone: readonly string[];
   /** Set when it was also asked how to make them. Missing in older answers, so the app asks again. */
   withSteps?: true;
+  /** Which instructions the AI had. Another number, or none, makes the app ask again. */
+  instructions?: number;
   /** Best first. Missing in older answers. */
   dishes?: readonly Dish[];
 }

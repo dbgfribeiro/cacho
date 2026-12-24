@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { reducer } from '../state/reducer';
-import { equipmentOf, reallyUsed, type Equipment } from './equipment';
+import { cannotHeat, equipmentOf, reallyUsed, type Equipment } from './equipment';
 import { sampleData } from './sample';
 
 const data = sampleData('2026-12-24');
@@ -44,4 +44,22 @@ describe('the equipment a recipe really uses', () => {
     expect(reallyUsed(all, ['Pão'], 'Pão', '')).toEqual(all);
     expect(reallyUsed(['oven', 'sandwichPress'], ['Pão'], 'Pão', 'Corta o pão.')).toEqual(['oven', 'sandwichPress']);
   });
+});
+
+describe('heat with nothing to make it', () => {
+  it.each([
+    'Cozinha os ovos em água. Corta o pão e põe o ovo por cima.', 'Coze os ovos.', 'Cozze os ovos na água.', 'Mexe os ovos e põe-nos no pão.',
+    'Torra o pão e barra com manteiga.', 'Aquece o leite.', 'Põe tudo no micro-ondas.', 'Faz a tapioca na frigideira.',
+  ])('is noticed in "%s"', (steps) => {
+    expect(cannotHeat([], steps)).toBe(true);
+    expect(cannotHeat(['blender'], steps)).toBe(true);
+    expect(cannotHeat(['stove'], steps)).toBe(false);
+  });
+
+  it.each(['', 'Corta o pão e o ovo cozido. Junta tudo.', 'Põe o queijo na tosta.', 'Mexe o iogurte com a granola.', 'Junta as batatas fritas ao húmus.', 'Barra as torradas com compota.', 'Corta a massa.'])(
+    'is not seen in "%s"',
+    (steps) => {
+      expect(cannotHeat([], steps)).toBe(false);
+    },
+  );
 });

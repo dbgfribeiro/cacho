@@ -431,7 +431,7 @@ export const pt: Translation = {
       about: 'A IA, as sugestões e as fontes',
       ideas: {
         title: 'De onde vêm as sugestões',
-        text: 'Uma IA lê os alimentos e os equipamentos de cada espaço e propõe lanches simples. O Cacho só mostra os que podes fazer com o que tens aí, e junta cerca de 40 combinações próprias, como pão com queijo.',
+        text: 'Uma IA lê os alimentos e os equipamentos de cada espaço e propõe lanches simples. O Cacho só mostra os que podes fazer com o que tens aí. Se a IA não responder ou sobrarem menos de três, junta combinações próprias, como pão com queijo.',
       },
       example: {
         from: 'Com pão, ovos, fogão e torradeira',

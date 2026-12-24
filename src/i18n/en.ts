@@ -434,7 +434,7 @@ export const en = {
       about: 'The AI, the suggestions and the sources',
       ideas: {
         title: 'Where suggestions come from',
-        text: 'An AI reads the food and equipment in each space and suggests simple snacks. Cacho only shows the ones you can make with what you have there, and adds about 40 combinations of its own, such as bread with cheese.',
+        text: 'An AI reads the food and equipment in each space and suggests simple snacks. Cacho only shows the ones you can make with what you have there. If the AI does not answer or fewer than three are left, it adds combinations of its own, such as bread with cheese.',
       },
       example: {
         from: 'With bread, eggs, a stove and a toaster',

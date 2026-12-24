@@ -9,7 +9,7 @@ import { MissingFoods } from '../components/MissingFoods';
 import { Peel } from '../components/Peel';
 import { Sheet } from '../components/Sheet';
 import { SpaceMenu } from '../components/SpaceMenu';
-import { hasFood, snackIdeas } from '../data/ideas';
+import { boostFor, hasFood, inside, snackIdeas } from '../data/ideas';
 import { closestFirst, extraFor, laterTime } from '../data/rules';
 import { planFor, workoutIdeas, workoutToFeed, type Around } from '../data/training';
 import type { Snack, SnackIdea } from '../data/types';
@@ -53,6 +53,9 @@ function Suggestion({ name, snack, workout }: SuggestionProps) {
   const idea = possible.find(({ id }) => !skipped.includes(id) && !data.hiddenIdeas.includes(id));
   const extra = snack && extraFor(data, snack, idea, now);
   const foods = idea ? [...idea.foods, ...(extra ? [extra] : [])] : [];
+  // Only offered, so nobody knows if it was eaten. It can still be marked as missing.
+  const boost = snack && !extra ? boostFor(data, snack.id, idea) : undefined;
+  const shown = boost ? [...foods, boost] : foods;
 
   const replaceMissing = ({ foods: wanted }: SnackIdea, missing: readonly string[]) => {
     dispatch({ type: 'markMissing', names: missing });
@@ -76,6 +79,7 @@ function Suggestion({ name, snack, workout }: SuggestionProps) {
           <>
             <h1>{ideaTitle(idea)}</h1>
             {extra && <p className={styles.extra}>{t('suggestion.extra', { food: extra })}</p>}
+            {boost && <p className={styles.extra}>{t('suggestion.boost', { food: inside(boost) })}</p>}
           </>
         ) : (
           <div className={styles.shop}>
@@ -118,7 +122,7 @@ function Suggestion({ name, snack, workout }: SuggestionProps) {
               kind="glass"
               onClick={() => {
                 // With one food there is nothing to pick.
-                if (foods.length === 1) replaceMissing(idea, foods);
+                if (shown.length === 1) replaceMissing(idea, shown);
                 else setPicking(true);
               }}
             >
@@ -150,7 +154,7 @@ function Suggestion({ name, snack, workout }: SuggestionProps) {
       {idea && (
         <Sheet title={t('suggestion.whichMissing')} open={picking} onOpenChange={setPicking}>
           <MissingFoods
-            foods={foods}
+            foods={shown}
             onConfirm={(missing) => {
               replaceMissing(idea, missing);
             }}

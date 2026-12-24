@@ -19,6 +19,7 @@ Think like a good home cook: what would you really make with these foods? Then g
 "alone": numbers of the foods that need nothing else, such as fruit, yoghurt, nuts or a cereal bar. Not eggs, bread, cheese, ham, butter, tuna, hummus, jam, tapioca, rice or coffee.
 
 "dishes": snacks to make with 1 to 4 of the foods, best first, at most 12.
+- When two are equally good, put the one with more energy for its size first, such as with nuts, peanut butter, cheese, eggs, avocado, milk or yoghurt. Some should be light and quick, and others more filling. Never write about energy, calories or health.
 - "foods": the numbers of every food it needs. Never name a food in a title that is not in the list. Only water, salt and spices can be left out.
 - "pt": what it is called, in European Portuguese, as people say it at home, such as "Sandes" and never "Sanduíche". "en": the same in British English. At most 6 words, with only the first letter in capitals.
 - Always say how eggs are made, and how other foods are prepared when that matters: "Ovo cozido", "Ovos mexidos", "Torradas com ovo mexido", "Tosta mista", "Papas de aveia com banana", "Batido de banana", "Iogurte com granola e morangos".

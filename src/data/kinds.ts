@@ -77,6 +77,32 @@ export function kindOf({ name, category }: Named): Kind {
 export const sizeOf = (names: readonly string[]) =>
   names.map((name) => kindOf({ name })).reduce((sum, kind) => sum + (FILLING.includes(kind) ? 2 : TRIMMINGS.includes(kind) ? 0 : 1), 0);
 
+/** A lot of energy for their size, which helps to gain weight. */
+const RICH: readonly Kind[] = ['nuts', 'nutButter', 'cheese', 'avocado', 'egg', 'ready'];
+/** Some energy. Two of these are enough, such as yoghurt with granola. */
+const FAIRLY_RICH: readonly Kind[] = [
+  'milk', 'yoghurt', 'whey', 'oats', 'cereal', 'bar', 'dried', 'seeds', 'hummus', 'croissant', 'fish', 'biscuit', 'sweet', 'butter',
+];
+
+/** Whether these foods have plenty of energy together. A rough guess from what they are: the app never shows or counts calories. */
+export const isRich = (names: readonly string[]) =>
+  names.map((name) => kindOf({ name })).reduce((sum, kind) => sum + (RICH.includes(kind) ? 2 : FAIRLY_RICH.includes(kind) ? 1 : 0), 0) >= 2;
+
+/** What can be added to a snack for more energy, best first, and the foods it goes with. */
+const BOOSTS: readonly (readonly [Kind, readonly Kind[]])[] = [
+  ['nuts', ['banana', 'orchard', 'berries', 'fruit', 'dried', 'yoghurt', 'oats', 'cereal', 'bar', 'milk', 'honey', 'seeds']],
+  ['nutButter', ['banana', 'orchard', 'bread', 'toast', 'cracker', 'riceCake', 'pancake', 'oats', 'milk', 'jam', 'honey', 'butter']],
+  ['cheese', ['bread', 'toast', 'cracker', 'riceCake', 'croissant', 'coldCut', 'egg', 'tomato', 'butter']],
+  ['milk', ['banana', 'berries', 'oats', 'cereal', 'bar', 'biscuit', 'bread', 'toast', 'cracker', 'riceCake', 'croissant', 'pancake', 'nuts', 'nutButter', 'jam', 'honey', 'butter', 'coldCut']],
+];
+
+/** The best of these foods to add to a snack, if any goes with everything in it. */
+export function boostOf(snack: readonly string[], others: readonly Named[]) {
+  const kinds = snack.map((name) => kindOf({ name }));
+  return BOOSTS.filter(([kind, goesWith]) => !kinds.includes(kind) && kinds.every((one) => goesWith.includes(one)))
+    .flatMap(([kind]) => others.find((food) => kindOf(food) === kind) ?? [])[0]?.name;
+}
+
 /** Foods the app does not know count too: the person added them as something to eat. */
 export const standsAlone = (food: Named) => !NEEDS_COMPANY.includes(kindOf(food));
 

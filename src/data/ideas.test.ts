@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { en } from '../i18n/en';
 import { pt } from '../i18n/pt';
 import { reducer } from '../state/reducer';
-import { ideasFor, notAsked, snackIdeas, titleOf } from './ideas';
-import { kindOf, sizeOf, standsAlone } from './kinds';
+import { boostFor, ideasFor, notAsked, snackIdeas, titleOf } from './ideas';
+import { isRich, kindOf, sizeOf, standsAlone } from './kinds';
 import { closestFirst } from './rules';
 import type { Equipment } from './equipment';
 import { sampleData } from './sample';
@@ -118,6 +118,30 @@ describe('the ideas for a snack', () => {
     expect(snackIdeas(home, 'morning')).toHaveLength(ideasFor(home).length);
     // With only bigger things around, one of those is better than nothing.
     expect(snackIdeas({ ...home, ...stock(['Pão', 'Queijo']) }, 'morning')[0]?.foods).toEqual(['Pão', 'Queijo']);
+  });
+
+  it('have plenty of energy first, when the size is the same', () => {
+    expect([['Banana', 'Amendoins'], ['Iogurte', 'Granola'], ['Pão', 'Fiambre'], ['Iogurte', 'Banana'], ['Banana']].map(isRich)).toEqual([true, true, false, false, false]);
+    expect(best({ ...home, ...stock(['Pão', 'Fiambre', 'Ovos']) }, 'afternoon').foods).toEqual(['Pão', 'Ovos']);
+    expect(best({ ...home, ...stock(['Iogurte', 'Morangos', 'Granola']) }, 'morning').foods).toEqual(['Iogurte', 'Granola']);
+  });
+
+  it('come with something to add in the afternoon, when they are small or have little energy', () => {
+    const boost = (foods: string[], others: string[], id: Snack['id'] = 'afternoon', hiddenIdeas: string[] = []) =>
+      boostFor({ ...home, ...stock([...foods, ...others]), hiddenIdeas }, id, { id: 'x', foods });
+    expect(boost(['Banana', 'Barras de cereais'], ['Leite', 'Amendoins'])).toBe('Amendoins');
+    expect(boost(['Pão', 'Fiambre'], ['Amendoins', 'Leite', 'Queijo'])).toBe('Queijo');
+    expect(boost(['Banana', 'Amendoins'], ['Leite', 'Queijo'])).toBe('Leite');
+    expect(boost(['Pão', 'Fiambre'], ['Amendoins', 'Leite'])).toBe('Leite');
+    // Nothing goes with it, it is enough already, it is still morning, or it was hidden.
+    expect(boost(['Iogurte', 'Banana'], ['Leite', 'Queijo'])).toBeUndefined();
+    expect(boost(['Pão', 'Queijo'], ['Leite', 'Amendoins'])).toBeUndefined();
+    expect(boost(['Banana'], ['Amendoins'], 'morning')).toBeUndefined();
+    expect(boost(['Banana'], ['Amendoins'], 'afternoon', ['Amendoins'])).toBeUndefined();
+    // Only with what is still there.
+    const { foods, ...space } = stock(['Banana', 'Amendoins']);
+    const ranOut = foods.map((food) => ({ ...food, available: food.name === 'Banana' }));
+    expect(boostFor({ ...home, ...space, foods: ranOut }, 'afternoon', { id: 'x', foods: ['Banana'] })).toBeUndefined();
   });
 
   it('change after eating, on the same day and on the next ones', () => {

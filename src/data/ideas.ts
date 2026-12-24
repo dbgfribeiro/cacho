@@ -1,6 +1,6 @@
 import { daysBetween } from './dates';
 import { equipmentOf } from './equipment';
-import { fineAlone, kindOf, makesSense, sizeOf, type Kind } from './kinds';
+import { boostOf, fineAlone, isRich, kindOf, makesSense, sizeOf, type Kind } from './kinds';
 import { sameName } from './rules';
 import type { AppData, Snack, SnackIdea } from './types';
 
@@ -151,16 +151,22 @@ export function repeats({ day, eatenIdeas = [] }: Pick<Eaten, 'day' | 'eatenIdea
 /** How far an idea is from the right size. The morning snack is light, because lunch comes soon. The afternoon one is the bigger of the two. */
 function sizeOff(id: Snack['id'], { foods }: SnackIdea) {
   const size = sizeOf(foods);
-  if (id === 'morning') return size === 2 ? 0 : size < 2 ? 1 : size - 1;
+  if (id === 'morning') return size === 2 ? 0 : size < 2 ? 1 : size + 1;
   // Yesterday's snack again is better than only an apple.
   return size > 2 ? 0 : size === 2 ? 1 : 4;
 }
 
-/** The ideas for one of the day's snacks: the right size and not eaten lately first. Nothing is left out, because there may be little to choose from. */
+/** The ideas for one of the day's snacks: the right size, with plenty of energy and not eaten lately first. Nothing is left out, because there may be little to choose from. */
 export function snackIdeas(data: Eaten, id: Snack['id']): SnackIdea[] {
-  const scored = ideasFor(data).map((idea) => ({ idea, off: sizeOff(id, idea) + repeats(data, idea) }));
+  const scored = ideasFor(data).map((idea) => ({ idea, off: sizeOff(id, idea) + (isRich(idea.foods) ? 0 : 1) + repeats(data, idea) }));
   const steps = [...new Set(scored.map(({ off }) => off))].sort((a, b) => a - b);
   return steps.flatMap((step) => mixed(scored.filter(({ off }) => off === step).map(({ idea }) => idea)));
+}
+
+/** One more food to add to the afternoon snack when it is small or has little energy. Only an offer: the morning snack stays light. */
+export function boostFor(data: Stock & Pick<AppData, 'hiddenIdeas'>, id: Snack['id'], idea: SnackIdea | undefined) {
+  if (!idea || id === 'morning' || (sizeOf(idea.foods) > 2 && isRich(idea.foods))) return undefined;
+  return boostOf(idea.foods, available(data).filter(({ name }) => !data.hiddenIdeas.includes(name)));
 }
 
 /** Whether there is food here, even if no snack can be made with it. */
@@ -170,8 +176,8 @@ export const hasFood = (data: Stock) => available(data).length > 0;
 const one = (name: string) =>
   name.replace(/(^|\s)(bananas|maçãs|macas|peras|pêras|laranjas|clementinas|tangerinas|kiwis|barras|barritas|iogurtes|croissants|apples|pears|oranges|yoghurts|yogurts|bars)(?=\s|$)/giu, (words) => words.slice(0, -1));
 
-/** "Queijo" becomes "queijo" inside a title, and "BBQ" stays as it is. */
-const inside = (name: string) => (/^.\p{Lu}/u.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1));
+/** "Queijo" becomes "queijo" inside a sentence or title, and "BBQ" stays as it is. */
+export const inside = (name: string) => (/^.\p{Lu}/u.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1));
 
 /** Nobody eats a raw egg. */
 const isRawEgg = (name: string) => kindOf({ name }) === 'egg' && !/cozid|mexid|estrelad|escalfad|boiled|scrambled|fried|poached/i.test(name);

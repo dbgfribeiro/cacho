@@ -232,11 +232,13 @@ export const en = {
     shop: 'Something from a shop',
     /** After a skipped snack. */
     extra: 'Small extra: {{food}}',
+    /** Can be ignored. */
+    boost: 'For a bit more, add {{food}}.',
     seenAll: "That's everything you have {{place}}.",
     /** There is food, but nothing that goes together. */
     noMatch: "You can't make a snack with what you have {{place}}.",
     outOf: "You're out of snacks {{place}}.",
-    shopTip: 'A banana or a yoghurt from a shop will do.',
+    shopTip: 'Nuts or a cheese sandwich from a shop will do.',
     whichMissing: "What don't you have?",
     somethingElse: 'Show something else',
     addedToList: 'Added to your shopping list: {{foods}}.',

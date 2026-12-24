@@ -229,11 +229,13 @@ export const pt: Translation = {
     moved: 'Lembrete adiado para as {{time}}.',
     shop: 'Algo de uma loja',
     extra: 'Pequeno extra: {{food}}',
+    /** Can be ignored. */
+    boost: 'Se quiseres mais, junta {{food}}.',
     seenAll: 'Já viste tudo o que tens {{place}}.',
     /** There is food, but nothing that goes together. */
     noMatch: 'O que tens {{place}} não dá para fazer um lanche.',
     outOf: 'Já não tens nada para lanchar {{place}}.',
-    shopTip: 'Compra uma banana ou um iogurte numa loja.',
+    shopTip: 'Compra frutos secos ou uma sandes de queijo numa loja.',
     whichMissing: 'O que não tens?',
     somethingElse: 'Mostrar outra coisa',
     addedToList: 'Na lista de compras: {{foods}}.',

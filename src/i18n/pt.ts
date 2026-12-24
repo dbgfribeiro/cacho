@@ -254,6 +254,26 @@ export const pt: Translation = {
     somethingElse: 'Mostrar outra coisa',
     addedToList: 'Na lista de compras: {{foods}}.',
   },
+  /** Only what the sources in Settings > How it works say. Never numbers. */
+  why: {
+    title: 'Porquê este lanche',
+    gives: {
+      energy: 'Muita energia em pouca quantidade',
+      dairy: 'Proteína, e cálcio para os ossos',
+      protein: 'Proteína, para ganhar músculo',
+      pulses: 'Proteína e fibra',
+      starch: 'Hidratos de carbono, que dão energia',
+      fruit: 'Vitaminas e fibra',
+    },
+    when: { morning: 'De manhã', afternoon: 'À tarde', night: 'À noite', before: 'Antes do treino', after: 'Depois do treino' },
+    now: {
+      morning: 'Basta algo leve, porque o almoço está perto',
+      afternoon: 'O jantar ainda está longe, por isso podes comer mais',
+      night: 'Algo leve, para comeres mais uma vez antes de dormir',
+      before: 'Energia para o treino, sem encher o estômago',
+      after: 'Hidratos de carbono e proteína ajudam os músculos a recuperar',
+    },
+  },
   equipment: {
     title: 'Equipamentos',
     about: 'O que podes usar {{place}} para preparar um lanche.',
@@ -456,9 +476,15 @@ export const pt: Translation = {
       },
       sources: {
         title: 'Fontes',
-        text: 'A ideia de juntar lanches entre refeições, com alimentos como queijo e frutos secos, segue os conselhos do serviço de saúde britânico. As horas, a ordem e os limites foram escolhidos por nós.',
+        text: 'A ideia de juntar lanches entre refeições, com alimentos como queijo e frutos secos, segue os conselhos do serviço de saúde britânico. As razões em «Porquê este lanche» vêm do mesmo serviço e da British Nutrition Foundation. As horas, a ordem e os limites foram escolhidos por nós.',
         gain: 'Ganhar peso de forma saudável',
         gainFrom: 'NHS, em inglês',
+        foods: 'O que cada alimento dá',
+        foodsFrom: 'NHS, em inglês',
+        nuts: 'Frutos secos',
+        nutsFrom: 'British Nutrition Foundation, em inglês',
+        sport: 'Comer antes e depois do treino',
+        sportFrom: 'British Nutrition Foundation, em inglês',
         loss: 'Perder peso sem querer',
         lossFrom: 'NHS, em inglês',
         data: 'Os teus dados e a IA',

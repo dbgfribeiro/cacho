@@ -1,7 +1,7 @@
 import { Theme } from '@radix-ui/themes';
 import { X } from 'lucide-react';
 import { Dialog } from 'radix-ui';
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IconButton } from './IconButton';
 import styles from './Sheet.module.scss';
@@ -17,6 +17,7 @@ interface SheetProps {
 /** A panel that slides up from the bottom for one quick choice. */
 export function Sheet({ title, open, onOpenChange, children }: SheetProps) {
   const { t } = useTranslation();
+  const opener = useRef<Element>(null);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -27,11 +28,16 @@ export function Sheet({ title, open, onOpenChange, children }: SheetProps) {
             className={styles.sheet}
             aria-describedby={undefined}
             onOpenAutoFocus={(event) => {
+              opener.current = document.activeElement;
               // Start typing straight away when the sheet asks for text.
               const field = (event.currentTarget as HTMLElement).querySelector<HTMLInputElement>('input[type="text"]');
               if (!field) return;
               event.preventDefault();
               field.focus();
+            }}
+            onCloseAutoFocus={() => {
+              // Back to the button that opened it, if it is still there.
+              if (opener.current instanceof HTMLElement) opener.current.focus();
             }}
           >
             <div className={styles.top}>

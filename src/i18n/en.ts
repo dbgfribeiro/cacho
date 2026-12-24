@@ -257,6 +257,26 @@ export const en = {
     somethingElse: 'Show something else',
     addedToList: 'Added to your shopping list: {{foods}}.',
   },
+  /** Only what the sources in Settings > How it works say. Never numbers. */
+  why: {
+    title: 'Why this snack',
+    gives: {
+      energy: 'A lot of energy in a small amount',
+      dairy: 'Protein, and calcium for your bones',
+      protein: 'Protein, to build muscle',
+      pulses: 'Protein and fibre',
+      starch: 'Carbohydrates, which give you energy',
+      fruit: 'Vitamins and fibre',
+    },
+    when: { morning: 'In the morning', afternoon: 'In the afternoon', night: 'In the evening', before: 'Before a workout', after: 'After a workout' },
+    now: {
+      morning: 'Something light is enough, because lunch is close',
+      afternoon: 'Dinner is still far away, so you can eat more',
+      night: 'Something light, to eat once more before bed',
+      before: 'Energy for the workout, without filling you up',
+      after: 'Carbohydrates and protein help your muscles recover',
+    },
+  },
   equipment: {
     title: 'Equipment',
     about: 'What you can use {{place}} to prepare a snack.',
@@ -459,9 +479,15 @@ export const en = {
       },
       sources: {
         title: 'Sources',
-        text: 'The idea of adding snacks between meals, with foods such as cheese and nuts, follows advice from the British health service. We chose the times, the order and the limits ourselves.',
+        text: "The idea of adding snacks between meals, with foods such as cheese and nuts, follows advice from the British health service. The reasons in 'Why this snack' come from the same service and the British Nutrition Foundation. We chose the times, the order and the limits ourselves.",
         gain: 'Healthy ways to gain weight',
         gainFrom: 'NHS',
+        foods: 'What each food gives you',
+        foodsFrom: 'NHS',
+        nuts: 'Nuts',
+        nutsFrom: 'British Nutrition Foundation',
+        sport: 'Eating before and after a workout',
+        sportFrom: 'British Nutrition Foundation',
         loss: 'Unintentional weight loss',
         lossFrom: 'NHS',
         data: 'Your data and Workers AI',

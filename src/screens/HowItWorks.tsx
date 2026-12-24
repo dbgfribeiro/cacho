@@ -5,9 +5,12 @@ import { Page, PageSection } from '../components/Page';
 import { preparationText } from '../i18n/text';
 import styles from './SettingsScreen.module.scss';
 
-/** Read on 24 December 2026. They support the idea of the app, and the AI does not use them. */
+/** Read on 24 December 2026. They support the idea of the app and src/data/why.ts, and the AI does not use them. */
 const sources = [
   { id: 'gain', icon: BookOpen, url: 'https://www.nhs.uk/live-well/healthy-weight/managing-your-weight/healthy-ways-to-gain-weight/' },
+  { id: 'foods', icon: BookOpen, url: 'https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/the-eatwell-guide/' },
+  { id: 'nuts', icon: BookOpen, url: 'https://www.nutrition.org.uk/news/go-nuts-for-nuts/' },
+  { id: 'sport', icon: BookOpen, url: 'https://www.nutrition.org.uk/creating-a-healthy-diet/sport-and-exercise/' },
   { id: 'loss', icon: BookOpen, url: 'https://www.nhs.uk/symptoms/unintentional-weight-loss/' },
   { id: 'data', icon: ShieldCheck, url: 'https://developers.cloudflare.com/workers-ai/platform/data-usage/' },
 ] as const;

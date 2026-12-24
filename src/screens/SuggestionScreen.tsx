@@ -9,6 +9,7 @@ import { MissingFoods } from '../components/MissingFoods';
 import { Peel } from '../components/Peel';
 import { Sheet } from '../components/Sheet';
 import { SpaceMenu } from '../components/SpaceMenu';
+import { WhySnack } from '../components/WhySnack';
 import { boostFor, hasFood, inside, snackIdeas } from '../data/ideas';
 import { closestFirst, extraFor, laterTime } from '../data/rules';
 import { planFor, workoutIdeas, workoutToFeed, type Around } from '../data/training';
@@ -101,6 +102,12 @@ function Suggestion({ name, snack, workout }: SuggestionProps) {
           </div>
         )}
       </div>
+      {idea && (
+        <WhySnack
+          foods={foods.map((name) => data.foods.find((food) => food.name === name && food.spaceId === data.spaceId) ?? { name })}
+          about={snack ? snack.id : workout}
+        />
+      )}
       <div className={styles.actions}>
         <Button
           floating

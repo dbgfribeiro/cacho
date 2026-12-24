@@ -124,12 +124,11 @@ export function readAnswer(answer: unknown, foods: readonly string[], equipment:
   const dishes = content.dishes.flatMap((dish: unknown) => {
     if (!isObject(dish) || !Array.isArray(dish.foods) || !Array.isArray(dish.uses)) return [];
     const known = dish.uses.filter(isEquipment);
-    const written = (...values: unknown[]) => values.filter((value) => typeof value === 'string').join(' ');
-    const tools = reallyUsed(known, written(dish.pt, dish.en), written(dish.howPt, dish.howEn));
-    if (known.length !== dish.uses.length || !tools.every((id) => equipment.includes(id))) return [];
     const names = dish.foods.map(nameOf).filter((name) => name !== undefined);
-    const complete = names.length === dish.foods.length && new Set(names).size === names.length;
     const [pt, en] = [readTitle(dish.pt), readTitle(dish.en)];
+    const tools = reallyUsed(known, names, pt ?? '', typeof dish.howPt === 'string' ? dish.howPt : '');
+    if (known.length !== dish.uses.length || !tools.every((id) => equipment.includes(id))) return [];
+    const complete = names.length === dish.foods.length && new Set(names).size === names.length;
     // The model once made one in a microwave.
     if (pt && /batido|smoothie/i.test(pt) && !tools.includes('blender')) return [];
     if (!complete || names.length < 1 || names.length > 4 || !pt || !en) return [];

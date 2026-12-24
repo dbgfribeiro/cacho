@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { reducer } from '../state/reducer';
-import { equipmentOf } from './equipment';
+import { equipmentOf, reallyUsed, type Equipment } from './equipment';
 import { sampleData } from './sample';
 
 const data = sampleData('2026-12-24');
@@ -21,5 +21,27 @@ describe('equipment', () => {
 
   it('stays when the space gets another name', () => {
     expect(inSpace(reducer(data, { type: 'renameSpace', id: 'home', name: 'Flat' }), 'home')).toEqual(['stove', 'microwave', 'toaster']);
+  });
+});
+
+describe('the equipment a recipe really uses', () => {
+  const all: readonly Equipment[] = ['stove', 'toaster', 'blender'];
+
+  it.each<[string, string[], string, Equipment[]]>([
+    ['Maçã com pistáchios', ['Maçãs', 'Pistáchios'], 'Corta a maçã e come com os pistáchios.', []],
+    ['Pão com queijo', ['Pão', 'Queijo'], 'Corta o pão e põe o queijo por cima.', []],
+    ['Tostas com queijo', ['Tostas', 'Queijo'], 'Põe o queijo nas tostas.', []],
+    ['Torradas com manteiga', ['Pão', 'Manteiga'], 'Torra o pão e barra com manteiga.', ['toaster']],
+    ['Torradas com ovo mexido', ['Pão', 'Ovos'], 'Torra o pão. Mexe os ovos em lume brando e põe-nos por cima.', ['stove', 'toaster']],
+    ['Ovos com queijo', ['Ovos', 'Queijo'], 'Junta os ovos e o queijo e mexe até ficarem prontos.', ['stove']],
+    ['Papas de aveia', ['Aveia', 'Leite'], 'Coze a aveia no leite.', ['stove']],
+    ['Batido de banana', ['Bananas', 'Leite'], 'Junta tudo e mistura bem.', ['blender']],
+  ])('%s', (title, foods, steps, expected) => {
+    expect(reallyUsed(all, foods, title, steps)).toEqual(expected);
+  });
+
+  it('stays as it is without steps, and for equipment nobody checks', () => {
+    expect(reallyUsed(all, ['Pão'], 'Pão', '')).toEqual(all);
+    expect(reallyUsed(['oven', 'sandwichPress'], ['Pão'], 'Pão', 'Corta o pão.')).toEqual(['oven', 'sandwichPress']);
   });
 });

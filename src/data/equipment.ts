@@ -12,9 +12,22 @@ export const equipmentOf = ({ equipment, preset }: Pick<Space, 'equipment' | 'pr
 
 export const isEquipment = (value: unknown): value is Equipment => EQUIPMENT.some((id) => id === value);
 
-/** The words of a recipe that needs a blender, in both languages. */
-const BLENDED = /batid|\bbate\b|tritur|liquidific|varinha|smoothie|milkshake|\bblend/i;
+/** What a Portuguese recipe says when it needs each of these. Eggs always need heat, however the steps put it. */
+const WORDS: Readonly<Partial<Record<Equipment, RegExp>>> = {
+  stove: /fogão|frigideira|\blume|tacho|panela|\bcoz|ferv|\bfrit|\bfrig|estrelad|escalf|mexid|omelet|salte|refog|grelh|\bassa|dour|aquec|quente|morn|derret|\bpapas|panquec|crepe|\bovos?\b/i,
+  toaster: /\btorr|\btost(?!adeira)|aquec|quente/i,
+  blender: /batid|\bbate\b|tritur|liquidific|varinha|smoothie|milkshake/i,
+};
 
-/** Without the blender when the steps never use it, because the AI sometimes adds it to things that are only cut or mixed. Without steps nobody can tell, so it stays. */
-export const reallyUsed = (uses: readonly Equipment[], title: string, steps: string) =>
-  steps.trim() && !BLENDED.test(`${title} ${steps}`) ? uses.filter((id) => id !== 'blender') : uses;
+const wordsOf = (text: string) => text.toLowerCase().split(/[^\p{L}]+/u);
+
+/**
+ * Without the equipment that the Portuguese title and steps never use, because the AI sometimes adds it to things that are only cut or mixed.
+ * The names of the foods do not count: "Tostas" come ready from the shop. Without steps nobody can tell, so everything stays.
+ */
+export function reallyUsed(uses: readonly Equipment[], foods: readonly string[], title: string, steps: string) {
+  if (!steps.trim()) return uses;
+  const names = foods.flatMap(wordsOf).filter((word) => !/^ovos?$/.test(word));
+  const recipe = wordsOf(`${title} ${steps}`).filter((word) => !names.includes(word)).join(' ');
+  return uses.filter((id) => WORDS[id]?.test(recipe) ?? true);
+}

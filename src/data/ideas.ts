@@ -92,8 +92,8 @@ function learnedIdeas(data: Stock): SnackIdea[] {
   const space = data.spaces.find(({ id }) => id === data.spaceId);
   const equipment = space ? equipmentOf(space) : [];
   return (data.learned?.[data.spaceId]?.dishes ?? []).flatMap(({ foods, title, uses: said, how }) => {
-    // Answers saved before the server checked this can still have a blender for nothing.
-    const uses = reallyUsed(said, `${title.pt} ${title.en}`, how ? `${how.steps.pt} ${how.steps.en}` : '');
+    // Answers saved before the server checked this can still have equipment for nothing.
+    const uses = reallyUsed(said, foods, title.pt, how?.steps.pt ?? '');
     if (!uses.every((id) => equipment.includes(id))) return [];
     const found = foods.flatMap((name) => here.find((food) => sameName(food.name, name)) ?? []);
     if (found.length !== foods.length || !makesSense(found, title.pt)) return [];
